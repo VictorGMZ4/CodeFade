@@ -6,6 +6,7 @@ import * as z from "zod";
 import { bookableDays, getDaySlots, getSlots } from "@/lib/availability";
 import { bookAppointment, MAX_UPCOMING_PER_PHONE, TOO_MANY_UPCOMING } from "@/lib/booking";
 import { db } from "@/lib/db";
+import { billingStatus, BOOKINGS_PAUSED } from "@/lib/billing";
 import { normalizePhone } from "@/lib/format";
 import { isValidDay } from "@/lib/time";
 
@@ -30,7 +31,8 @@ async function availabilityContext(slug: string, serviceId: string, barberId: st
     },
   });
   const service = shop?.services[0];
-  if (!shop || !service) return null;
+  // Sin plan vigente no se ofrecen horarios: la reserva fallaría igual.
+  if (!shop || !service || !billingStatus(shop).canAcceptBookings) return null;
   return { shop, durationMin: service.durationMin, barberIds: shop.barbers.map((b) => b.id) };
 }
 
@@ -84,6 +86,7 @@ export async function book(slug: string, _state: BookingState, formData: FormDat
   if (!IdSchema.safeParse(slug).success) return { error: "Este negocio no existe." };
   const shop = await shopBySlug(slug);
   if (!shop) return { error: "Este negocio no existe." };
+  if (!billingStatus(shop).canAcceptBookings) return { error: BOOKINGS_PAUSED };
 
   const parsed = BookingSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {

@@ -13,6 +13,7 @@ const LINKS = [
   { href: "/panel/servicios", label: "Servicios", icon: ScissorsIcon },
   { href: "/panel/ajustes", label: "Ajustes", icon: GearIcon },
   { href: "/panel/galeria", label: "Galería", icon: PhotoIcon },
+  { href: "/panel/plan", label: "Mi plan", icon: CardIcon },
 ] as const;
 
 type Variant = { variant: "top" | "bottom"; role: "OWNER" | "STAFF"; barberId: string | null };
@@ -76,7 +77,7 @@ function NavLinks({ variant, pathname, role, barberId }: Variant & { pathname: s
           </Link>
         </li>
       ))}
-      {role === "OWNER" && <li className="relative"><MoreMenu key={pathname} active={isActive("/panel/servicios") || isActive("/panel/ajustes") || isActive("/panel/galeria")} pathname={pathname} /></li>}
+      {role === "OWNER" && <li className="relative"><MoreMenu key={pathname} active={isActive("/panel/servicios") || isActive("/panel/ajustes") || isActive("/panel/galeria") || isActive("/panel/plan")} pathname={pathname} /></li>}
     </ul>
   );
 }
@@ -170,6 +171,10 @@ function PhotoIcon() {
       <path d="m21 16-5-5-9 9" />
     </svg>
   );
+}
+
+function CardIcon() {
+  return <svg {...iconProps}><rect x="3" y="5.5" width="18" height="13" rx="2.5" /><path d="M3 10h18M7 15h3" /></svg>;
 }
 
 function GearIcon() {

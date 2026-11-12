@@ -1,11 +1,11 @@
+import { projectRequire } from "./_project-require.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 import ts from "typescript";
-import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
-const require = createRequire(import.meta.url);
+const require = projectRequire(import.meta.url);
 function loadModule(file, mocks = {}) {
   const output = ts.transpileModule(fs.readFileSync(file, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true } }).outputText;
   const exports = {};
@@ -15,7 +15,7 @@ function loadModule(file, mocks = {}) {
 const form = values => { const f = new FormData(); for (const [k, v] of Object.entries(values)) f.set(k, v); return f; };
 const limited = "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.";
 const generic = "Si el correo está registrado, te enviamos un enlace para crear una contraseña nueva. Revisa también la carpeta de spam.";
-function harness({ missing = false, valid = false, blocked = "" } = {}) {
+function harness({ missing = false, valid = false, blocked = "", trialEndsAt = new Date(Date.now() + 86400000) } = {}) {
   const hits = [], checks = [], tokens = [], sent = [], updates = [], comparisons = [];
   const user = { id: "u1", email: "ana@test.com", name: "Ana", passwordHash: "stored", mustChangePassword: true };
   const db = {
@@ -25,7 +25,7 @@ function harness({ missing = false, valid = false, blocked = "" } = {}) {
       updateMany: async ({ where, data }) => { let count = 0; for (const t of tokens) if ((!where.id || t.id === where.id) && (!where.userId || t.userId === where.userId) && t.usedAt === null && (!where.expiresAt || t.expiresAt > where.expiresAt.gt)) { Object.assign(t, data); count++; } return { count }; },
       create: async ({ data }) => { const t = { id: `t${tokens.length}`, usedAt: null, ...data }; tokens.push(t); return t; },
     },
-    shop: { findUnique: async () => ({ id: "shop", countryCode: "57" }) },
+    shop: { findUnique: async () => ({ id: "shop", countryCode: "57", plan: "BASICO", trialEndsAt, paidUntil: null }) },
     appointment: { count: async () => 0 },
     $queryRaw: async () => [{ id: "u1" }],
   };
@@ -62,6 +62,12 @@ test("Reservas cuentan cada envío validado y bloquean por IP", async () => {
   const values = { serviceId: "s", start: "2026-12-01T12:00:00Z", name: "Ana", phone: "3001234567", privacy: "on" };
   const h = harness({ blocked: "book:ip:ip" }); assert.equal((await h.booking.book("shop", undefined, form(values))).error, limited); assert.deepEqual(h.checks[0], ["book:ip:ip", 10, 3600000]); assert.deepEqual(h.hits, ["book:ip:ip"]);
   const allowed = harness(); await allowed.booking.book("shop", undefined, form({})); assert.equal(allowed.hits.length, 0); await allowed.booking.book("shop", undefined, form(values)); assert.deepEqual(allowed.hits, ["book:ip:ip"]);
+});
+test("Un negocio sin plan vigente no acepta reservas nuevas", async () => {
+  const values = { serviceId: "s", start: "2026-12-01T12:00:00Z", name: "Ana", phone: "3001234567", privacy: "on" };
+  const h = harness({ trialEndsAt: new Date(Date.now() - 1000) });
+  assert.equal((await h.booking.book("shop", undefined, form(values))).error, "Este negocio no está recibiendo reservas en línea por ahora.");
+  assert.equal(h.hits.length, 0);
 });
 test("Recuperación responde igual, limita correo/IP y guarda solo hash con una hora de vida", async () => {
   for (const options of [{}, { missing: true }, { blocked: "reset:email:ana@test.com" }, { blocked: "reset:ip:ip" }]) {

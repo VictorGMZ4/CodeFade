@@ -1,12 +1,12 @@
+import { projectRequire } from "./_project-require.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 import ts from "typescript";
-import { createRequire } from "node:module";
 import sharp from "sharp";
 
-const require = createRequire(import.meta.url);
+const require = projectRequire(import.meta.url);
 function loadModule(file, mocks = {}, globals = {}) {
   const output = ts.transpileModule(fs.readFileSync(file, "utf8"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },

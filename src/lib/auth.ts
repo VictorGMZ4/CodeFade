@@ -1,8 +1,9 @@
 import "server-only";
 import { cache } from "react";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { readSession } from "@/lib/session";
+import { isAdminEmail } from "@/lib/admin";
 
 /** Usuario autenticado o null. Se memoiza por petición. */
 export const getUser = cache(async () => {
@@ -42,6 +43,14 @@ export const requireShop = cache(async () => {
     hasWhatsApp: !linkedBarber || Boolean(linkedBarber.phone),
     isOwner: membership.role === "OWNER",
   };
+});
+
+/** Solo administradores. A los demás se les responde 404 para no revelar la página. */
+export const requireAdmin = cache(async () => {
+  const user = await getUser();
+  if (!user) redirect("/ingresar");
+  if (!isAdminEmail(user.email)) notFound();
+  return user;
 });
 
 /** Acceso exclusivo del dueño para páginas del panel. */

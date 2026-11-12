@@ -1,10 +1,10 @@
+import { projectRequire } from "./_project-require.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 import ts from "typescript";
-import { createRequire } from "node:module";
-const require = createRequire(import.meta.url);
+const require = projectRequire(import.meta.url);
 
 // Carga un módulo TS del proyecto sin dependencias (p. ej. constantes compartidas).
 function loadModule(file) {
@@ -272,4 +272,31 @@ test("Login con contraseña temporal redirige a cambiar contraseña", async () =
   const api = authActions(null, { user: { findUnique: async () => ({ id: "user", passwordHash, mustChangePassword: true }) } });
   const form = new FormData(); form.set("email", "new@codefade.test"); form.set("password", "temporal123");
   await assert.rejects(api.login(undefined, form), /REDIRECT:\/cambiar-contrasena/);
+});
+
+test("El plan limita los profesionales activos al crear o reactivar", async () => {
+  const paid = new Date(Date.now() + 30 * 86400000);
+  const owner = { shop: { id: "shop", countryCode: "57", plan: "BASICO", trialEndsAt: null, paidUntil: paid }, user: { id: "owner" }, role: "OWNER", isOwner: true, barberId: null };
+  let created = 0, updated = 0;
+  const db = {
+    barber: {
+      count: async () => 1,
+      findFirst: async () => ({ id: "b2", active: false, workingHours: [] }),
+      create: async () => { created++; },
+      update: async () => { updated++; },
+    },
+    workingHours: { deleteMany: async () => {}, createMany: async () => {} },
+    $transaction: async (ops) => Promise.all(ops),
+  };
+  const api = actions(owner, db);
+  const limit = "Tu plan Básico permite 1 profesional activo. Cambia de plan en «Mi plan» para añadir más.";
+  assert.equal((await api.createBarber(undefined, formData({ name: "Luis", phone: "3001234567" }))).error, limit);
+  assert.equal(created, 0);
+  assert.equal((await api.updateBarber(undefined, formData({ id: "b2", name: "Luis", phone: "3001234567", active: "on" }))).error, limit);
+  assert.equal(updated, 0);
+
+  // En la prueba gratis no hay límite.
+  const trial = actions({ ...owner, shop: { ...owner.shop, paidUntil: null, trialEndsAt: paid } }, db);
+  assert.equal((await trial.createBarber(undefined, formData({ name: "Luis", phone: "3001234567" }))).ok, true);
+  assert.equal(created, 1);
 });

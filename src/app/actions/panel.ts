@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import * as z from "zod";
 import { requireShop } from "@/lib/auth";
 import { db, isOverlapError } from "@/lib/db";
+import { barberLimitError, billingStatus } from "@/lib/billing";
 import { BUSINESS_TYPES } from "@/lib/business-types";
 import { BOOKING_RULES, type BookingRule } from "@/lib/booking-rules";
 import { parsePrice, parseWhatsApp, slugify } from "@/lib/format";
@@ -61,6 +62,8 @@ export async function setServiceActive(id: string, active: boolean) {
 
 // ── Equipo ─────────────────────────────────────────────────────────────────
 
+const activeBarbers = (shopId: string) => db.barber.count({ where: { shopId, active: true } });
+
 export async function createBarber(_s: FormResult, formData: FormData): Promise<FormResult> {
   const { shop, isOwner } = await requireShop();
   if (!isOwner) return { error: "No tienes permiso para esta acción." };
@@ -70,6 +73,9 @@ export async function createBarber(_s: FormResult, formData: FormData): Promise<
   const whatsapp = parseWhatsApp(formData.get("phone"), shop.countryCode);
   if ("error" in whatsapp) return { errors: { phone: [whatsapp.error] } };
   const phone = whatsapp.phone;
+
+  const limit = barberLimitError(billingStatus(shop), shop.plan, await activeBarbers(shop.id));
+  if (limit) return { error: limit };
 
   // Copiamos el horario del primer barbero para no empezar de cero.
   const template = await db.barber.findFirst({
@@ -107,6 +113,11 @@ export async function updateBarber(_s: FormResult, formData: FormData): Promise<
     const name = z.string().trim().min(2).max(60).safeParse(formData.get("name"));
     if (!name.success) return { errors: { name: ["Escribe un nombre."] } };
     profile = { ...profile, name: name.data, active: formData.get("active") === "on" };
+    // Reactivar a alguien cuenta para el límite del plan.
+    if (profile.active && !barber.active) {
+      const limit = barberLimitError(billingStatus(shop), shop.plan, await activeBarbers(shop.id));
+      if (limit) return { error: limit };
+    }
   }
 
   // El formulario envía, por día, una lista de franjas "HH:MM-HH:MM".

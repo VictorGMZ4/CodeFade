@@ -5,6 +5,7 @@ import * as z from "zod";
 import { revalidatePath } from "next/cache";
 import { requireShop } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { isAdminEmail } from "@/lib/admin";
 import { Prisma } from "@/generated/prisma/client";
 import type { FormResult } from "./panel";
 
@@ -28,7 +29,8 @@ export async function createBarberAccount(_s: FormResult, formData: FormData): P
   if (!barber) return { error: "Profesional no encontrado." };
   if (barber.userId) return { error: "Este profesional ya tiene una cuenta vinculada." };
   const { email, password } = parsed.data;
-  if (await db.user.findUnique({ where: { email } })) return { errors: { email: ["Ya existe una cuenta con este correo."] } };
+  // Los correos de administrador no se pueden usar para cuentas nuevas (igual que si ya existieran).
+  if (isAdminEmail(email) || (await db.user.findUnique({ where: { email } }))) return { errors: { email: ["Ya existe una cuenta con este correo."] } };
   const passwordHash = await bcrypt.hash(password, 12);
   try {
     await db.$transaction(async (tx) => {

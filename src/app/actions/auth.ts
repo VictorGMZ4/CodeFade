@@ -8,6 +8,8 @@ import { redirect } from "next/navigation";
 import * as z from "zod";
 import { db } from "@/lib/db";
 import { createSession, deleteSession } from "@/lib/session";
+import { trialEnd } from "@/lib/billing";
+import { isAdminEmail } from "@/lib/admin";
 import { parseWhatsApp, slugify } from "@/lib/format";
 import { getUser } from "@/lib/auth";
 import { BUSINESS_TYPES } from "@/lib/business-types";
@@ -47,7 +49,7 @@ export async function signup(_state: AuthState, formData: FormData): Promise<Aut
 
   if ((await consume(`signup:ip:${await clientIp()}`, 5, 60 * 60 * 1000)).limited) return { message: RATE_LIMIT_MESSAGE };
 
-  const exists = await db.user.findUnique({ where: { email: data.email } });
+  const exists = isAdminEmail(data.email) || (await db.user.findUnique({ where: { email: data.email } }));
   if (exists) return { errors: { email: ["Ya existe una cuenta con este correo."] } };
 
   const slug = await uniqueSlug(data.shopName);
@@ -70,6 +72,7 @@ export async function signup(_state: AuthState, formData: FormData): Promise<Aut
               timezone: data.timezone,
               currency: data.currency,
               countryCode: data.countryCode,
+              trialEndsAt: trialEnd(),
               barbers: {
                 create: { name: data.name, phone: whatsapp.phone, workingHours: { create: DEFAULT_HOURS } },
               },

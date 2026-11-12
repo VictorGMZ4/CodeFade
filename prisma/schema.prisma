@@ -49,9 +49,22 @@ enum BusinessType {
   OTRO
 }
 
+enum Plan {
+  BASICO
+  EQUIPO
+  PRO
+}
+
 model Shop {
   // Identifica el negocio de demostración.
   isDemo            Boolean        @default(false)
+  // Plan contratado (límite de profesionales). Ver src/lib/billing.ts.
+  plan              Plan           @default(BASICO)
+  // Fin de la prueba gratis; se fija al registrarse.
+  trialEndsAt       DateTime?
+  // Hasta cuándo está pagado. Lo registra el administrador al recibir el pago.
+  paidUntil         DateTime?
+  payments          Payment[]
   id                String         @id @default(cuid())
   slug              String         @unique
   name              String
@@ -277,4 +290,49 @@ model PasswordResetToken {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+enum PaymentStatus {
+  PENDING
+  APPROVED
+  DECLINED
+  VOIDED
+  ERROR
+}
+
+// Pago de un plan con Wompi. Se crea al ir a pagar; Wompi avisa el resultado.
+model Payment {
+  id             String        @id @default(cuid())
+  shopId         String
+  // Referencia única que viaja a Wompi y vuelve en su aviso.
+  reference      String        @unique
+  plan           Plan
+  months         Int
+  // Total cobrado, en centavos (COP).
+  amountCents    Int
+  discountCodeId String?
+  status         PaymentStatus @default(PENDING)
+  // Id de la transacción en Wompi.
+  wompiId        String?
+  createdAt      DateTime      @default(now())
+  approvedAt     DateTime?
+  shop           Shop          @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  discountCode   DiscountCode? @relation(fields: [discountCodeId], references: [id], onDelete: SetNull)
+
+  @@index([shopId, createdAt])
+}
+
+// Códigos de descuento que crea el administrador.
+model DiscountCode {
+  id        String    @id @default(cuid())
+  // Siempre en mayúsculas.
+  code      String    @unique
+  percent   Int
+  // null = usos ilimitados.
+  maxUses   Int?
+  uses      Int       @default(0)
+  expiresAt DateTime?
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  payments  Payment[]
 }

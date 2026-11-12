@@ -6,6 +6,7 @@ import { Img } from "@/components/photo";
 import { PageSkeleton } from "@/components/skeleton";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
+import { billingStatus } from "@/lib/billing";
 import { formatDuration, minutesToHHMM, WEEKDAYS } from "@/lib/time";
 import { BookingFlow } from "./booking-flow";
 
@@ -77,7 +78,8 @@ async function BookingPageContent({ params, searchParams }: PageProps<"/b/[slug]
   const shop = await getShop(slug);
   if (!shop) notFound();
 
-  const ready = shop.services.length > 0 && shop.barbers.length > 0;
+  // Sin plan vigente (prueba vencida y sin pago) la página no acepta reservas nuevas.
+  const ready = shop.services.length > 0 && shop.barbers.length > 0 && billingStatus(shop).canAcceptBookings;
   const hours = openingHours(shop.barbers);
 
   return (

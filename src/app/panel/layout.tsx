@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { logout } from "@/app/actions/auth";
 import { Bar } from "@/components/skeleton";
 import { requireShop } from "@/lib/auth";
+import { billingStatus } from "@/lib/billing";
 import { PanelNav } from "./nav";
 import { NotificationBell } from "./notification-bell";
 
@@ -31,6 +32,7 @@ export default function PanelLayout({ children }: LayoutProps<"/panel">) {
       </header>
 
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-12">
+        <Suspense fallback={null}><PlanNotice /></Suspense>
         {children}
       </main>
 
@@ -46,6 +48,31 @@ async function ShopName() {
   if (user.mustChangePassword) redirect("/cambiar-contrasena");
   if (!hasWhatsApp) redirect("/completar-whatsapp");
   return shop.name;
+}
+
+// Aviso del plan: la prueba y sus días, o la pausa si no hay plan activo.
+// Al profesional solo se le avisa de la pausa, porque el pago lo hace el dueño.
+const NOTICE_DAYS = 5;
+async function PlanNotice() {
+  const { shop, isOwner } = await requireShop();
+  const status = billingStatus(shop);
+  const days = status.daysLeft === 1 ? "1 día" : `${status.daysLeft} días`;
+  let text: string | null = null;
+  if (status.state === "EXPIRED") {
+    text = isOwner ? "Tu plan no está activo: tu página no recibe reservas nuevas." : "El negocio no está recibiendo reservas en línea. Avisa al dueño.";
+  } else if (isOwner && status.state === "TRIAL") {
+    text = `Prueba gratis: te quedan ${days}.`;
+  } else if (isOwner && status.state === "ACTIVE" && status.daysLeft <= NOTICE_DAYS) {
+    text = `Tu plan vence en ${days}.`;
+  }
+  if (!text) return null;
+  const expired = status.state === "EXPIRED";
+  return (
+    <div role={expired ? "alert" : "status"} className={`mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl px-4 py-3 text-[15px] ${expired ? "bg-danger-soft text-danger" : "bg-accent text-ink"}`}>
+      <p className="font-semibold">{text}</p>
+      {isOwner && <Link href="/panel/plan" className="press font-semibold underline underline-offset-4">{expired ? "Activar mi plan" : "Ver planes"}</Link>}
+    </div>
+  );
 }
 
 async function SessionNotices() {

@@ -1,15 +1,15 @@
+import { projectRequire } from "./_project-require.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 import ts from "typescript";
-import { createRequire } from "node:module";
-const require = createRequire(import.meta.url);
+const require = projectRequire(import.meta.url);
 
 function load(file, dependencies = {}) {
   const exports = {};
   const output = ts.transpileModule(fs.readFileSync(file, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true } }).outputText;
-  vm.runInNewContext(output, { exports, Date, Intl, console, require: (id) => {
+  vm.runInNewContext(output, { exports, Date, Intl, console, process, require: (id) => {
     if (id in dependencies) return dependencies[id];
     if (id.startsWith("@/lib/")) return load(`src/lib/${id.slice(6)}.ts`, dependencies);
     return require(id);
