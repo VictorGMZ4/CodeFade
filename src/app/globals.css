@@ -74,8 +74,9 @@ body {
   letter-spacing: -0.006em;
 }
 
-/* Titulares de tarjeta: Archivo en negrita y apretada */
+/* Titulares de tarjeta: Bricolage Grotesque en negrita y apretada */
 .font-display {
+  font-family: var(--font-display), var(--font-lp), sans-serif;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.15;
@@ -121,9 +122,10 @@ label:has(input[type="radio"]) {
 @layer components {
   /* Titulares en bloque, como en la portada. */
   .brand-display {
-    font-weight: 900;
+    font-family: var(--font-display), var(--font-lp), sans-serif;
+    font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.03em;
     line-height: 0.92;
     overflow-wrap: anywhere;
   }
@@ -134,7 +136,11 @@ label:has(input[type="radio"]) {
 
   /* Bloque azul noche (cabecera del negocio, tarjeta de la cita, ingreso). */
   .brand-night {
-    background: var(--field);
+    /* Brillo celeste y cobalto sobre el azul noche, como en la portada. */
+    background:
+      radial-gradient(60% 80% at 0% 0%, rgba(111, 208, 255, 0.16), transparent 60%),
+      radial-gradient(50% 70% at 100% 100%, rgba(31, 91, 216, 0.32), transparent 65%),
+      var(--field);
     color: var(--field-ink);
     border-radius: 28px;
   }

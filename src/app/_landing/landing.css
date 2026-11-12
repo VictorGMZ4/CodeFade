@@ -1,4 +1,4 @@
-/* Portada: azul de marca con acento eléctrico. Titulares en bloque (Archivo 900),
+/* Portada: azul de marca con acento eléctrico. Titulares en bloque (Bricolage Grotesque 800),
    botones en píldora y secciones que alternan blanco, azul pálido y azul noche.
    El celeste eléctrico se reserva para la acción principal, lo activo y los
    titulares sobre fondo oscuro; nunca como texto sobre blanco. */
@@ -32,27 +32,28 @@
 .lp :focus-visible { outline: 3px solid var(--lp-cobalt); outline-offset: 3px; }
 .lp-wrap { width: 100%; max-width: calc(var(--lp-max) + 2 * var(--lp-gutter)); margin-inline: auto; padding-inline: var(--lp-gutter); }
 .lp-section { padding-block: clamp(80px, 9vw, 128px); }
-.lp-lead { font-size: clamp(18px, 1.2vw + 12px, 25px); line-height: 1.35; max-width: 40ch; margin: 24px 0 0; }
+.lp-lead { font-size: clamp(18px, 0.8vw + 12px, 22px); line-height: 1.35; max-width: 40ch; margin: 24px 0 0; }
 .lp-small { font-size: 14px; color: var(--lp-muted); }
 .lp-on-dark { color: #d6e2f7; }
 
 /* Titulares en bloque: la voz de la marca. */
-.lp-display { font-weight: 900; text-transform: uppercase; color: var(--lp-ink); letter-spacing: -0.035em; line-height: 0.88; margin: 0; }
-.lp-display-xl { font-size: clamp(32px, 8.4vw, 124px); }
-.lp-display-lg { font-size: clamp(36px, 6.6vw, 96px); }
-.lp-display-md { font-size: clamp(34px, 4.2vw, 60px); }
-.lp-display-sm { font-size: clamp(26px, 2.4vw, 36px); line-height: 0.95; }
+.lp-display { font-family: var(--font-display), var(--font-lp), sans-serif; font-weight: 800; text-transform: uppercase; color: var(--lp-ink); letter-spacing: -0.03em; line-height: 0.92; margin: 0; }
+.lp-display-xl { font-size: clamp(34px, 6.4vw, 88px); }
+.lp-display-lg { font-size: clamp(32px, 4.8vw, 64px); }
+.lp-display-md { font-size: clamp(30px, 3.4vw, 48px); }
+.lp-display-sm { font-size: clamp(24px, 2vw, 30px); line-height: 0.98; }
 .lp-volt-text { color: var(--lp-volt); }
 
 /* Botones: píldoras planas. La celeste es la acción principal; una por pantalla. */
 .lp-pill {
   display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 26px;
   border-radius: 9999px; font-weight: 600; font-size: 17px; text-decoration: none; white-space: nowrap;
-  transition: transform 160ms var(--ease), background-color 160ms, color 160ms;
+  transition: transform 160ms var(--ease), background-color 160ms, color 160ms, box-shadow 200ms;
 }
 .lp-pill:active { transform: scale(0.96); }
 .lp-pill-volt { background: var(--lp-volt); color: var(--lp-ink) !important; }
-.lp-pill-volt:hover { background: var(--lp-volt-hover); }
+/* Al pasar el ratón la acción principal sube un poco y brilla. */
+.lp-pill-volt:hover { background: var(--lp-volt-hover); transform: translateY(-2px); box-shadow: 0 10px 28px -8px rgba(111, 208, 255, 0.85); }
 .lp-pill-outline { border: 1px solid var(--lp-ink); color: var(--lp-ink) !important; min-height: 42px; padding: 0 20px; }
 .lp-pill-outline:hover { background: var(--lp-ink); color: #fff !important; }
 .lp-textlink { font-weight: 600; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; color: var(--lp-ink); }
@@ -61,7 +62,7 @@
 /* ── Barra superior ── */
 .lp-header { position: sticky; top: 0; z-index: 20; background: rgba(255, 255, 255, 0.96); }
 .lp-nav { display: flex; align-items: center; gap: 24px; min-height: 72px; }
-.lp-wordmark { font-weight: 900; font-size: 22px; letter-spacing: -0.03em; color: var(--lp-ink) !important; text-decoration: none; }
+.lp-wordmark { font-family: var(--font-display), var(--font-lp), sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -0.03em; color: var(--lp-ink) !important; text-decoration: none; }
 .lp-nav-links { display: flex; gap: 6px; margin-left: 16px; background: var(--lp-fog); border-radius: 9999px; padding: 4px; }
 .lp-nav-links a { padding: 8px 16px; border-radius: 9999px; font-size: 15px; font-weight: 500; color: var(--lp-ink); text-decoration: none; transition: background-color 160ms; }
 .lp-nav-links a:hover { background: #fff; }
@@ -75,8 +76,13 @@
 .lp-hero-copy .lp-lead { margin-inline: auto; }
 .lp-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 24px; margin-top: 36px; }
 .lp-hero-stage {
-  margin-top: clamp(48px, 6vw, 88px); background: var(--lp-ink); border-radius: var(--lp-r-big);
-  padding: clamp(28px, 4vw, 56px); display: grid; grid-template-columns: 1fr minmax(0, 460px); gap: clamp(28px, 4vw, 64px); align-items: center;
+  margin: clamp(48px, 6vw, 80px) auto 0; max-width: 1040px; border-radius: var(--lp-r-big);
+  /* Brillo celeste y cobalto sobre el azul noche: profundidad sin imágenes. */
+  background:
+    radial-gradient(60% 80% at 0% 0%, rgba(111, 208, 255, 0.18), transparent 60%),
+    radial-gradient(50% 70% at 100% 100%, rgba(31, 91, 216, 0.35), transparent 65%),
+    var(--lp-ink);
+  padding: clamp(28px, 3.4vw, 44px); display: grid; grid-template-columns: 1fr minmax(0, 440px); gap: clamp(28px, 3.4vw, 52px); align-items: center;
 }
 .lp-hero-note { color: #d6e2f7; }
 .lp-hero-note .lp-display { color: var(--lp-volt); }
@@ -91,7 +97,7 @@
 @keyframes lp-fade { from { opacity: 0; transform: translateY(16px); } }
 
 /* ── Fragmentos de la app: su propia piel, como en la app real ── */
-.lp-ui { background: #fff; color: var(--lp-ink); border-radius: var(--lp-r-card); padding: 20px; font-size: 15px; line-height: 1.4; letter-spacing: 0; }
+.lp-ui { background: #fff; color: var(--lp-ink); border-radius: var(--lp-r-card); padding: 20px; font-size: 16px; line-height: 1.4; letter-spacing: 0; }
 .lp-ui-title { font-weight: 600; font-size: 17px; margin: 0 0 12px; outline-offset: 4px; }
 .lp-ui-note { display: block; color: var(--lp-muted); font-size: 13px; }
 .lp-ui-group { border: 0; margin: 0 0 14px; padding: 0; min-width: 0; }
@@ -154,11 +160,15 @@ button.lp-ui-row { cursor: pointer; }
 /* ── Así funciona: frases a la izquierda, fragmento fijo a la derecha ── */
 .lp-steps { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(32px, 5vw, 96px); margin-top: 24px; }
 .lp-steps-list { list-style: none; margin: 0; padding: 0; }
-.lp-step { min-height: 62svh; display: flex; flex-direction: column; justify-content: center; }
-.lp-step-title { font-size: clamp(26px, 2.6vw, 38px); font-weight: 900; text-transform: uppercase; letter-spacing: -0.03em; line-height: 0.95; margin: 0; color: var(--lp-muted); transition: color 300ms; }
+.lp-step { min-height: 52svh; display: flex; flex-direction: column; justify-content: center; }
+.lp-step-title { font-family: var(--font-display), var(--font-lp), sans-serif; font-size: clamp(24px, 2.2vw, 32px); font-weight: 800; text-transform: uppercase; letter-spacing: -0.03em; line-height: 0.95; margin: 0; color: var(--lp-muted); transition: color 300ms; }
 .lp-step[aria-current="step"] .lp-step-title { color: var(--lp-ink); }
 .lp-step-text { margin: 14px 0 0; max-width: 40ch; }
-.lp-steps-stage { position: sticky; top: calc(72px + 6svh); height: 70svh; background: var(--lp-mist); border-radius: var(--lp-r-big); display: grid; place-items: center; padding: 32px; }
+.lp-steps-stage {
+  position: sticky; top: calc(72px + 12svh); align-self: start; min-height: 380px; max-width: 600px; width: 100%; justify-self: end;
+  background: radial-gradient(70% 90% at 100% 0%, #c7ddfb, transparent 70%), var(--lp-mist);
+  border-radius: var(--lp-r-big); display: grid; place-items: center; padding: 36px;
+}
 .lp-stage-ui { width: min(100%, 440px); }
 .lp-stage-ui > * { animation: lp-fade 420ms var(--ease) both; }
 /* Fragmento propio de cada paso: solo en el celular. */
@@ -212,7 +222,7 @@ button.lp-ui-row { cursor: pointer; }
 .lp-blank input, .lp-blank button { font: inherit; height: 1.35em; vertical-align: baseline; border-radius: 9999px; }
 .lp-blank input { width: 7.5em; border: 0; background: #fff; color: var(--lp-ink); padding: 0 0.45em; }
 .lp-blank input::placeholder { color: var(--lp-muted); }
-.lp-blank button { border: 0; background: var(--lp-volt); color: var(--lp-ink); font-weight: 900; padding: 0 0.6em; cursor: pointer; transition: transform 140ms var(--ease), background-color 140ms; }
+.lp-blank button { border: 0; background: var(--lp-volt); color: var(--lp-ink); font-family: var(--font-display), var(--font-lp), sans-serif; font-weight: 800; padding: 0 0.6em; cursor: pointer; transition: transform 140ms var(--ease), background-color 140ms; }
 .lp-blank button:hover { background: var(--lp-volt-hover); }
 .lp-blank button:active { transform: scale(0.96); }
 .lp-blank .lp-note { color: #c6d3ea; font-size: 15px; margin: 18px 0 0; }
@@ -226,7 +236,7 @@ button.lp-ui-row { cursor: pointer; }
 .lp-footer-links { display: grid; grid-template-columns: repeat(2, max-content); gap: 10px 48px; justify-content: end; }
 .lp-footer-links a { font-weight: 500; color: var(--lp-ink); text-decoration: none; }
 .lp-footer-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.lp-footer-mark { font-weight: 900; text-transform: uppercase; letter-spacing: -0.05em; line-height: 0.8; color: var(--lp-ink); font-size: clamp(36px, 9vw, 130px); margin: clamp(48px, 6vw, 80px) auto 0; white-space: nowrap; }
+.lp-footer-mark { font-family: var(--font-display), var(--font-lp), sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: -0.04em; line-height: 0.85; color: var(--lp-ink); font-size: clamp(36px, 7vw, 92px); margin: clamp(48px, 6vw, 80px) auto 0; white-space: nowrap; }
 .lp-footer-legal { padding-block: 20px 28px; margin: 0 auto; }
 
 /* Entradas de cada parte al aparecer en pantalla. */
@@ -236,7 +246,8 @@ button.lp-ui-row { cursor: pointer; }
 /* ── Tableta y celular ── */
 @media (max-width: 960px) {
   .lp-nav-links { display: none; }
-  .lp-hero-stage { grid-template-columns: 1fr; }
+  .lp-hero-stage { grid-template-columns: minmax(0, 1fr); }
+  .lp-hero-stage > * { min-width: 0; }
   .lp-two, .lp-steps, .lp-faq, .lp-closing { grid-template-columns: 1fr; }
   .lp-faq-head { position: static; }
   /* El fragmento no queda fijo en pantallas angostas: taparía las frases. */

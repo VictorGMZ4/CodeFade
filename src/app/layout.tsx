@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { archivo } from "./_brand/font";
+import { displayFont, textFont } from "./_brand/font";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -18,7 +18,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${archivo.variable} h-full antialiased`}>
+    <html lang="es" className={`${displayFont.variable} ${textFont.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

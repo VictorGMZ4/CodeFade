@@ -1,4 +1,6 @@
-import { Archivo } from "next/font/google";
+import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 
-// La misma Archivo de la portada: 900 para titulares, 700 para títulos de tarjeta, 400–600 para el resto.
-export const archivo = Archivo({ subsets: ["latin"], weight: ["400", "500", "600", "700", "900"], variable: "--font-lp" });
+// Titulares: Bricolage Grotesque (con carácter). Texto y app: DM Sans (limpia
+// y redonda). Ambas variables: todos los pesos en un solo archivo.
+export const displayFont = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", display: "swap" });
+export const textFont = DM_Sans({ subsets: ["latin"], variable: "--font-lp", display: "swap" });

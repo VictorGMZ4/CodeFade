@@ -11,7 +11,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         <main className="brand-card p-6 sm:p-9 max-w-[480px]">{children}</main>
       </div>
       <div aria-hidden className="brand-night hidden lg:flex items-end h-[min(780px,calc(100svh-80px))] p-12">
-        <p className="brand-display brand-volt-text text-[clamp(56px,6vw,88px)]">
+        <p className="brand-display brand-volt-text text-[clamp(48px,4.6vw,72px)]">
           Tus clientes reservan solos
         </p>
       </div>
