@@ -115,11 +115,18 @@ Están documentadas en `.env.example`. Las principales:
 | `WHATSAPP_*` | WhatsApp y nombres de las plantillas aprobadas en Meta. |
 | `ADMIN_EMAILS` | Correos con acceso a `/admin`. |
 | `WOMPI_PUBLIC_KEY`, `WOMPI_INTEGRITY_SECRET`, `WOMPI_EVENTS_SECRET` | Pagos. En producción la llave debe empezar por `pub_prod_`. |
+| `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN` | Registro de errores (la misma DSN en las dos). Vacías = desactivado. |
+
+### Errores y monitoreo
+- **Sentry** (sentry.io, plan gratis): crear un proyecto «Next.js», copiar la DSN en las dos variables de Vercel y volver a desplegar. Llega un correo con cada error nuevo. No se envían datos personales ni los enlaces privados de las citas.
+- **UptimeRobot** (uptimerobot.com, gratis): crear un monitor HTTP a `<APP_URL>/api/salud` cada 5 minutos. Responde `{"ok":true}` si la app y la base de datos funcionan y avisa por correo si se cae.
+- **Política de seguridad de contenido (CSP):** está en `next.config.ts`. Si se añade un servicio externo (scripts, imágenes, conexiones), hay que permitir su dominio ahí; si algo deja de cargar, la consola del navegador lo muestra como «Content Security Policy».
 
 ### Lista antes de publicar
 - [ ] Verificado en local (navegador y pruebas).
 - [ ] Migraciones aprobadas.
 - [ ] Variables nuevas añadidas en Vercel (Settings → Environment Variables).
+- [ ] Sentry configurado y monitor de UptimeRobot creado.
 - [ ] Para el cobro: cuenta en la app creada **antes** de poner el correo en `ADMIN_EMAILS`; llaves de Wompi de producción; URL de eventos en Wompi: `<APP_URL>/api/wompi`; Vercel en plan Pro.
 - [ ] Tras publicar: revisar que el despliegue terminó y abrir la portada, una reserva y el panel en producción.
 

@@ -33,7 +33,9 @@ Una agenda online para **barberías, peluquerías, uñas, estética, spa y cejas
 | **Web pública** | Portada con reserva de prueba interactiva, menús «Negocios» y «Funciones», 6 páginas por tipo de negocio, 10 páginas por función y página de precios. |
 | **Diseño** | Marca propia (azul noche, celeste eléctrico), tipografía Bricolage Grotesque + DM Sans, pensado primero para el celular. |
 
-**Calidad:** 230 pruebas automáticas en verde, revisiones de seguridad y de código con agentes especializados (ECC) en cada etapa, y verificación en el navegador antes de cada entrega.
+**Seguridad:** política de seguridad de contenido (solo se cargan recursos de la propia app; no se puede incrustar en otros sitios), límite de intentos al ingresar, registro de errores con Sentry sin datos personales (se activa con su clave) y ruta de salud para el monitoreo de caídas.
+
+**Calidad:** 233 pruebas automáticas en verde, revisiones de seguridad y de código con agentes especializados (ECC) en cada etapa, y verificación en el navegador antes de cada entrega.
 
 ---
 
@@ -50,7 +52,7 @@ Una agenda online para **barberías, peluquerías, uñas, estética, spa y cejas
 | **9 nov** | El cliente puede **reprogramar** su cita; búsqueda de clientes sin tildes y por teléfono. |
 | **10 nov** | **Rediseño fase 1:** nueva portada con la reserva funcionando; fase 2: página de reservas y enlace de la cita. |
 | **11 nov** | **Rediseño fase 3:** la marca en el panel, el ingreso y toda la app. |
-| **12 nov** | **Cobro:** planes, prueba gratis, pagos con Wompi y códigos de descuento. Nueva tipografía. Investigación de competidores. **Web pública ampliada:** menús, páginas por negocio, por función y de precios; nuevo tipo «Cejas y pestañas». |
+| **12 nov** | **Cobro:** planes, prueba gratis, pagos con Wompi y códigos de descuento. Nueva tipografía. Investigación de competidores. **Web pública ampliada:** menús, páginas por negocio, por función y de precios; nuevo tipo «Cejas y pestañas». Documentación del proyecto. **Seguridad y errores:** política de seguridad de contenido, Sentry y ruta de salud. |
 
 ---
 
@@ -59,7 +61,7 @@ Una agenda online para **barberías, peluquerías, uñas, estética, spa y cejas
 | | Estado |
 |---|---|
 | **En producción** (apptuservicio.vercel.app) | Todo hasta el rediseño del 11 de noviembre. |
-| **Guardado sin publicar** | Cobro y planes, nueva tipografía y web pública ampliada. Se publican juntos cuando el cobro con Wompi esté probado. |
+| **Guardado sin publicar** | Cobro y planes, nueva tipografía, web pública ampliada y seguridad y errores. Se publican juntos cuando el cobro con Wompi esté probado. |
 
 **Por qué se espera:** al publicar el cobro, todos los negocios existentes empiezan su prueba de 14 días; conviene que para entonces ya se pueda pagar en línea.
 
@@ -86,11 +88,10 @@ Con los precios de ejemplo (Básico 29.900, Equipo 59.900, Pro 99.900 al mes), u
 1. **Formalizar** (RUT o empresa) y abrir la cuenta de **Wompi**.
 2. Probar un pago con las llaves de prueba en local y luego **publicar**.
 3. Completar el **aviso de privacidad** (titular, NIT o cédula, ciudad, correo) y escribir los **términos y condiciones**.
-4. En Vercel: plan **Pro**, variables `ADMIN_EMAILS` y de Wompi, y el **dominio** propio.
+4. En Vercel: plan **Pro**, variables `ADMIN_EMAILS`, de Wompi y de Sentry, y el **dominio** propio. Crear la cuenta de **Sentry** y el monitor en **UptimeRobot**.
 5. Terminar la aprobación de las **plantillas de WhatsApp** en Meta y configurar el aviso programado (cron).
 
 ### Mejoras que se pueden hacer ya
-- **Seguridad y errores:** registro de errores (Sentry), monitoreo de caídas, política de seguridad de contenido, límite de intentos al ingresar.
 - **Guía de primeros pasos** al registrarse.
 - **Confirmación al cliente** cuando reprograma.
 - **App instalable** (PWA), paso previo para la Play Store.

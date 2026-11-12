@@ -1,8 +1,36 @@
 import type { NextConfig } from "next";
 
-// Cabeceras de seguridad para todas las rutas. La CSP queda pendiente: con
-// streaming y scripts en línea de Next necesita nonces (ver docs/REQUISITOS.md).
+const isDev = process.env.NODE_ENV !== "production";
+// En los despliegues de vista previa de Vercel se usa su barra de comentarios.
+const vercelToolbar = process.env.VERCEL_ENV === "preview" ? " https://vercel.live" : "";
+
+/**
+ * Política de seguridad de contenido «equilibrada»: solo se cargan scripts,
+ * estilos, fuentes y conexiones de la propia app (y Sentry para los errores);
+ * la app no se puede meter en un iframe ajeno y los formularios solo van a la
+ * app o al checkout de Wompi. Permite los scripts en línea de Next para que
+ * las páginas sigan siendo estáticas (una CSP con nonce las haría dinámicas).
+ */
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${vercelToolbar}`,
+  "style-src 'self' 'unsafe-inline'",
+  // Fotos: Vercel Blob; blob: es la vista previa antes de subir una foto.
+  `img-src 'self' data: blob: https://*.public.blob.vercel-storage.com${vercelToolbar}`,
+  "font-src 'self' data:",
+  // Sentry: regiones de EE. UU. y de Europa.
+  `connect-src 'self' https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io${isDev ? " ws: wss:" : ""}${vercelToolbar ? `${vercelToolbar} wss://ws-us3.pusher.com` : ""}`,
+  vercelToolbar ? `frame-src${vercelToolbar}` : "frame-src 'none'",
+  "frame-ancestors 'none'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self' https://checkout.wompi.co",
+  ...(isDev ? [] : ["upgrade-insecure-requests"]),
+].join("; ");
+
+// Cabeceras de seguridad para todas las rutas.
 const securityHeaders = [
+  { key: "Content-Security-Policy", value: csp },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
