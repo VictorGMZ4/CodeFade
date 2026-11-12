@@ -6,6 +6,7 @@ export const BUSINESS_TYPES = [
   { value: "UNAS", label: "Uñas" },
   { value: "ESTETICA", label: "Estética" },
   { value: "SPA", label: "Spa" },
+  { value: "CEJAS_PESTANAS", label: "Cejas y pestañas" },
   { value: "OTRO", label: "Otro" },
 ] as const satisfies readonly { value: BusinessType; label: string }[];
 

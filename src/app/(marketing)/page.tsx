@@ -2,14 +2,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getUser } from "@/lib/auth";
-import { BogotaClock } from "./_landing/clock";
-import { Closing } from "./_landing/closing";
-import { DemoBooking } from "./_landing/demo-booking";
-import { Reveal } from "./_landing/reveal";
-import { ServicesDemo } from "./_landing/services-demo";
-import { Steps } from "./_landing/steps";
-import { Switches } from "./_landing/switches";
-import "./_landing/landing.css";
+import { Closing } from "../_landing/closing";
+import { DemoBooking } from "../_landing/demo-booking";
+import { Reveal } from "../_landing/reveal";
+import { ServicesDemo } from "../_landing/services-demo";
+import { Steps } from "../_landing/steps";
+import { Switches } from "../_landing/switches";
 
 const FAQ = [
   ["¿Tengo que instalar algo?", "No. AppTuServicio funciona en el navegador del celular o del computador, para ti y para tus clientes."],
@@ -38,12 +36,11 @@ async function RedirectIfSignedIn() {
 
 export default function Home() {
   return (
-    <div className="lp flex-1">
+    <>
       <Suspense>
         <RedirectIfSignedIn />
       </Suspense>
       <Reveal />
-      <Header />
       <main>
         <Hero />
         <section aria-labelledby="servicios" className="lp-band-light">
@@ -81,27 +78,7 @@ export default function Home() {
           </div>
         </section>
       </main>
-      <Footer />
-    </div>
-  );
-}
-
-function Header() {
-  return (
-    <header className="lp-header">
-      <nav className="lp-wrap lp-nav" aria-label="Principal">
-        <Link href="/" className="lp-wordmark">AppTuServicio</Link>
-        <div className="lp-nav-links">
-          <a href="#servicios">Servicios</a>
-          <a href="#como">Así funciona</a>
-          <a href="#preguntas">Preguntas</a>
-        </div>
-        <div className="lp-nav-end">
-          <Link href="/ingresar" className="lp-nav-signin">Ingresar</Link>
-          <Link href="/registro" className="lp-pill lp-pill-outline">Crear mi negocio</Link>
-        </div>
-      </nav>
-    </header>
+    </>
   );
 }
 
@@ -151,28 +128,5 @@ function Faq() {
         ))}
       </div>
     </section>
-  );
-}
-
-function Footer() {
-  return (
-    <footer className="lp-footer">
-      <div className="lp-wrap lp-footer-grid">
-        <div>
-          <p className="lp-footer-lead">Agenda online para barberías, peluquerías, uñas, estética y spa.</p>
-          <p className="lp-small"><BogotaClock /></p>
-        </div>
-        <nav aria-label="Pie de página" className="lp-footer-links">
-          <a href="#servicios">Servicios</a>
-          <a href="#como">Así funciona</a>
-          <a href="#preguntas">Preguntas</a>
-          <Link href="/b/demo">Reserva de ejemplo</Link>
-          <Link href="/ingresar">Ingresar</Link>
-          <Link href="/privacidad">Privacidad</Link>
-        </nav>
-      </div>
-      <p className="lp-wrap lp-footer-mark" aria-hidden>AppTuServicio</p>
-      <p className="lp-wrap lp-small lp-footer-legal">© 2026 AppTuServicio</p>
-    </footer>
   );
 }

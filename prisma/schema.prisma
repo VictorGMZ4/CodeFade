@@ -46,6 +46,7 @@ enum BusinessType {
   UNAS
   ESTETICA
   SPA
+  CEJAS_PESTANAS
   OTRO
 }
 

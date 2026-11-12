@@ -1,0 +1,107 @@
+# AppTuServicio · Reporte de avances
+
+**Periodo:** del 3 al 12 de noviembre de 2026 · **Estado al 12 de noviembre:** producto completo para empezar a vender; el cobro en línea espera las llaves de Wompi.
+
+Este reporte resume qué se construyó, en qué estado está y qué falta. Está escrito para leerlo sin conocimientos técnicos. Los detalles técnicos están en [REQUISITOS.md](REQUISITOS.md) y en el [flujo de trabajo](FLUJO-DE-TRABAJO.md); el uso paso a paso, en el [manual de flujos](MANUAL-DE-FLUJOS.md).
+
+---
+
+## 1. Qué es AppTuServicio
+
+Una agenda online para **barberías, peluquerías, uñas, estética, spa y cejas y pestañas**. Cada negocio se registra, configura sus servicios, su equipo y sus horarios, y recibe un **enlace propio** donde sus clientes reservan desde el celular, sin crear cuenta. Antes de cada cita, al cliente le llega un **recordatorio por WhatsApp** con un enlace para cambiarla o cancelarla.
+
+**Cómo se diferencia** (según la investigación de competidores del 12 de noviembre): la agenda más simple de configurar, WhatsApp de verdad (para el cliente y para el profesional) y un **precio claro en pesos, sin complementos ni comisiones por reserva o por mensaje**.
+
+---
+
+## 2. Qué funciona hoy
+
+| Área | Lo que ya hace |
+|---|---|
+| **Registro** | El dueño crea su negocio en minutos: elige tipo de negocio, país, moneda y zona horaria; queda con un horario de ejemplo. |
+| **Página de reservas** | El cliente elige servicio, profesional (o «el primero libre»), día y hora. Solo ve horas libres de verdad; dos personas no pueden quedarse con la misma hora. Muestra logo, portada, galería, dirección con mapa y horario. |
+| **Enlace de la cita** | Tras reservar, el cliente recibe un enlace para ver su cita, añadirla a su calendario, **cambiarla** (hasta 2 veces, con la antelación que fije el negocio) o **cancelarla**. El enlace caduca cuando termina la cita. |
+| **Recordatorios** | Por WhatsApp (y por correo si el cliente lo deja), con las horas de antelación que elija el negocio. |
+| **Avisos al equipo** | Cada reserva, cancelación o cambio llega al WhatsApp del profesional y a la campana del panel. |
+| **Agenda** | El día de todo el equipo o de cada profesional; marcar atendida, no vino o cancelada; citas manuales para quien llama o llega sin cita. |
+| **Equipo** | Horario de cada profesional con varias franjas por día, ausencias por días u horas, acceso propio para cada profesional (solo ve lo suyo). |
+| **Clientes** | Lista con búsqueda sin tildes y por teléfono en cualquier formato; ficha con historial, notas y WhatsApp. |
+| **Métricas** | Reservas, ingresos realizados y previstos, ticket promedio, no vino, cancelaciones, ocupación, clientes nuevos; gráficos por día, profesional, servicio y hora. |
+| **Fotos** | Logo, portada, foto de cada profesional y galería. Las fotos se reducen en el celular antes de subirse. |
+| **Planes y cobro** | Prueba gratis de 14 días; planes Básico (1 profesional), Equipo (hasta 5) y Pro (sin límite); pago por 1, 3, 6 o 12 meses con descuento; códigos de descuento; pago con Wompi (tarjeta, PSE, Nequi, Bancolombia) que activa el plan solo. Al vencer sin pago, la página deja de aceptar reservas nuevas (no se borra nada). |
+| **Administración** | Panel `/admin` para el dueño de la plataforma: ver negocios, registrar pagos manuales, alargar pruebas, pausar, crear códigos de descuento y ver los pagos. |
+| **Web pública** | Portada con reserva de prueba interactiva, menús «Negocios» y «Funciones», 6 páginas por tipo de negocio, 10 páginas por función y página de precios. |
+| **Diseño** | Marca propia (azul noche, celeste eléctrico), tipografía Bricolage Grotesque + DM Sans, pensado primero para el celular. |
+
+**Calidad:** 230 pruebas automáticas en verde, revisiones de seguridad y de código con agentes especializados (ECC) en cada etapa, y verificación en el navegador antes de cada entrega.
+
+---
+
+## 3. Cronología
+
+| Fecha (2026) | Hito |
+|---|---|
+| **3 nov** | Primera versión («Turno»): agenda y reservas online para barberías. |
+| **4 nov** | Estilo inicial, portada resistente a fallos; nombre CodeFade; cuentas para cada barbero con permisos; avisos al barbero. |
+| **5 nov** | Reglas de reserva configurables, citas manuales, clientes con ficha y notas, métricas. Nace **AppTuServicio**: nombre, aviso de privacidad, tipos de negocio y primer sistema visual. |
+| **6 nov** | Ajustes de diseño; fotos del negocio y de los profesionales. |
+| **7 nov** | Preparación para el lanzamiento y correcciones de seguridad; el enlace de la cita caduca al terminar; WhatsApp obligatorio para cada profesional. |
+| **8 nov** | Auditoría completa con ECC (prioridades 1 y 2); mejoras de rendimiento en reserva, base de datos y paneles; fotos reducidas antes de subirse. |
+| **9 nov** | El cliente puede **reprogramar** su cita; búsqueda de clientes sin tildes y por teléfono. |
+| **10 nov** | **Rediseño fase 1:** nueva portada con la reserva funcionando; fase 2: página de reservas y enlace de la cita. |
+| **11 nov** | **Rediseño fase 3:** la marca en el panel, el ingreso y toda la app. |
+| **12 nov** | **Cobro:** planes, prueba gratis, pagos con Wompi y códigos de descuento. Nueva tipografía. Investigación de competidores. **Web pública ampliada:** menús, páginas por negocio, por función y de precios; nuevo tipo «Cejas y pestañas». |
+
+---
+
+## 4. Estado de publicación
+
+| | Estado |
+|---|---|
+| **En producción** (apptuservicio.vercel.app) | Todo hasta el rediseño del 11 de noviembre. |
+| **Guardado sin publicar** | Cobro y planes, nueva tipografía y web pública ampliada. Se publican juntos cuando el cobro con Wompi esté probado. |
+
+**Por qué se espera:** al publicar el cobro, todos los negocios existentes empiezan su prueba de 14 días; conviene que para entonces ya se pueda pagar en línea.
+
+---
+
+## 5. Costos estimados de operación
+
+Para 20 a 100 negocios (en pesos colombianos, dólar a 3.250; estimados a confirmar con cada proveedor):
+
+| | 20 negocios | 100 negocios |
+|---|---|---|
+| Operación al mes (hosting, base de datos, WhatsApp, correo) | ≈ 142.000 | ≈ 440.000 – 555.000 |
+| Por negocio al mes | ≈ 7.100 | ≈ 4.400 – 5.500 |
+| Inversión inicial (Google Play y dominio) | ≈ 115.000 | ≈ 115.000 |
+| Publicidad (opcional) | 300.000 – 1.000.000 al mes | 300.000 – 1.000.000 al mes |
+
+Con los precios de ejemplo (Básico 29.900, Equipo 59.900, Pro 99.900 al mes), unos 5 negocios pagando cubren la operación del escenario de 20.
+
+---
+
+## 6. Lo que falta
+
+### Para empezar a cobrar (depende de los datos del negocio)
+1. **Formalizar** (RUT o empresa) y abrir la cuenta de **Wompi**.
+2. Probar un pago con las llaves de prueba en local y luego **publicar**.
+3. Completar el **aviso de privacidad** (titular, NIT o cédula, ciudad, correo) y escribir los **términos y condiciones**.
+4. En Vercel: plan **Pro**, variables `ADMIN_EMAILS` y de Wompi, y el **dominio** propio.
+5. Terminar la aprobación de las **plantillas de WhatsApp** en Meta y configurar el aviso programado (cron).
+
+### Mejoras que se pueden hacer ya
+- **Seguridad y errores:** registro de errores (Sentry), monitoreo de caídas, política de seguridad de contenido, límite de intentos al ingresar.
+- **Guía de primeros pasos** al registrarse.
+- **Confirmación al cliente** cuando reprograma.
+- **App instalable** (PWA), paso previo para la Play Store.
+- **Borrar cuenta y exportar datos**; botón de soporte en el panel.
+
+### Ideas para destacar frente a la competencia
+1. **Anticipo para reservar** (con Wompi): la mejor defensa contra quien no llega.
+2. **Recordatorio para volver** («hace 4 semanas de tu corte, ¿reservas?»).
+3. **Reseñas verificadas** y **mapa de negocios**.
+4. **Lista de espera** para llenar cancelaciones de último minuto.
+5. Más adelante: «Lo quiero ya» (solicitudes tipo InDrive), modo oscuro, app de iPhone.
+
+### Imágenes
+Están definidas 8 imágenes (objetos 3D de belleza y fotos con celular) con sus instrucciones para generarlas con IA. Cuando estén listas se integran en la portada, precios, «Así funciona», funciones e ingreso.
