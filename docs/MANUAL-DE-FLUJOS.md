@@ -39,6 +39,7 @@ En **Ajustes** está «Tu enlace de reservas» (`/b/nombre-del-negocio`): se cop
 
 ### 1.4 El día a día
 - **Agenda:** el día de todo el equipo o de un profesional. Cada cita se marca como **atendida**, **no vino** o **cancelada**; desde la cita se puede escribir al cliente por WhatsApp.
+  - Un menú cambia la vista entre **Día**, **Semana**, **Mes** y **Año**, con flechas para avanzar o retroceder y «Hoy». **Semana:** cuadrícula por horas en computador y lista por día en el celular. **Mes:** cuántas citas hay cada día. **Año:** los doce meses con los días coloreados según cuántas citas tienen. Tocar un día abre su vista Día. El filtro por profesional vale para las cuatro vistas.
 - **Nueva cita** (manual): para quien llama o llega sin cita; bloquea esa hora.
 - **Avisos:** la campana muestra reservas nuevas, cancelaciones y cambios.
 - **Clientes:** buscar por nombre (sin importar tildes) o teléfono; ver historial, «no vino» y dejar notas.

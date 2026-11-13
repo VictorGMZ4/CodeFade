@@ -46,6 +46,7 @@ async function BusinessPageContent({ params }: PageProps<"/para/[negocio]">) {
       <section className="lp-wrap lp-page-hero">
         <div className="lp-page-hero-grid">
           <div>
+            <span className="lp-hero-icon ai-trigger" aria-hidden><MarketingIcon name={business.icon} size={44} mode="once" /></span>
             <p className="lp-eyebrow">
               <span className="lp-eyebrow-icon"><MarketingIcon name={business.icon} size={18} /></span>
               Agenda online para {business.name.toLowerCase()}

@@ -1,0 +1,144 @@
+/* Prueba de diseño del inicio (cosmic-hero.tsx). Usa las variables de .lp. */
+.lp-cosmos {
+  --cosmos-bg: #040a18;
+  --cosmos-soft: #b9c8e2;
+  --cosmos-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-rows: 1fr auto; gap: 32px;
+  min-height: clamp(620px, calc(100svh - 72px), 900px);
+  padding: clamp(40px, 6vw, 72px) var(--lp-gutter) clamp(28px, 4vw, 48px);
+  background: var(--cosmos-bg); color: #fff;
+}
+
+/* Fondo: estrellas, horizonte, túnel, haz de luz y celular */
+.lp-cosmos-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.lp-cosmos-sky > * { position: absolute; }
+.lp-cosmos-stars {
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 78% 12%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 36% 8%, #dceafe 50%, transparent 51%),
+    radial-gradient(1px 1px at 64% 30%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 90% 36%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 22% 40%, #9be0ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 50% 22%, #fff 50%, transparent 51%);
+  background-size: 340px 260px;
+  opacity: 0.55;
+  mask-image: linear-gradient(#000 0 45%, transparent 60%);
+  animation: lp-cosmos-twinkle 5s ease-in-out infinite alternate;
+}
+.lp-cosmos-horizon {
+  left: -10%; right: -10%; top: 38%; height: 30%;
+  background:
+    radial-gradient(50% 9% at 50% 50%, rgba(155, 224, 255, 0.9), transparent 100%),
+    radial-gradient(60% 40% at 50% 50%, rgba(31, 91, 216, 0.75), transparent 100%),
+    radial-gradient(80% 70% at 50% 50%, rgba(20, 48, 106, 0.8), transparent 100%);
+  filter: blur(6px);
+}
+.lp-cosmos-tunnel { left: 0; top: 4%; width: 100%; height: 100%; fill: none; stroke-linecap: round; }
+.lp-cosmos-rings, .lp-cosmos-spokes { stroke: rgba(220, 234, 254, 0.16); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.lp-cosmos-flow { stroke: rgba(155, 224, 255, 0.7); stroke-width: 1.6; stroke-dasharray: 3 90; animation: lp-cosmos-flow 6s linear infinite; }
+.lp-cosmos-beam {
+  left: 50%; top: 52%; bottom: 0; width: 3px; translate: -50% 0;
+  background: linear-gradient(rgba(155, 224, 255, 0.95), rgba(31, 91, 216, 0.4) 40%, transparent);
+  box-shadow: 0 0 18px 4px rgba(111, 208, 255, 0.45);
+  border-radius: 3px;
+}
+
+/* Celular con la reserva, detrás del titular (pantalla oscura para que el cromado se lea) */
+.lp-cosmos-phone {
+  left: 50%; top: clamp(16px, 4vw, 40px); translate: -50% 0;
+  width: clamp(150px, 15vw, 210px); aspect-ratio: 9 / 18.5;
+  padding: 7px; border-radius: 30px;
+  background: linear-gradient(160deg, #3a4a68, #0d1830 40%, #2a3956);
+  box-shadow: 0 0 0 1px rgba(220, 234, 254, 0.25), 0 30px 60px -20px rgba(0, 0, 0, 0.9), 0 0 60px -10px rgba(111, 208, 255, 0.35);
+  animation: lp-cosmos-float 7s ease-in-out infinite;
+}
+.lp-cosmos-screen {
+  height: 100%; display: flex; flex-direction: column; gap: 8px;
+  padding: 18px 10px 12px; border-radius: 24px;
+  background: linear-gradient(#0b1b3a, #08142c); color: #dceafe;
+  font-size: 10px; line-height: 1.3;
+}
+.lp-cosmos-shop { display: flex; gap: 6px; align-items: center; font-weight: 700; font-size: 11px; }
+.lp-cosmos-shop i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: var(--lp-volt); color: var(--lp-ink); font-style: normal; font-weight: 800; }
+.lp-cosmos-service { display: grid; padding: 8px; border-radius: 10px; border: 1px solid rgba(111, 208, 255, 0.6); background: rgba(111, 208, 255, 0.08); }
+.lp-cosmos-service small { color: var(--cosmos-soft); }
+.lp-cosmos-day { margin-top: 2px; font-weight: 700; }
+.lp-cosmos-hours { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.lp-cosmos-hours i { padding: 5px 0; border-radius: 7px; text-align: center; font-style: normal; background: rgba(255, 255, 255, 0.08); }
+.lp-cosmos-hours .is-on { background: var(--lp-volt); color: var(--lp-ink); font-weight: 700; }
+.lp-cosmos-book { margin-top: auto; padding: 8px; border-radius: 9999px; text-align: center; background: var(--lp-volt); color: var(--lp-ink); font-weight: 800; }
+
+/* Titular cromado con laterales */
+.lp-cosmos-main {
+  align-self: center; width: 100%; max-width: 1500px; margin-inline: auto;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: clamp(16px, 2vw, 32px);
+  padding-top: clamp(90px, 9vw, 130px);
+}
+.lp-cosmos-title {
+  margin: 0; text-align: center;
+  font-family: var(--font-display), var(--font-lp), sans-serif; font-weight: 800;
+  text-transform: uppercase; letter-spacing: -0.045em; line-height: 0.9;
+  font-size: clamp(40px, 7.6vw, 128px);
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.35)) drop-shadow(0 22px 34px rgba(0, 0, 0, 0.75));
+}
+.lp-cosmos-title .lp-mask { padding-bottom: 0.06em; }
+.lp-cosmos-title .lp-mask > span {
+  color: transparent; -webkit-text-fill-color: transparent;
+  background-image:
+    radial-gradient(14% 40% at 30% 82%, rgba(111, 208, 255, 0.95), transparent 70%),
+    radial-gradient(10% 34% at 58% 86%, rgba(255, 196, 120, 0.85), transparent 70%),
+    radial-gradient(12% 36% at 84% 80%, rgba(170, 140, 255, 0.8), transparent 70%),
+    linear-gradient(180deg, #ffffff 0%, #eef2f8 26%, #a9b4c8 44%, #4a566e 54%, #c9d3e3 66%, #ffffff 84%, #dfe6f1 100%);
+  background-size: 200% 100%, 200% 100%, 200% 100%, 100% 100%;
+  background-position: 0% 0%, 0% 0%, 0% 0%, 0 0;
+  -webkit-background-clip: text; background-clip: text;
+  animation: lp-up 900ms var(--ease) both, lp-cosmos-sheen 9s ease-in-out 900ms infinite alternate;
+}
+.lp-cosmos-title .lp-mask + .lp-mask > span { animation-delay: 110ms, 1s; }
+.lp-cosmos-side {
+  margin: 0; font-family: var(--font-display), var(--font-lp), sans-serif; font-weight: 700;
+  font-size: clamp(20px, 2.5vw, 42px); line-height: 0.95; letter-spacing: -0.04em;
+}
+.lp-cosmos-right { justify-self: end; position: relative; padding-right: clamp(0px, 4vw, 64px); }
+.lp-cosmos-right::after { content: ""; position: absolute; right: 0; top: 0.5em; width: clamp(0px, 3.2vw, 52px); height: 1.5px; background: currentColor; }
+
+/* Pie: botones y texto */
+.lp-cosmos-foot { display: grid; justify-items: center; gap: 18px; text-align: center; }
+.lp-cosmos-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.lp-cosmos-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px;
+  border-radius: 10px; border: 1px solid rgba(220, 234, 254, 0.22); background: rgba(255, 255, 255, 0.07);
+  color: #fff !important; text-decoration: none; backdrop-filter: blur(8px);
+  font-family: var(--cosmos-mono); font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase;
+  transition: transform 160ms var(--ease), background-color 160ms, box-shadow 200ms;
+}
+.lp-cosmos-btn:hover { background: rgba(255, 255, 255, 0.14); transform: translateY(-2px); }
+.lp-cosmos-btn:active { transform: scale(0.97); }
+.lp-cosmos-btn:focus-visible { outline: 2px solid var(--lp-volt); outline-offset: 3px; }
+.lp-cosmos-btn-light { background: #fff; border-color: #fff; color: var(--lp-ink) !important; }
+.lp-cosmos-btn-light:hover { background: #fff; box-shadow: 0 10px 30px -8px rgba(155, 224, 255, 0.8); }
+.lp-cosmos-note { margin: 0; max-width: 58ch; font-family: var(--cosmos-mono); font-size: 13px; line-height: 1.55; color: var(--cosmos-soft); }
+
+/* La demo, justo debajo */
+.lp-cosmos-next { padding-top: clamp(40px, 5vw, 72px); }
+
+@keyframes lp-cosmos-sheen { to { background-position: 100% 0%, 100% 0%, 100% 0%, 0 0; } }
+@keyframes lp-cosmos-flow { to { stroke-dashoffset: -186; } }
+@keyframes lp-cosmos-twinkle { to { opacity: 0.85; } }
+@keyframes lp-cosmos-float { 50% { transform: translateY(-8px); } }
+
+@media (max-width: 860px) {
+  .lp-cosmos-main { grid-template-columns: 1fr 1fr; padding-top: clamp(180px, 46vw, 300px); }
+  .lp-cosmos-title { grid-column: 1 / -1; grid-row: 1; font-size: clamp(34px, 10.4vw, 80px); }
+  .lp-cosmos-side { grid-row: 2; font-size: 20px; }
+  .lp-cosmos-right { padding-right: 36px; }
+  .lp-cosmos-right::after { width: 26px; }
+  .lp-cosmos-phone { width: clamp(130px, 34vw, 190px); }
+  .lp-cosmos-btn { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-cosmos *, .lp-cosmos *::before, .lp-cosmos *::after { animation: none !important; }
+}

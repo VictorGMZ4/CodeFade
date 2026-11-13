@@ -36,6 +36,7 @@ async function FeaturePageContent({ params }: PageProps<"/funciones/[funcion]">)
       <section className="lp-wrap lp-page-hero">
         <div className="lp-page-hero-grid">
           <div>
+            <span className="lp-hero-icon ai-trigger" aria-hidden><MarketingIcon name={feature.icon} size={44} mode="once" /></span>
             <p className="lp-eyebrow">
               <span className="lp-eyebrow-icon"><MarketingIcon name={feature.icon} size={18} /></span>
               {feature.group} · {feature.name}

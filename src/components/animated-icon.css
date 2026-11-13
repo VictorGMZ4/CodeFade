@@ -1,0 +1,76 @@
+/* Micro-animaciones de los íconos (ver animated-icon.tsx). Cada parte animada
+   lleva data-a="<movimiento>"; el movimiento solo se aplica según el modo.
+   Todas las animaciones empiezan y terminan en la posición de reposo. */
+.ai { flex: none; overflow: visible; }
+.ai .ai-accent { stroke: var(--ai-accent, #1f5bd8); }
+.ai [data-a] {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-duration: var(--ai-dur, 1.1s);
+  animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  animation-delay: var(--ai-delay, 0ms);
+  animation-fill-mode: both;
+  animation-iteration-count: 1;
+}
+
+/* Qué movimiento hace cada parte. */
+.ai [data-a="snip-a"] { --ai-name: ai-snip-a; }
+.ai [data-a="snip-b"] { --ai-name: ai-snip-b; }
+.ai [data-a="comb"] { --ai-name: ai-comb; }
+.ai [data-a="draw"] { --ai-name: ai-draw; stroke-dasharray: 1; }
+.ai [data-a="twinkle"] { --ai-name: ai-twinkle; }
+.ai [data-a="twinkle-b"] { --ai-name: ai-twinkle; animation-delay: calc(var(--ai-delay, 0ms) + 200ms); }
+.ai [data-a="breathe-l"] { --ai-name: ai-breathe-l; }
+.ai [data-a="breathe-r"] { --ai-name: ai-breathe-r; }
+.ai [data-a="blink"] { --ai-name: ai-blink; }
+.ai [data-a="link-a"] { --ai-name: ai-link-a; }
+.ai [data-a="link-b"] { --ai-name: ai-link-b; }
+.ai [data-a="rise"] { --ai-name: ai-rise; }
+.ai [data-a="hop"] { --ai-name: ai-hop; }
+.ai [data-a="pulse"] { --ai-name: ai-pulse; }
+.ai [data-a="pop"] { --ai-name: ai-pop; }
+.ai [data-a="dot"] { --ai-name: ai-dot; }
+.ai [data-a="spin"] { --ai-name: ai-spin; }
+.ai [data-a="ring"] { --ai-name: ai-ring; }
+.ai [data-a="clap"] { --ai-name: ai-clap; }
+.ai [data-a="swing"] { --ai-name: ai-swing; }
+.ai [data-a="nudge"] { --ai-name: ai-nudge; }
+.ai [data-a="tilt"] { --ai-name: ai-tilt; }
+.ai [data-a="tick"] { --ai-name: ai-tick; }
+.ai [data-a="sweep"] { --ai-name: ai-spin; }
+
+/* Modos. */
+.ai-loop [data-a] { animation-name: var(--ai-name); animation-iteration-count: infinite; --ai-dur: 2.4s; }
+.ai-once [data-a] { animation-name: var(--ai-name); }
+.ai-trigger:hover .ai-once [data-a], .ai-trigger:focus-visible .ai-once [data-a], .ai-once:hover [data-a] { animation-iteration-count: infinite; }
+.ai-trigger:hover .ai-hover [data-a],
+.ai-trigger:focus-visible .ai-hover [data-a],
+.ai-hover:hover [data-a],
+[aria-current="page"] .ai-hover [data-a] { animation-name: var(--ai-name); }
+
+@keyframes ai-snip-a { 0%, 100% { transform: rotate(0); } 25%, 60% { transform: rotate(-11deg); } 45% { transform: rotate(2deg); } }
+@keyframes ai-snip-b { 0%, 100% { transform: rotate(0); } 25%, 60% { transform: rotate(11deg); } 45% { transform: rotate(-2deg); } }
+@keyframes ai-comb { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-2px); } 70% { transform: translateX(2px); } }
+@keyframes ai-draw { 0% { stroke-dashoffset: 0; } 15% { stroke-dashoffset: 1; } 70%, 100% { stroke-dashoffset: 0; } }
+@keyframes ai-twinkle { 0%, 100% { transform: scale(1) rotate(0); } 40% { transform: scale(0.4) rotate(45deg); } 70% { transform: scale(1.15) rotate(90deg); } }
+@keyframes ai-breathe-l { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-9deg); } }
+@keyframes ai-breathe-r { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(9deg); } }
+@keyframes ai-blink { 0%, 30%, 60%, 100% { transform: scaleY(1); } 45% { transform: scaleY(0.15); } }
+@keyframes ai-link-a { 0%, 100% { transform: translate(0, 0); } 40% { transform: translate(1.6px, -1.6px); } }
+@keyframes ai-link-b { 0%, 100% { transform: translate(0, 0); } 40% { transform: translate(-1.6px, 1.6px); } }
+@keyframes ai-rise { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+@keyframes ai-hop { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-2px); } 55% { transform: translateY(0); } }
+@keyframes ai-pulse { 0%, 100% { transform: scale(1); } 40% { transform: scale(2); } }
+@keyframes ai-pop { 0%, 100% { transform: scale(1); opacity: 1; } 20% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } }
+@keyframes ai-dot { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-2.5px); } }
+@keyframes ai-spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+@keyframes ai-ring { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(14deg); } 35% { transform: rotate(-12deg); } 55% { transform: rotate(7deg); } 75% { transform: rotate(-4deg); } }
+@keyframes ai-clap { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(1.6px); } 40% { transform: translateX(-1.4px); } 60% { transform: translateX(0.8px); } }
+@keyframes ai-swing { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-12deg); } 60% { transform: rotate(6deg); } }
+@keyframes ai-nudge { 0%, 100% { transform: translateX(0); } 45% { transform: translateX(3px); } }
+@keyframes ai-tilt { 0%, 100% { transform: rotate(0) translateY(0); } 40% { transform: rotate(-8deg) translateY(-1.5px); } 70% { transform: rotate(3deg); } }
+@keyframes ai-tick { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(90deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ai [data-a] { animation: none !important; }
+}

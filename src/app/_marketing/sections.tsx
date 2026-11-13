@@ -23,8 +23,8 @@ export function FeatureLinks({ exclude, title = "Todo lo que incluye" }: { exclu
         <ul className="lp-feature-links">
           {FEATURES.filter((f) => f.slug !== exclude).map((f) => (
             <li key={f.slug}>
-              <Link href={`/funciones/${f.slug}`} className="lp-feature-link">
-                <span className="lp-mega-icon"><MarketingIcon name={f.icon} /></span>
+              <Link href={`/funciones/${f.slug}`} className="lp-feature-link ai-trigger">
+                <span className="lp-mega-icon"><MarketingIcon name={f.icon} mode="hover" /></span>
                 <span className="grid">
                   <span className="lp-mega-name">{f.name}</span>
                   <span className="lp-mega-note">{f.summary}</span>

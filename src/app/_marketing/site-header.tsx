@@ -83,8 +83,8 @@ export function SiteHeader() {
                 <ul className="lp-mega-grid lp-mega-grid-3">
                   {BUSINESSES.map((b) => (
                     <li key={b.slug}>
-                      <Link href={`/para/${b.slug}`} className="lp-mega-item" onClick={close}>
-                        <span className="lp-mega-icon"><MarketingIcon name={b.icon} /></span>
+                      <Link href={`/para/${b.slug}`} className="lp-mega-item ai-trigger" onClick={close}>
+                        <span className="lp-mega-icon"><MarketingIcon name={b.icon} mode="hover" /></span>
                         <span className="lp-mega-name">{b.name}</span>
                       </Link>
                     </li>
@@ -105,8 +105,8 @@ export function SiteHeader() {
                     <ul className="lp-mega-grid">
                       {FEATURES.filter((f) => f.group === group).map((f) => (
                         <li key={f.slug}>
-                          <Link href={`/funciones/${f.slug}`} className="lp-mega-item" onClick={close}>
-                            <span className="lp-mega-icon"><MarketingIcon name={f.icon} /></span>
+                          <Link href={`/funciones/${f.slug}`} className="lp-mega-item ai-trigger" onClick={close}>
+                            <span className="lp-mega-icon"><MarketingIcon name={f.icon} mode="hover" /></span>
                             <span className="grid">
                               <span className="lp-mega-name">{f.name}</span>
                               <span className="lp-mega-note">{f.summary}</span>

@@ -31,7 +31,7 @@ Una agenda online para **barberías, peluquerías, uñas, estética, spa y cejas
 | **Planes y cobro** | Prueba gratis de 14 días; planes Básico (1 profesional), Equipo (hasta 5) y Pro (sin límite); pago por 1, 3, 6 o 12 meses con descuento; códigos de descuento; pago con Wompi (tarjeta, PSE, Nequi, Bancolombia) que activa el plan solo. Al vencer sin pago, la página deja de aceptar reservas nuevas (no se borra nada). |
 | **Administración** | Panel `/admin` para el dueño de la plataforma: ver negocios, registrar pagos manuales, alargar pruebas, pausar, crear códigos de descuento y ver los pagos. |
 | **Web pública** | Portada con reserva de prueba interactiva, menús «Negocios» y «Funciones», 6 páginas por tipo de negocio, 10 páginas por función y página de precios. |
-| **Diseño** | Marca propia (azul noche, celeste eléctrico), tipografía Bricolage Grotesque + DM Sans, pensado primero para el celular. |
+| **Diseño** | Marca propia (azul noche, celeste eléctrico), tipografía Bricolage Grotesque + DM Sans e íconos animados propios (trazo grueso, solo SVG y CSS), pensado primero para el celular. |
 
 **Seguridad:** política de seguridad de contenido (solo se cargan recursos de la propia app; no se puede incrustar en otros sitios), límite de intentos al ingresar, registro de errores con Sentry sin datos personales (se activa con su clave) y ruta de salud para el monitoreo de caídas.
 
@@ -52,7 +52,8 @@ Una agenda online para **barberías, peluquerías, uñas, estética, spa y cejas
 | **9 nov** | El cliente puede **reprogramar** su cita; búsqueda de clientes sin tildes y por teléfono. |
 | **10 nov** | **Rediseño fase 1:** nueva portada con la reserva funcionando; fase 2: página de reservas y enlace de la cita. |
 | **11 nov** | **Rediseño fase 3:** la marca en el panel, el ingreso y toda la app. |
-| **12 nov** | **Cobro:** planes, prueba gratis, pagos con Wompi y códigos de descuento. Nueva tipografía. Investigación de competidores. **Web pública ampliada:** menús, páginas por negocio, por función y de precios; nuevo tipo «Cejas y pestañas». Documentación del proyecto. **Seguridad y errores:** política de seguridad de contenido, Sentry y ruta de salud. |
+| **12 nov** | **Cobro:** planes, prueba gratis, pagos con Wompi y códigos de descuento. Nueva tipografía. Investigación de competidores. **Web pública ampliada:** menús, páginas por negocio, por función y de precios; nuevo tipo «Cejas y pestañas». Documentación del proyecto. **Seguridad y errores:** política de seguridad de contenido, Sentry y ruta de salud. **Íconos animados** en la portada, los menús, las páginas y el panel. **Portada:** la sección «Todo en un solo lugar» pasa a un mosaico de 6 bloques (citas, clientes, equipo y horarios, página de reservas, métricas y avisos) que muestran cómo se ve la app dentro de un negocio. |
+| **13 nov** | **Agenda con calendario:** vistas Día, Semana, Mes y Año en el panel. Prueba de diseño de un nuevo inicio para la portada (/prueba-inicio). |
 
 ---
 
@@ -61,7 +62,7 @@ Una agenda online para **barberías, peluquerías, uñas, estética, spa y cejas
 | | Estado |
 |---|---|
 | **En producción** (apptuservicio.vercel.app) | Todo hasta el rediseño del 11 de noviembre. |
-| **Guardado sin publicar** | Cobro y planes, nueva tipografía, web pública ampliada y seguridad y errores. Se publican juntos cuando el cobro con Wompi esté probado. |
+| **Guardado sin publicar** | Cobro y planes, nueva tipografía, web pública ampliada, seguridad y errores, íconos animados, el mosaico de la portada y el calendario de la agenda. Se publican juntos cuando el cobro con Wompi esté probado. |
 
 **Por qué se espera:** al publicar el cobro, todos los negocios existentes empiezan su prueba de 14 días; conviene que para entonces ya se pueda pagar en línea.
 
