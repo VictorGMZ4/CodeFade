@@ -6,12 +6,40 @@
   position: relative; isolation: isolate; overflow: hidden;
   display: grid; grid-template-rows: 1fr auto; gap: 32px;
   min-height: clamp(620px, calc(100svh - 72px), 900px);
-  padding: clamp(40px, 6vw, 72px) var(--lp-gutter) clamp(28px, 4vw, 48px);
+  padding: clamp(40px, 6vw, 72px) var(--lp-gutter) calc(clamp(28px, 4vw, 48px) + var(--cosmos-overlap));
+  border-radius: 0 0 clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px);
   background: var(--cosmos-bg); color: #fff;
+  --cosmos-overlap: clamp(70px, 9vw, 130px);
 }
 
+/* Cabecera oscura y translúcida, solo en las páginas con este inicio */
+.lp:has(.lp-cosmos) .lp-header {
+  background: rgba(4, 10, 24, 0.94); backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 1px 0 rgba(220, 234, 254, 0.08);
+}
+.lp:has(.lp-cosmos) .lp-wordmark { color: #fff !important; }
+.lp:has(.lp-cosmos) .lp-nav-links { background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1px rgba(220, 234, 254, 0.1); }
+.lp:has(.lp-cosmos) .lp-nav-links > a,
+.lp:has(.lp-cosmos) .lp-nav-trigger { color: #dceafe; }
+.lp:has(.lp-cosmos) .lp-nav-links > a:hover,
+.lp:has(.lp-cosmos) .lp-nav-trigger:hover,
+.lp:has(.lp-cosmos) .lp-nav-trigger[aria-expanded="true"] { background: rgba(255, 255, 255, 0.14); color: #fff; }
+.lp:has(.lp-cosmos) .lp-nav-signin { color: #fff !important; }
+.lp:has(.lp-cosmos) .lp-nav .lp-pill-outline { border-color: rgba(220, 234, 254, 0.5); color: #fff !important; }
+.lp:has(.lp-cosmos) .lp-nav .lp-pill-outline:hover { background: #fff; color: var(--lp-ink) !important; }
+.lp:has(.lp-cosmos) .lp-nav-burger { min-height: 44px; border-color: rgba(220, 234, 254, 0.5); color: #fff; }
+.lp:has(.lp-cosmos) .lp-header :focus-visible,
+.lp-cosmos :focus-visible { outline: 3px solid var(--lp-volt); outline-offset: 3px; }
+
+/* Los paneles conservan su piel clara; el tema oscuro solo afecta la barra. */
+.lp:has(.lp-cosmos) :is(.lp-mega, .lp-mobile-menu) { background: var(--lp-paper); color: var(--lp-ink); }
+.lp:has(.lp-cosmos) :is(.lp-mega-head, .lp-mega-item, .lp-mobile-list a) { color: var(--lp-ink); }
+.lp:has(.lp-cosmos) :is(.lp-mega-head span, .lp-mega-note) { color: var(--lp-muted); }
+.lp:has(.lp-cosmos) :is(.lp-mega-item, .lp-mobile-list a):hover { background: var(--lp-fog); color: var(--lp-ink); }
+.lp:has(.lp-cosmos) :is(.lp-mega, .lp-mobile-menu) :focus-visible { outline-color: var(--lp-cobalt); }
+
 /* Fondo: estrellas, horizonte, túnel, haz de luz y celular */
-.lp-cosmos-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.lp-cosmos-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; contain: paint; }
 .lp-cosmos-sky > * { position: absolute; }
 .lp-cosmos-stars {
   inset: 0;
@@ -28,6 +56,18 @@
   mask-image: linear-gradient(#000 0 45%, transparent 60%);
   animation: lp-cosmos-twinkle 5s ease-in-out infinite alternate;
 }
+.lp-cosmos-stars-far {
+  background-size: 190px 150px; background-position: 40px 30px; opacity: 0.35;
+  animation-duration: 7s; animation-delay: -3s;
+}
+/* Borde de un planeta: un arco brillante justo sobre el horizonte */
+.lp-cosmos-rim {
+  left: -20%; right: -20%; top: 44%; height: 70%; border-radius: 50%;
+  border-top: 2px solid rgba(155, 224, 255, 0.85);
+  box-shadow: 0 -10px 40px -6px rgba(111, 208, 255, 0.7), inset 0 18px 50px -20px rgba(111, 208, 255, 0.55);
+  background: radial-gradient(60% 40% at 50% 0%, rgba(31, 91, 216, 0.35), transparent 70%);
+  mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+}
 .lp-cosmos-horizon {
   left: -10%; right: -10%; top: 38%; height: 30%;
   background:
@@ -39,6 +79,11 @@
 .lp-cosmos-tunnel { left: 0; top: 4%; width: 100%; height: 100%; fill: none; stroke-linecap: round; }
 .lp-cosmos-rings, .lp-cosmos-spokes { stroke: rgba(220, 234, 254, 0.16); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .lp-cosmos-flow { stroke: rgba(155, 224, 255, 0.7); stroke-width: 1.6; stroke-dasharray: 3 90; animation: lp-cosmos-flow 6s linear infinite; }
+.lp-cosmos-pulse { fill: none; stroke: rgba(155, 224, 255, 0.9); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.lp-cosmos-pulse ellipse {
+  transform-box: view-box; transform-origin: 600px 660px;
+  animation: lp-cosmos-fall 4.8s cubic-bezier(0.55, 0, 0.75, 0.4) infinite;
+}
 .lp-cosmos-beam {
   left: 50%; top: 52%; bottom: 0; width: 3px; translate: -50% 0;
   background: linear-gradient(rgba(155, 224, 255, 0.95), rgba(31, 91, 216, 0.4) 40%, transparent);
@@ -52,8 +97,12 @@
   width: clamp(150px, 15vw, 210px); aspect-ratio: 9 / 18.5;
   padding: 7px; border-radius: 30px;
   background: linear-gradient(160deg, #3a4a68, #0d1830 40%, #2a3956);
-  box-shadow: 0 0 0 1px rgba(220, 234, 254, 0.25), 0 30px 60px -20px rgba(0, 0, 0, 0.9), 0 0 60px -10px rgba(111, 208, 255, 0.35);
+  box-shadow: 0 0 0 1px rgba(220, 234, 254, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 40px 80px -24px rgba(0, 0, 0, 0.95), 0 0 90px -10px rgba(111, 208, 255, 0.5);
   animation: lp-cosmos-float 7s ease-in-out infinite;
+}
+/* El reflejo es opcional: el tamaño y la posición no dependen de él. */
+@supports (-webkit-box-reflect: below) {
+  .lp-cosmos-phone { -webkit-box-reflect: below 10px linear-gradient(transparent 72%, rgba(255, 255, 255, 0.16)); }
 }
 .lp-cosmos-screen {
   height: 100%; display: flex; flex-direction: column; gap: 8px;
@@ -74,30 +123,44 @@
 /* Titular cromado con laterales */
 .lp-cosmos-main {
   align-self: center; width: 100%; max-width: 1500px; margin-inline: auto;
-  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: clamp(16px, 2vw, 32px);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 5.5fr) minmax(0, 1fr); align-items: center; gap: clamp(16px, 2vw, 32px);
   padding-top: clamp(90px, 9vw, 130px);
 }
 .lp-cosmos-title {
-  margin: 0; text-align: center;
+  margin: 0; min-width: 0; text-align: center; container-type: inline-size;
   font-family: var(--font-display), var(--font-lp), sans-serif; font-weight: 800;
   text-transform: uppercase; letter-spacing: -0.045em; line-height: 0.9;
   font-size: clamp(40px, 7.6vw, 128px);
   filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.35)) drop-shadow(0 22px 34px rgba(0, 0, 0, 0.75));
 }
 .lp-cosmos-title .lp-mask { padding-bottom: 0.06em; }
+/* Cromado: bandas duras como un metal pulido que refleja el horizonte, un
+   brillo diagonal que pasa despacio y manchas tornasoladas en la parte baja. */
 .lp-cosmos-title .lp-mask > span {
+  /* El tamaño respeta la columna, incluso con la fuente de respaldo. */
+  font-size: min(1em, 11.8cqi); overflow-wrap: anywhere;
   color: transparent; -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.28);
   background-image:
-    radial-gradient(14% 40% at 30% 82%, rgba(111, 208, 255, 0.95), transparent 70%),
-    radial-gradient(10% 34% at 58% 86%, rgba(255, 196, 120, 0.85), transparent 70%),
-    radial-gradient(12% 36% at 84% 80%, rgba(170, 140, 255, 0.8), transparent 70%),
-    linear-gradient(180deg, #ffffff 0%, #eef2f8 26%, #a9b4c8 44%, #4a566e 54%, #c9d3e3 66%, #ffffff 84%, #dfe6f1 100%);
-  background-size: 200% 100%, 200% 100%, 200% 100%, 100% 100%;
-  background-position: 0% 0%, 0% 0%, 0% 0%, 0 0;
+    linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.95) 48%, transparent 56%),
+    radial-gradient(16% 46% at 26% 84%, rgba(111, 208, 255, 1), transparent 70%),
+    radial-gradient(12% 40% at 52% 88%, rgba(255, 186, 104, 0.95), transparent 70%),
+    radial-gradient(14% 44% at 78% 82%, rgba(186, 120, 255, 0.9), transparent 70%),
+    linear-gradient(180deg, #ffffff 0%, #f4f7fb 18%, #d3dbe8 34%, #7d8aa3 45%, #1a2740 50%, #0b1428 53%, #5c6b88 60%, #c5cfdf 72%, #ffffff 86%, #aab6cb 100%);
+  background-size: 250% 100%, 200% 100%, 200% 100%, 200% 100%, 100% 100%;
+  background-position: 120% 0%, 0% 0%, 0% 0%, 0% 0%, 0 0;
   -webkit-background-clip: text; background-clip: text;
-  animation: lp-up 900ms var(--ease) both, lp-cosmos-sheen 9s ease-in-out 900ms infinite alternate;
+  animation: lp-up 900ms var(--ease) both, lp-cosmos-sheen 10s ease-in-out 900ms infinite alternate;
 }
 .lp-cosmos-title .lp-mask + .lp-mask > span { animation-delay: 110ms, 1s; }
+/* Sin recorte de texto, el titular sigue legible y no muestra un rectángulo. */
+@supports not ((background-clip: text) or (-webkit-background-clip: text)) {
+  .lp-cosmos-title .lp-mask > span {
+    background: none; color: #f4f7fb; -webkit-text-fill-color: currentColor;
+    -webkit-text-stroke: 0; animation: lp-up 900ms var(--ease) both;
+  }
+  .lp-cosmos-title .lp-mask + .lp-mask > span { animation-delay: 110ms; }
+}
 .lp-cosmos-side {
   margin: 0; font-family: var(--font-display), var(--font-lp), sans-serif; font-weight: 700;
   font-size: clamp(20px, 2.5vw, 42px); line-height: 0.95; letter-spacing: -0.04em;
@@ -106,12 +169,12 @@
 .lp-cosmos-right::after { content: ""; position: absolute; right: 0; top: 0.5em; width: clamp(0px, 3.2vw, 52px); height: 1.5px; background: currentColor; }
 
 /* Pie: botones y texto */
-.lp-cosmos-foot { display: grid; justify-items: center; gap: 18px; text-align: center; }
-.lp-cosmos-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.lp-cosmos-foot { display: grid; min-width: 0; justify-items: center; gap: 18px; text-align: center; }
+.lp-cosmos-actions { display: flex; max-width: 100%; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .lp-cosmos-btn {
   display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px;
   border-radius: 10px; border: 1px solid rgba(220, 234, 254, 0.22); background: rgba(255, 255, 255, 0.07);
-  color: #fff !important; text-decoration: none; backdrop-filter: blur(8px);
+  color: #fff !important; text-decoration: none;
   font-family: var(--cosmos-mono); font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase;
   transition: transform 160ms var(--ease), background-color 160ms, box-shadow 200ms;
 }
@@ -120,18 +183,34 @@
 .lp-cosmos-btn:focus-visible { outline: 2px solid var(--lp-volt); outline-offset: 3px; }
 .lp-cosmos-btn-light { background: #fff; border-color: #fff; color: var(--lp-ink) !important; }
 .lp-cosmos-btn-light:hover { background: #fff; box-shadow: 0 10px 30px -8px rgba(155, 224, 255, 0.8); }
-.lp-cosmos-note { margin: 0; max-width: 58ch; font-family: var(--cosmos-mono); font-size: 13px; line-height: 1.55; color: var(--cosmos-soft); }
+/* Fondo opaco: el haz y los anillos no alteran el contraste del texto pequeño. */
+.lp-cosmos-note { margin: 0; max-width: 58ch; font-family: var(--cosmos-mono); font-size: 13px; line-height: 1.55; color: var(--cosmos-soft); background: var(--cosmos-bg); }
 
-/* La demo, justo debajo */
-.lp-cosmos-next { padding-top: clamp(40px, 5vw, 72px); }
+/* La demo sube sobre el borde del inicio, como si saliera del espacio */
+.lp-cosmos-next { position: relative; z-index: 1; margin-top: calc(-1 * clamp(70px, 9vw, 130px)); padding-bottom: clamp(24px, 4vw, 56px); }
+.lp-cosmos-next .lp-hero-stage {
+  box-shadow: 0 0 0 1px rgba(155, 224, 255, 0.28), 0 -20px 60px -30px rgba(111, 208, 255, 0.7), 0 40px 80px -40px rgba(11, 27, 58, 0.55);
+}
 
-@keyframes lp-cosmos-sheen { to { background-position: 100% 0%, 100% 0%, 100% 0%, 0 0; } }
+@keyframes lp-cosmos-sheen { to { background-position: -20% 0%, 100% 0%, 100% 0%, 100% 0%, 0 0; } }
 @keyframes lp-cosmos-flow { to { stroke-dashoffset: -186; } }
 @keyframes lp-cosmos-twinkle { to { opacity: 0.85; } }
+@keyframes lp-cosmos-fall {
+  0% { transform: scale(1); opacity: 0; }
+  15% { opacity: 0.7; }
+  100% { transform: scale(0.12); opacity: 0; }
+}
 @keyframes lp-cosmos-float { 50% { transform: translateY(-8px); } }
 
+/* En esta portada, la navegación compacta incluye el tramo de 961 a 1000 px. */
+@media (max-width: 1000px) {
+  .lp:has(.lp-cosmos) .lp-nav-links { display: none; }
+  .lp:has(.lp-cosmos) .lp-nav-burger { display: inline-flex; align-items: center; }
+  .lp:has(.lp-cosmos) .lp-mega { display: none !important; }
+  .lp:has(.lp-cosmos) .lp-mobile-menu:not([hidden]) { display: block !important; }
+}
 @media (max-width: 860px) {
-  .lp-cosmos-main { grid-template-columns: 1fr 1fr; padding-top: clamp(180px, 46vw, 300px); }
+  .lp-cosmos-main { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: clamp(180px, 46vw, 300px); }
   .lp-cosmos-title { grid-column: 1 / -1; grid-row: 1; font-size: clamp(34px, 10.4vw, 80px); }
   .lp-cosmos-side { grid-row: 2; font-size: 20px; }
   .lp-cosmos-right { padding-right: 36px; }
@@ -140,5 +219,10 @@
   .lp-cosmos-btn { flex: 1 1 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lp-cosmos *, .lp-cosmos *::before, .lp-cosmos *::after { animation: none !important; }
+  .lp-cosmos *, .lp-cosmos *::before, .lp-cosmos *::after { animation: none !important; transition: none !important; }
+  /* Estados completos: texto y acciones visibles, celular en reposo. */
+  .lp-cosmos-title .lp-mask > span, .lp-cosmos-foot, .lp-cosmos-phone { opacity: 1; transform: none; }
+  .lp-cosmos-pulse { display: none; }
+  .lp-cosmos-flow { stroke-dashoffset: 0; }
+  .lp-cosmos-btn:hover, .lp-cosmos-btn:active { transform: none; }
 }

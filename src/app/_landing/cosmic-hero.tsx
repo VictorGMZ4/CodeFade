@@ -27,7 +27,7 @@ const spokes = Array.from({ length: SPOKES }, (_, n) => {
 
 function Tunnel() {
   return (
-    <svg className="lp-cosmos-tunnel" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+    <svg className="lp-cosmos-tunnel" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
       <g className="lp-cosmos-rings">
         {[1.7, 1.35].map((k) => (
           <ellipse key={k} cx={CX} cy={330} rx={640 * k} ry={110 * k} />
@@ -39,6 +39,12 @@ function Tunnel() {
       </g>
       <g className="lp-cosmos-flow">
         {spokes.map((points) => <polyline key={points} points={points} />)}
+      </g>
+      {/* Anillos de luz que caen por el túnel hacia la garganta */}
+      <g className="lp-cosmos-pulse">
+        {[0, 1, 2].map((n) => (
+          <ellipse key={n} cx={CX} cy={330} rx={640} ry={110} style={{ animationDelay: `${n * -1.6}s` }} />
+        ))}
       </g>
     </svg>
   );
@@ -65,7 +71,9 @@ export function CosmicHero() {
     <section className="lp-cosmos" aria-labelledby="inicio">
       <div className="lp-cosmos-sky" aria-hidden>
         <span className="lp-cosmos-stars" />
+        <span className="lp-cosmos-stars lp-cosmos-stars-far" />
         <span className="lp-cosmos-horizon" />
+        <span className="lp-cosmos-rim" />
         <Tunnel />
         <span className="lp-cosmos-beam" />
         <Phone />
@@ -74,7 +82,7 @@ export function CosmicHero() {
       <div className="lp-cosmos-main">
         <p className="lp-cosmos-side lp-cosmos-left">Barberías<br />y salones</p>
         <h1 id="inicio" className="lp-cosmos-title">
-          <span className="lp-mask"><span>Tus clientes</span></span>
+          <span className="lp-mask"><span>Tus clientes</span></span>{" "}
           <span className="lp-mask"><span>reservan solos</span></span>
         </h1>
         <p className="lp-cosmos-side lp-cosmos-right">Online<br />24·7.</p>
