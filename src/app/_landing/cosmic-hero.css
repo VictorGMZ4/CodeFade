@@ -5,31 +5,91 @@
   --cosmos-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
   position: relative; isolation: isolate; overflow: hidden;
   display: grid; grid-template-rows: 1fr auto; gap: 32px;
-  min-height: clamp(620px, calc(100svh - 72px), 900px);
+  min-height: clamp(692px, 100svh, 972px);
   padding: clamp(40px, 6vw, 72px) var(--lp-gutter) calc(clamp(28px, 4vw, 48px) + var(--cosmos-overlap));
   border-radius: 0 0 clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px);
   background: var(--cosmos-bg); color: #fff;
   --cosmos-overlap: clamp(70px, 9vw, 130px);
 }
 
-/* Cabecera oscura y translúcida, solo en las páginas con este inicio */
+/* Cabecera de vidrio líquido, solo en las páginas con este inicio.
+   El inicio se extiende por debajo de la cabecera para que el espacio se vea
+   a través del vidrio. Los colores salen de variables: sobre el espacio el
+   vidrio es oscuro y transparente; al bajar a las secciones claras pasa a
+   vidrio claro con texto oscuro (ver más abajo, scroll-driven). */
+.lp:has(.lp-cosmos) { --lp-header-h: 72px; timeline-scope: --cosmos; }
 .lp:has(.lp-cosmos) .lp-header {
-  background: rgba(4, 10, 24, 0.94); backdrop-filter: blur(14px) saturate(140%);
-  box-shadow: 0 1px 0 rgba(220, 234, 254, 0.08);
+  /* Respaldo para navegadores sin animaciones por scroll: vidrio oscuro con
+     tinte suficiente para leerse también sobre fondos claros. */
+  --g-tint: rgba(4, 10, 24, 0.7);
+  --g-ink: #fff;
+  --g-soft: #dceafe;
+  --g-edge: rgba(255, 255, 255, 0.16);
+  --g-shine: rgba(255, 255, 255, 0.22);
+  --g-pill: rgba(255, 255, 255, 0.07);
+  --g-pill-hover: rgba(255, 255, 255, 0.16);
+  --g-shadow: rgba(0, 0, 0, 0.45);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 60%),
+    var(--g-tint);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 var(--g-shine),
+    inset 0 -1px 0 var(--g-edge),
+    0 12px 32px -18px var(--g-shadow);
+  transition: background-color 200ms;
 }
-.lp:has(.lp-cosmos) .lp-wordmark { color: #fff !important; }
-.lp:has(.lp-cosmos) .lp-nav-links { background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1px rgba(220, 234, 254, 0.1); }
+.lp:has(.lp-cosmos) .lp-wordmark { color: var(--g-ink) !important; }
+.lp:has(.lp-cosmos) .lp-nav-links {
+  background: var(--g-pill);
+  box-shadow: inset 0 1px 0 var(--g-shine), inset 0 0 0 1px var(--g-edge);
+}
 .lp:has(.lp-cosmos) .lp-nav-links > a,
-.lp:has(.lp-cosmos) .lp-nav-trigger { color: #dceafe; }
+.lp:has(.lp-cosmos) .lp-nav-trigger { color: var(--g-soft); }
 .lp:has(.lp-cosmos) .lp-nav-links > a:hover,
 .lp:has(.lp-cosmos) .lp-nav-trigger:hover,
-.lp:has(.lp-cosmos) .lp-nav-trigger[aria-expanded="true"] { background: rgba(255, 255, 255, 0.14); color: #fff; }
-.lp:has(.lp-cosmos) .lp-nav-signin { color: #fff !important; }
-.lp:has(.lp-cosmos) .lp-nav .lp-pill-outline { border-color: rgba(220, 234, 254, 0.5); color: #fff !important; }
-.lp:has(.lp-cosmos) .lp-nav .lp-pill-outline:hover { background: #fff; color: var(--lp-ink) !important; }
-.lp:has(.lp-cosmos) .lp-nav-burger { min-height: 44px; border-color: rgba(220, 234, 254, 0.5); color: #fff; }
+.lp:has(.lp-cosmos) .lp-nav-trigger[aria-expanded="true"] { background: var(--g-pill-hover); color: var(--g-ink); }
+.lp:has(.lp-cosmos) .lp-nav-signin { color: var(--g-ink) !important; }
+.lp:has(.lp-cosmos) .lp-nav .lp-pill-outline {
+  border-color: var(--g-edge); color: var(--g-ink) !important;
+  background: var(--g-pill); box-shadow: inset 0 1px 0 var(--g-shine);
+}
+.lp:has(.lp-cosmos) .lp-nav .lp-pill-outline:hover { background: var(--g-ink); color: var(--lp-ink) !important; }
+.lp:has(.lp-cosmos) .lp-nav-burger {
+  min-height: 44px; border-color: var(--g-edge); color: var(--g-ink);
+  background: var(--g-pill); box-shadow: inset 0 1px 0 var(--g-shine);
+}
 .lp:has(.lp-cosmos) .lp-header :focus-visible,
 .lp-cosmos :focus-visible { outline: 3px solid var(--lp-volt); outline-offset: 3px; }
+
+/* El inicio sube por debajo de la cabecera */
+.lp-cosmos { margin-top: calc(-1 * var(--lp-header-h, 72px)); padding-top: calc(clamp(40px, 6vw, 72px) + var(--lp-header-h, 72px)); view-timeline: --cosmos block; }
+
+/* Con animaciones por scroll: vidrio casi transparente sobre el espacio, y
+   vidrio claro con texto oscuro cuando el inicio ya pasó bajo la cabecera. */
+@supports (animation-timeline: view()) {
+  .lp:has(.lp-cosmos) .lp-header {
+    animation: lp-glass-swap linear both;
+    animation-timeline: --cosmos;
+    animation-range: exit 0% exit 100%;
+  }
+}
+@keyframes lp-glass-swap {
+  0%, 88% {
+    --g-tint: rgba(4, 10, 24, 0.18); --g-ink: #fff; --g-soft: #dceafe;
+    --g-edge: rgba(255, 255, 255, 0.16); --g-shine: rgba(255, 255, 255, 0.24);
+    --g-pill: rgba(255, 255, 255, 0.07); --g-pill-hover: rgba(255, 255, 255, 0.16);
+    --g-shadow: rgba(0, 0, 0, 0.45);
+  }
+  89%, 100% {
+    --g-tint: rgba(255, 255, 255, 0.66); --g-ink: #0b1b3a; --g-soft: #14306a;
+    --g-edge: rgba(11, 27, 58, 0.12); --g-shine: rgba(255, 255, 255, 0.9);
+    --g-pill: rgba(11, 27, 58, 0.05); --g-pill-hover: rgba(11, 27, 58, 0.1);
+    --g-shadow: rgba(11, 27, 58, 0.25);
+  }
+}
+@media (max-width: 640px) { .lp:has(.lp-cosmos) { --lp-header-h: 64px; } }
 
 /* Los paneles conservan su piel clara; el tema oscuro solo afecta la barra. */
 .lp:has(.lp-cosmos) :is(.lp-mega, .lp-mobile-menu) { background: var(--lp-paper); color: var(--lp-ink); }
@@ -93,7 +153,7 @@
 
 /* Celular con la reserva, detrás del titular (pantalla oscura para que el cromado se lea) */
 .lp-cosmos-phone {
-  left: 50%; top: clamp(16px, 4vw, 40px); translate: -50% 0;
+  left: 50%; top: calc(clamp(16px, 4vw, 40px) + var(--lp-header-h, 72px)); translate: -50% 0;
   width: clamp(150px, 15vw, 210px); aspect-ratio: 9 / 18.5;
   padding: 7px; border-radius: 30px;
   background: linear-gradient(160deg, #3a4a68, #0d1830 40%, #2a3956);
