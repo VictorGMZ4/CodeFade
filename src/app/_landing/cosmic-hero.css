@@ -29,16 +29,24 @@
   --g-pill: rgba(255, 255, 255, 0.07);
   --g-pill-hover: rgba(255, 255, 255, 0.16);
   --g-shadow: rgba(0, 0, 0, 0.45);
+  --g-menu: rgba(4, 10, 24, 0.82);
+  --g-accent: var(--lp-volt);
+  background: none;
+  box-shadow:
+    inset 0 1px 0 var(--g-shine),
+    inset 0 -1px 0 var(--g-edge),
+    0 12px 32px -18px var(--g-shadow);
+}
+/* El vidrio va en una capa de fondo y no en la cabecera: así la cabecera no
+   es «raíz de fondo» y el menú móvil (que está dentro) puede desenfocar de
+   verdad lo que hay detrás de él. */
+.lp:has(.lp-cosmos) .lp-header::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 60%),
     var(--g-tint);
   -webkit-backdrop-filter: blur(22px) saturate(180%);
   backdrop-filter: blur(22px) saturate(180%);
-  box-shadow:
-    inset 0 1px 0 var(--g-shine),
-    inset 0 -1px 0 var(--g-edge),
-    0 12px 32px -18px var(--g-shadow);
-  transition: background-color 200ms;
 }
 .lp:has(.lp-cosmos) .lp-wordmark { color: var(--g-ink) !important; }
 .lp:has(.lp-cosmos) .lp-nav-links {
@@ -81,22 +89,44 @@
     --g-edge: rgba(255, 255, 255, 0.16); --g-shine: rgba(255, 255, 255, 0.24);
     --g-pill: rgba(255, 255, 255, 0.07); --g-pill-hover: rgba(255, 255, 255, 0.16);
     --g-shadow: rgba(0, 0, 0, 0.45);
+    --g-menu: rgba(4, 10, 24, 0.55); --g-accent: #6fd0ff;
   }
   89%, 100% {
     --g-tint: rgba(255, 255, 255, 0.66); --g-ink: #0b1b3a; --g-soft: #14306a;
     --g-edge: rgba(11, 27, 58, 0.12); --g-shine: rgba(255, 255, 255, 0.9);
     --g-pill: rgba(11, 27, 58, 0.05); --g-pill-hover: rgba(11, 27, 58, 0.1);
     --g-shadow: rgba(11, 27, 58, 0.25);
+    --g-menu: rgba(255, 255, 255, 0.74); --g-accent: #1f5bd8;
   }
 }
 @media (max-width: 640px) { .lp:has(.lp-cosmos) { --lp-header-h: 64px; } }
 
-/* Los paneles conservan su piel clara; el tema oscuro solo afecta la barra. */
-.lp:has(.lp-cosmos) :is(.lp-mega, .lp-mobile-menu) { background: var(--lp-paper); color: var(--lp-ink); }
-.lp:has(.lp-cosmos) :is(.lp-mega-head, .lp-mega-item, .lp-mobile-list a) { color: var(--lp-ink); }
+/* Los menús grandes del computador conservan su piel clara. */
+.lp:has(.lp-cosmos) .lp-mega { background: var(--lp-paper); color: var(--lp-ink); }
+.lp:has(.lp-cosmos) :is(.lp-mega-head, .lp-mega-item) { color: var(--lp-ink); }
 .lp:has(.lp-cosmos) :is(.lp-mega-head span, .lp-mega-note) { color: var(--lp-muted); }
-.lp:has(.lp-cosmos) :is(.lp-mega-item, .lp-mobile-list a):hover { background: var(--lp-fog); color: var(--lp-ink); }
-.lp:has(.lp-cosmos) :is(.lp-mega, .lp-mobile-menu) :focus-visible { outline-color: var(--lp-cobalt); }
+.lp:has(.lp-cosmos) .lp-mega-item:hover { background: var(--lp-fog); color: var(--lp-ink); }
+.lp:has(.lp-cosmos) .lp-mega :focus-visible { outline-color: var(--lp-cobalt); }
+
+/* Menú del celular: el mismo vidrio líquido de la cabecera, con más tinte
+   para que el texto se lea sobre el espacio en movimiento. Oscuro sobre el
+   inicio y claro sobre las secciones claras, igual que la cabecera. */
+.lp:has(.lp-cosmos) .lp-mobile-menu {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 30%),
+    var(--g-menu);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  color: var(--g-ink);
+  box-shadow: inset 0 1px 0 var(--g-edge), 0 30px 50px -30px var(--g-shadow);
+  border-radius: 0 0 24px 24px;
+}
+.lp:has(.lp-cosmos) .lp-mobile-menu .lp-mega-head { color: var(--g-soft); opacity: 0.8; }
+.lp:has(.lp-cosmos) .lp-mobile-list a { color: var(--g-ink); border-bottom-color: var(--g-edge); border-radius: 12px; }
+.lp:has(.lp-cosmos) .lp-mobile-list svg { color: var(--g-accent); }
+.lp:has(.lp-cosmos) .lp-mobile-list a:hover,
+.lp:has(.lp-cosmos) .lp-mobile-list a:focus-visible { background: var(--g-pill-hover); color: var(--g-ink); }
+.lp:has(.lp-cosmos) .lp-mobile-menu :focus-visible { outline-color: var(--g-accent); }
 
 /* Fondo: estrellas, horizonte, túnel, haz de luz y celular */
 .lp-cosmos-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; contain: paint; }
