@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { getNotifications, markAllNotificationsRead, markNotificationRead } from "@/app/actions/notifications";
 import { cx } from "@/components/ui";
+import { PushToggle } from "./push-toggle";
 
 type Notices = Awaited<ReturnType<typeof getNotifications>>;
 
@@ -96,7 +97,8 @@ export function NotificationBell() {
           <button type="button" disabled={busy || data.unread === 0} onClick={() => void mark()} className="press min-h-11 text-sm text-accent-ink disabled:opacity-50">Marcar todos como leídos</button>
         </div>
         {error && <div role="status" className="px-4 py-2 text-sm text-danger">{error} <button type="button" onClick={() => void refresh()} className="underline">Reintentar</button></div>}
-        <ul className="max-h-[min(65dvh,32rem)] overflow-y-auto overscroll-contain p-2">
+        <PushToggle />
+        <ul className="max-h-[min(50dvh,24rem)] overflow-y-auto overscroll-contain p-2">
           {data.items.map((item) => <li key={item.id} className={cx("mb-1 rounded-xl p-3", !item.read && "bg-accent-soft")}>
             <Link href={`/panel?dia=${item.day}`} onClick={() => { if (!item.read) void mark(item.id); setOpen(false); }} className="block rounded-lg focus-visible:outline-2 focus-visible:outline-accent-ink">
               <div className="flex items-center gap-2 text-sm font-semibold">

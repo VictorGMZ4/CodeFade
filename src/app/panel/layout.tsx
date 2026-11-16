@@ -5,6 +5,7 @@ import { logout } from "@/app/actions/auth";
 import { Bar } from "@/components/skeleton";
 import { requireShop } from "@/lib/auth";
 import { billingStatus } from "@/lib/billing";
+import { InstallBanner } from "./install-banner";
 import { PanelNav } from "./nav";
 import { NotificationBell } from "./notification-bell";
 
@@ -32,6 +33,7 @@ export default function PanelLayout({ children }: LayoutProps<"/panel">) {
       </header>
 
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-12">
+        <InstallBanner />
         <Suspense fallback={null}><PlanNotice /></Suspense>
         {children}
       </main>

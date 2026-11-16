@@ -22,6 +22,21 @@ model User {
   passwordResetTokens PasswordResetToken[]
   memberships         Membership[]
   barbers             Barber[]
+  pushSubscriptions   PushSubscription[]
+}
+
+model PushSubscription {
+  id         String    @id @default(cuid())
+  userId     String
+  endpoint   String    @unique
+  p256dh     String
+  auth       String
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 enum Role {

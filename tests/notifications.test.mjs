@@ -77,6 +77,7 @@ test("El aviso se guarda sin cuenta vinculada y el fallo de WhatsApp queda conte
   const api = load("src/lib/barber-notifications.ts", {
     "server-only": {}, "next/server": { after: (fn) => { callback = fn; } },
     "@/lib/notify": { sendBarberNotice: async () => { throw new Error("red caída"); } },
+    "@/lib/push": { sendPushToUser: async () => {} },
     "@/lib/db": { db: {
       notification: { create: async ({ data }) => { saved = data; } },
       barber: { findUnique: async () => ({ phone: "+573001234567", name: "Andrés" }) },
@@ -88,6 +89,29 @@ test("El aviso se guarda sin cuenta vinculada y el fallo de WhatsApp queda conte
   assert.equal(saved.appointmentId, "appointment");
   await assert.doesNotReject(callback);
 });
+
+for (const phone of [null, "+573001234567"]) {
+  test(`El push llega al profesional aunque WhatsApp falle o no exista: phone=${phone ?? "ninguno"}`, async () => {
+    let callback;
+    let pushed;
+    const api = load("src/lib/barber-notifications.ts", {
+      "server-only": {}, "next/server": { after: (fn) => { callback = fn; } },
+      "@/lib/notify": { sendBarberNotice: async () => { throw new Error("red caída"); } },
+      "@/lib/push": { sendPushToUser: async (userId, payload) => { pushed = { userId, payload }; } },
+      "@/lib/db": { db: {
+        notification: { create: async () => {} },
+        barber: { findUnique: async () => ({ phone, name: "Andrés", userId: "user-andres" }) },
+        appointment: { findUnique: async () => ({ customer: { name: "Laura" }, service: { name: "Corte" }, shop, startsAt: new Date("2026-11-13T15:30:00Z") }) },
+      } },
+    });
+    await api.notifyBarber({ id: "appointment", shopId: "shop", barberId: "assigned" }, "NEW_BOOKING");
+    await assert.doesNotReject(callback);
+    assert.equal(pushed.userId, "user-andres");
+    assert.equal(pushed.payload.title, "Reserva nueva");
+    assert.equal(pushed.payload.tag, "appointment");
+    assert.match(pushed.payload.body, /Laura · Corte/);
+  });
+}
 
 for (const count of [0, 1]) {
   test(`Cancelar crea aviso solo si cambió una cita: count=${count}`, async () => {
@@ -116,7 +140,7 @@ test("Un fallo al guardar el aviso no falla la reserva y WhatsApp se difiere", a
   };
   db.appointment.count = async () => 0;
   db.$transaction = (fn) => fn(db);
-  const helper = load("src/lib/barber-notifications.ts", { "server-only": {}, "@/lib/db": { db }, "next/server": { after: (fn) => deferred.push(fn) }, "@/lib/notify": { sendBarberNotice: async () => { sent++; } } });
+  const helper = load("src/lib/barber-notifications.ts", { "server-only": {}, "@/lib/db": { db }, "next/server": { after: (fn) => deferred.push(fn) }, "@/lib/notify": { sendBarberNotice: async () => { sent++; } }, "@/lib/push": { sendPushToUser: async () => {} } });
   const start = new Date("2026-11-05T15:00:00Z");
   const api = load("src/lib/booking.ts", { "server-only": {}, "@/lib/search-text": searchText, "@/lib/db": { db, isOverlapError: () => false }, "@/lib/time": time, "@/lib/availability": { getDaySlots: async () => [{ start: start.toISOString(), barberIds: ["assigned"] }] }, "@/lib/barber-notifications": helper });
   assert.equal((await api.bookAppointment(shop, { serviceId: "service", barberId: null, start, name: "Cliente", phone: "+573001234567", privacyAccepted: true })).ok, true);

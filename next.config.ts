@@ -18,6 +18,9 @@ const csp = [
   // Fotos: Vercel Blob; blob: es la vista previa antes de subir una foto.
   `img-src 'self' data: blob: https://*.public.blob.vercel-storage.com${vercelToolbar}`,
   "font-src 'self' data:",
+  // App instalable: el service worker y el manifiesto son de la propia app.
+  "worker-src 'self'",
+  "manifest-src 'self'",
   // Sentry: regiones de EE. UU. y de Europa.
   `connect-src 'self' https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io${isDev ? " ws: wss:" : ""}${vercelToolbar ? `${vercelToolbar} wss://ws-us3.pusher.com` : ""}`,
   vercelToolbar ? `frame-src${vercelToolbar}` : "frame-src 'none'",
@@ -50,7 +53,19 @@ const nextConfig: NextConfig = {
     return [{ source: "/prueba-inicio", destination: "/", permanent: true }];
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // El service worker nunca se guarda en caché: así cada despliegue llega
+      // enseguida a la app instalada.
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'" },
+        ],
+      },
+    ];
   },
   turbopack: {
     rules: {

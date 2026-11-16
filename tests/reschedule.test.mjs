@@ -129,6 +129,7 @@ test("WhatsApp diferido usa el destinatario anterior y una instantánea de la ho
   const api = load("src/lib/barber-notifications.ts", {
     "next/server": { after: fn => { callback = fn; } },
     "@/lib/notify": { sendBarberNotice: async data => { sent = data; } },
+    "@/lib/push": { sendPushToUser: async () => {} },
     "@/lib/db": { db: {
       notification: { create: async ({ data }) => { saved = data; } },
       barber: { findUnique: async ({ where }) => { requested = where.id; return { name: "Anterior", phone: "+573001234567" }; } },

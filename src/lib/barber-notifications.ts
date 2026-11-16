@@ -2,6 +2,8 @@ import "server-only";
 import { after } from "next/server";
 import { db } from "@/lib/db";
 import { sendBarberNotice } from "@/lib/notify";
+import { sendPushToUser } from "@/lib/push";
+import { buildPushPayload } from "@/lib/push-payload";
 import type { NotificationType } from "@/generated/prisma/client";
 
 /** Se ejecuta después de confirmar la cita, fuera de su transacción. */
@@ -31,18 +33,35 @@ export async function notifyBarber(
         });
         if (!data || data.shop.isDemo) return;
         const barber = await db.barber.findUnique({ where: { id: barberId } });
-        if (!barber?.phone) return;
-        await sendBarberNotice({
-          type, barberName: barber.name, barberPhone: barber.phone,
-          customerName: data.customer.name, serviceName: data.service.name,
-          startsAt: noticeStartsAt ?? data.startsAt,
-          previousStartsAt: options.previousStartsAt, timezone: data.shop.timezone,
-        });
-      } catch (error) {
-        console.error("[avisos] No se pudo enviar WhatsApp", error);
+        if (!barber) return;
+        const notice = {
+          type, customerName: data.customer.name, serviceName: data.service.name,
+          startsAt: noticeStartsAt ?? data.startsAt, previousStartsAt: options.previousStartsAt,
+          timezone: data.shop.timezone,
+        };
+        await Promise.all([
+          (async () => {
+            if (!barber.phone) return;
+            try {
+              await sendBarberNotice({ ...notice, barberName: barber.name, barberPhone: barber.phone });
+            } catch {
+              console.error("[avisos] No se pudo enviar WhatsApp.");
+            }
+          })(),
+          (async () => {
+            if (!barber.userId) return;
+            try {
+              await sendPushToUser(barber.userId, buildPushPayload({ ...notice, appointmentId: appointment.id }));
+            } catch {
+              console.error("[avisos] No se pudo preparar el aviso push.");
+            }
+          })(),
+        ]);
+      } catch {
+        console.error("[avisos] No se pudieron cargar los datos para enviar avisos.");
       }
     });
   } catch (error) {
-    console.error("[avisos] No se pudo programar WhatsApp", error);
+    console.error("[avisos] No se pudo programar el envío", error);
   }
 }

@@ -56,6 +56,7 @@ Una agenda online para **barberías, peluquerías, uñas, estética, spa y cejas
 | **13 nov** | **Agenda con calendario:** vistas Día, Semana, Mes y Año en el panel. Prueba de diseño de un nuevo inicio para la portada (/prueba-inicio). |
 | **14 nov** | Prueba del nuevo inicio pulida: titular cromado, cabecera y menú del celular de vidrio líquido, más profundidad. La demo «Pruébalo como tu cliente» de la portada ahora va paso a paso: cada elección se resume y se abre la siguiente. |
 | **15 nov** | **Nueva portada:** el inicio de espacio con titular cromado y vidrio líquido pasa a ser la portada principal; se quita el inicio anterior y /prueba-inicio redirige a la portada. |
+| **16 nov** | **App instalable (PWA):** el panel se instala en el celular con su ícono, abre en la agenda y tiene página «Sin conexión». **Notificaciones push** de cada reserva, cambio y cancelación al celular del profesional, además del WhatsApp. |
 
 ---
 

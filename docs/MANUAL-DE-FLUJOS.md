@@ -42,6 +42,8 @@ En **Ajustes** está «Tu enlace de reservas» (`/b/nombre-del-negocio`): se cop
   - Un menú cambia la vista entre **Día**, **Semana**, **Mes** y **Año**, con flechas para avanzar o retroceder y «Hoy». **Semana:** cuadrícula por horas en computador y lista por día en el celular. **Mes:** cuántas citas hay cada día. **Año:** los doce meses con los días coloreados según cuántas citas tienen. Tocar un día abre su vista Día. El filtro por profesional vale para las cuatro vistas.
 - **Nueva cita** (manual): para quien llama o llega sin cita; bloquea esa hora.
 - **Avisos:** la campana muestra reservas nuevas, cancelaciones y cambios.
+- **App en el celular:** el panel avisa «Instala la app en tu celular» (en Android con el botón Instalar; en iPhone, Compartir → Agregar a inicio). Instalada, abre directo en la agenda, a pantalla completa, y sin internet muestra «Sin conexión» hasta que vuelva la señal.
+- **Avisos en este celular:** en la campana se activan las notificaciones push del teléfono (reserva nueva, cambio de hora y cancelación), además del WhatsApp. En iPhone primero hay que instalar la app.
 - **Clientes:** buscar por nombre (sin importar tildes) o teléfono; ver historial, «no vino» y dejar notas.
 - **Métricas:** hoy, esta semana, este mes o un rango; por todo el equipo o por profesional.
 
@@ -61,7 +63,7 @@ En **Ajustes** está «Tu enlace de reservas» (`/b/nombre-del-negocio`): se cop
 1. El dueño lo añade en **Equipo** y le crea un acceso; el profesional entra por **/ingresar** y la primera vez **cambia su contraseña**.
 2. Si no tiene WhatsApp registrado, la app se lo pide antes de dejarlo seguir.
 3. Ve **su agenda**, **clientes**, **métricas** (solo las suyas), **su horario** (puede cambiarlo y marcar ausencias) y la **galería** (puede subir fotos de sus trabajos).
-4. Recibe por **WhatsApp** y en la **campana** cada reserva, cancelación o cambio de sus citas.
+4. Recibe por **WhatsApp**, en la **campana** y, si las activa, en las **notificaciones del celular** cada reserva, cancelación o cambio de sus citas.
 5. No ve ajustes, servicios, el plan ni los datos de otros profesionales.
 
 ---
