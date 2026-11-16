@@ -1,7 +1,7 @@
 import Link from "next/link";
 import "./cosmic-hero.css";
 
-// Prueba de diseño del inicio (/prueba-inicio): fondo de espacio con un túnel
+// Inicio de la portada: fondo de espacio con un túnel
 // de líneas, titular cromado y un celular con la reserva detrás del titular.
 // Todo es SVG y CSS; el fondo y el celular son decorativos (aria-hidden).
 

@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getUser } from "@/lib/auth";
+import { CosmicHero } from "../_landing/cosmic-hero";
 import { HeroDemo, HomeSections } from "../_landing/home-sections";
 import { Reveal } from "../_landing/reveal";
 
@@ -27,33 +27,12 @@ export default function Home() {
       </Suspense>
       <Reveal />
       <main>
-        <Hero />
+        <CosmicHero />
+        <section className="lp-wrap lp-cosmos-next" aria-label="Reserva de ejemplo">
+          <HeroDemo />
+        </section>
         <HomeSections />
       </main>
     </>
-  );
-}
-
-function Hero() {
-  return (
-    <section className="lp-hero">
-      <div className="lp-wrap lp-hero-copy">
-        <h1 className="lp-display lp-display-xl">
-          <span className="lp-mask"><span>Tus clientes</span></span>
-          <span className="lp-mask"><span>reservan solos</span></span>
-        </h1>
-        <p className="lp-lead lp-rise">
-          Agenda online para barberías, peluquerías, uñas, estética y spa. Tu cliente elige servicio, profesional y hora
-          desde el celular, y a ti te llega ordenado.
-        </p>
-        <div className="lp-actions lp-rise">
-          <Link href="/registro" className="lp-pill lp-pill-volt">Crear mi negocio gratis</Link>
-          <Link href="/b/demo" className="lp-textlink">Ver una reserva de ejemplo</Link>
-        </div>
-      </div>
-      <div className="lp-wrap">
-        <HeroDemo />
-      </div>
-    </section>
   );
 }

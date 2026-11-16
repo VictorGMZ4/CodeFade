@@ -55,6 +55,7 @@ Una agenda online para **barberías, peluquerías, uñas, estética, spa y cejas
 | **12 nov** | **Cobro:** planes, prueba gratis, pagos con Wompi y códigos de descuento. Nueva tipografía. Investigación de competidores. **Web pública ampliada:** menús, páginas por negocio, por función y de precios; nuevo tipo «Cejas y pestañas». Documentación del proyecto. **Seguridad y errores:** política de seguridad de contenido, Sentry y ruta de salud. **Íconos animados** en la portada, los menús, las páginas y el panel. **Portada:** la sección «Todo en un solo lugar» pasa a un mosaico de 6 bloques (citas, clientes, equipo y horarios, página de reservas, métricas y avisos) que muestran cómo se ve la app dentro de un negocio. |
 | **13 nov** | **Agenda con calendario:** vistas Día, Semana, Mes y Año en el panel. Prueba de diseño de un nuevo inicio para la portada (/prueba-inicio). |
 | **14 nov** | Prueba del nuevo inicio pulida: titular cromado, cabecera y menú del celular de vidrio líquido, más profundidad. La demo «Pruébalo como tu cliente» de la portada ahora va paso a paso: cada elección se resume y se abre la siguiente. |
+| **15 nov** | **Nueva portada:** el inicio de espacio con titular cromado y vidrio líquido pasa a ser la portada principal; se quita el inicio anterior y /prueba-inicio redirige a la portada. |
 
 ---
 

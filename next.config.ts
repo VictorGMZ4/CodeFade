@@ -45,6 +45,10 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "10mb" },
   },
   poweredByHeader: false,
+  // La prueba del inicio pasó a ser la portada (15 nov).
+  async redirects() {
+    return [{ source: "/prueba-inicio", destination: "/", permanent: true }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

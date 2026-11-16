@@ -5,8 +5,7 @@ import { ServicesDemo } from "./services-demo";
 import { Steps } from "./steps";
 import { Switches } from "./switches";
 
-// Bloques de la portada compartidos por la portada (/) y la prueba de diseño
-// del inicio (/prueba-inicio), para que ambas tengan la misma estructura.
+// Bloques de la portada (/) que van después del inicio.
 
 const FAQ = [
   ["¿Tengo que instalar algo?", "No. AppTuServicio funciona en el navegador del celular o del computador, para ti y para tus clientes."],
