@@ -57,6 +57,7 @@ Una agenda online para **barberías, peluquerías, uñas, estética, spa y cejas
 | **14 nov** | Prueba del nuevo inicio pulida: titular cromado, cabecera y menú del celular de vidrio líquido, más profundidad. La demo «Pruébalo como tu cliente» de la portada ahora va paso a paso: cada elección se resume y se abre la siguiente. |
 | **15 nov** | **Nueva portada:** el inicio de espacio con titular cromado y vidrio líquido pasa a ser la portada principal; se quita el inicio anterior y /prueba-inicio redirige a la portada. |
 | **16 nov** | **App instalable (PWA):** el panel se instala en el celular con su ícono, abre en la agenda y tiene página «Sin conexión». **Notificaciones push** de cada reserva, cambio y cancelación al celular del profesional, además del WhatsApp. |
+| **16 nov** | **Portada con continuidad:** al bajar, cada sección lleva una etiqueta numerada y su título cromado como el inicio; un hilo de luz con una órbita une las secciones, y el final vuelve al espacio (túnel invertido, pie oscuro y cabecera de vidrio oscuro). |
 
 ---
 

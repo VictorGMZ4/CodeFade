@@ -1,0 +1,112 @@
+.lp-thread {
+  --thread-ink: #1f5bd8;
+  --thread-ring: rgba(31, 91, 216, 0.28);
+  --thread-point: #1f5bd8;
+  --thread-glow: 0 0 10px 2px rgba(31, 91, 216, 0.35);
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  top: calc(-1 * var(--thread-up, 44px));
+  height: clamp(96px, 10vw, 132px);
+  width: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.lp-thread[data-tone="dark"] {
+  --thread-ink: #9be0ff;
+  --thread-ring: rgba(220, 234, 254, 0.22);
+  --thread-point: #fff;
+  --thread-glow: 0 0 14px 3px rgba(111, 208, 255, 0.45);
+}
+
+.lp-thread-line {
+  width: 2px;
+  flex: 1;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, transparent, var(--thread-ink));
+  box-shadow: var(--thread-glow);
+  transform: scaleY(1);
+  transform-origin: top;
+}
+
+.lp-thread-orbit {
+  display: block;
+  width: 160px;
+  height: 40px;
+  flex: none;
+  /* El extremo del hilo coincide con el punto en cy=6. */
+  margin-top: -6px;
+  overflow: visible;
+  opacity: 1;
+  transform: scale(1);
+  transform-origin: 80px 6px;
+}
+
+.lp-thread-ring,
+.lp-thread-comet {
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.lp-thread-ring {
+  stroke: var(--thread-ring);
+}
+
+.lp-thread-comet {
+  stroke: var(--thread-ink);
+  stroke-linecap: round;
+  stroke-dashoffset: 0;
+  animation: lp-thread-comet 5s linear infinite;
+}
+
+.lp-thread-point {
+  fill: var(--thread-point);
+  filter: drop-shadow(0 0 4px rgba(111, 208, 255, 0.85));
+}
+
+@keyframes lp-thread-comet {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -100; }
+}
+
+/* Sin soporte de scroll, el dibujo permanece completo. */
+@supports (animation-timeline: view()) {
+  .lp-thread-line {
+    animation: lp-thread-draw 1s linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 35%;
+  }
+
+  .lp-thread-orbit {
+    animation: lp-thread-reveal 1s linear both;
+    animation-timeline: view();
+    animation-range: entry 20% cover 45%;
+  }
+
+  @keyframes lp-thread-draw {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+  }
+
+  @keyframes lp-thread-reveal {
+    from { opacity: 0; transform: scale(0.6); }
+    to { opacity: 1; transform: scale(1); }
+  }
+}
+
+/* Respeta movimiento reducido, incluido el cometa. */
+@media (prefers-reduced-motion: reduce) {
+  .lp-thread-line,
+  .lp-thread-orbit,
+  .lp-thread-comet {
+    animation: none;
+  }
+
+  .lp-thread-line { transform: scaleY(1); }
+  .lp-thread-orbit { opacity: 1; transform: scale(1); }
+  .lp-thread-comet { stroke-dashoffset: 0; }
+}

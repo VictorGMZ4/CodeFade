@@ -25,9 +25,10 @@ const spokes = Array.from({ length: SPOKES }, (_, n) => {
     .join(" ");
 });
 
-function Tunnel() {
+/** Túnel de anillos y rayos. También lo reutiliza el cierre de la portada. */
+export function Tunnel({ className = "" }: { className?: string }) {
   return (
-    <svg className="lp-cosmos-tunnel" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <svg className={`lp-cosmos-tunnel ${className}`.trim()} viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
       <g className="lp-cosmos-rings">
         {[1.7, 1.35].map((k) => (
           <ellipse key={k} cx={CX} cy={330} rx={640 * k} ry={110 * k} />

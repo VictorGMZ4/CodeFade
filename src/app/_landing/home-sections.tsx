@@ -1,9 +1,12 @@
 import { Bento } from "./bento";
 import { Closing } from "./closing";
+import { Tunnel } from "./cosmic-hero";
 import { DemoBooking } from "./demo-booking";
 import { ServicesDemo } from "./services-demo";
 import { Steps } from "./steps";
 import { Switches } from "./switches";
+import { Thread } from "./thread";
+import "./home-sections.css";
 
 // Bloques de la portada (/) que van después del inicio.
 
@@ -31,14 +34,26 @@ export function HeroDemo() {
   );
 }
 
+/** Etiqueta numerada encima de cada título, en letra monoespaciada como el inicio. */
+function Kicker({ n, children }: { n: string; children: string }) {
+  return (
+    <p className="lp-kicker" data-reveal>
+      <span>{n}</span>
+      {children}
+    </p>
+  );
+}
+
 /** Todo lo que va después del inicio: servicios, pasos, bento, funciones, preguntas y cierre. */
 export function HomeSections() {
   return (
     <>
-      <section aria-labelledby="servicios" className="lp-band-light">
+      <section aria-labelledby="servicios" className="lp-band-light lp-joint">
+        <Thread />
         <div className="lp-wrap lp-two">
           <div data-reveal>
-            <h2 id="servicios" className="lp-display lp-display-md">Escribes y se reserva</h2>
+            <Kicker n="01">Tus servicios</Kicker>
+            <h2 id="servicios" className="lp-display lp-display-md lp-chrome-ink">Escribes y se reserva</h2>
             <p className="lp-lead">
               Escribe tus servicios con su duración y su precio. Tu página de reservas queda lista al instante, con tu
               nombre y tus horarios.
@@ -49,20 +64,26 @@ export function HomeSections() {
           </div>
         </div>
       </section>
-      <section aria-labelledby="como" className="lp-wrap lp-section">
-        <h2 id="como" className="lp-display lp-display-md" data-reveal>Así funciona</h2>
+      <section aria-labelledby="como" className="lp-wrap lp-section lp-joint">
+        <Thread />
+        <Kicker n="02">Paso a paso</Kicker>
+        <h2 id="como" className="lp-display lp-display-md lp-chrome-ink" data-reveal>Así funciona</h2>
         <Steps />
       </section>
-      <section aria-labelledby="todo" className="lp-band-light">
+      <section aria-labelledby="todo" className="lp-band-light lp-joint">
+        <Thread />
         <div className="lp-wrap">
-          <h2 id="todo" className="lp-display lp-display-md" data-reveal>Todo en un solo lugar</h2>
+          <Kicker n="03">Tu panel</Kicker>
+          <h2 id="todo" className="lp-display lp-display-md lp-chrome-ink" data-reveal>Todo en un solo lugar</h2>
           <p className="lp-lead" data-reveal>Así se ve AppTuServicio dentro de tu negocio: todo incluido, sin complementos.</p>
           <Bento />
         </div>
       </section>
-      <section aria-labelledby="funciones" className="lp-band-dark">
+      <section aria-labelledby="funciones" className="lp-band-dark lp-joint lp-orbits">
+        <Thread tone="dark" />
         <div className="lp-wrap">
-          <h2 id="funciones" className="lp-display lp-display-lg lp-volt-text" data-reveal>
+          <Kicker n="04">Automático</Kicker>
+          <h2 id="funciones" className="lp-display lp-display-lg lp-chrome" data-reveal>
             Tu agenda trabaja sola
           </h2>
           <p className="lp-lead lp-on-dark" data-reveal>Enciende cada función y mira qué cambia para tu negocio.</p>
@@ -70,20 +91,39 @@ export function HomeSections() {
         <Switches />
       </section>
       <Faq />
-      <section aria-labelledby="empieza" className="lp-wrap lp-section">
-        <div className="lp-card-cta">
-          <h2 id="empieza" className="lp-display lp-display-lg lp-volt-text" data-reveal>Empieza hoy</h2>
-          <Closing />
-        </div>
-      </section>
+      <End />
     </>
+  );
+}
+
+/** Cierre: la portada vuelve al espacio, con el túnel invertido y el pie oscuro debajo. */
+function End() {
+  return (
+    <section aria-labelledby="empieza" className="lp-end lp-joint">
+      <div className="lp-end-sky" aria-hidden>
+        <span className="lp-cosmos-stars" />
+        <span className="lp-cosmos-stars lp-cosmos-stars-far" />
+        <span className="lp-end-glow" />
+        <Tunnel className="lp-end-tunnel" />
+      </div>
+      <Thread tone="dark" />
+      <div className="lp-wrap lp-end-in">
+        <Kicker n="06">Tu turno</Kicker>
+        <h2 id="empieza" className="lp-display lp-display-xl lp-chrome" data-reveal>Empieza hoy</h2>
+        <Closing />
+      </div>
+    </section>
   );
 }
 
 function Faq() {
   return (
-    <section aria-labelledby="preguntas" className="lp-wrap lp-section lp-faq">
-      <h2 id="preguntas" className="lp-display lp-display-md lp-faq-head" data-reveal>Preguntas frecuentes</h2>
+    <section aria-labelledby="preguntas" className="lp-wrap lp-section lp-faq lp-joint">
+      <Thread />
+      <div className="lp-faq-head">
+        <Kicker n="05">Dudas</Kicker>
+        <h2 id="preguntas" className="lp-display lp-display-md lp-chrome-ink" data-reveal>Preguntas frecuentes</h2>
+      </div>
       <div className="lp-faq-list">
         {FAQ.map(([q, a]) => (
           <details key={q} name="faq" className="lp-tile" data-reveal>
