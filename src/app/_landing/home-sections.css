@@ -23,7 +23,7 @@
    Cada línea del título lleva su propio reflejo: el fondo se repite una vez
    por línea (line-height de .lp-display = 0.92em). Un brillo diagonal pasa
    despacio, como en el titular del inicio. */
-.lp-chrome, .lp-chrome-ink {
+.lp-chrome {
   color: transparent; -webkit-text-fill-color: transparent;
   background-repeat: no-repeat, repeat-y;
   background-size: 250% 100%, 100% 0.92em;
@@ -39,19 +39,10 @@
     linear-gradient(180deg, #ffffff 0%, #eef3fa 22%, #c3cee0 40%, #6f7f9c 49%, #22324f 53%, #6a7a98 60%, #cdd7e6 74%, #ffffff 88%, #9fdcff 100%);
   filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.55));
 }
-/* Sobre fondo claro: metal azul noche con un reflejo celeste, siempre oscuro
-   para que se lea sobre blanco y azul pálido. */
-.lp-chrome-ink {
-  background-image:
-    linear-gradient(105deg, transparent 42%, rgba(111, 208, 255, 0.85) 49%, transparent 56%),
-    linear-gradient(180deg, #14306a 0%, #0b1b3a 40%, #2b4a86 50%, #1f5bd8 58%, #0b1b3a 78%, #14306a 100%);
-}
 @keyframes lp-chrome-sheen { to { background-position: -20% 0, 0 0; } }
 /* Sin recorte de texto, los títulos quedan en su color sólido. */
 @supports not ((background-clip: text) or (-webkit-background-clip: text)) {
-  .lp-chrome, .lp-chrome-ink { background: none; -webkit-text-stroke: 0; animation: none; }
-  .lp-chrome { color: #fff; -webkit-text-fill-color: #fff; }
-  .lp-chrome-ink { color: var(--lp-ink); -webkit-text-fill-color: var(--lp-ink); }
+  .lp-chrome { background: none; -webkit-text-stroke: 0; animation: none; color: #fff; -webkit-text-fill-color: #fff; }
 }
 
 /* ── Órbitas de fondo en la banda azul noche ── */

@@ -103,12 +103,13 @@
     --g-shadow: rgba(0, 0, 0, 0.45);
     --g-menu: rgba(4, 10, 24, 0.55); --g-accent: #6fd0ff;
   }
+  /* Dentro del túnel la página sigue oscura: el vidrio solo gana algo de tinte. */
   89%, 100% {
-    --g-tint: rgba(255, 255, 255, 0.66); --g-ink: #0b1b3a; --g-soft: #14306a;
-    --g-edge: rgba(11, 27, 58, 0.12); --g-shine: rgba(255, 255, 255, 0.9);
-    --g-pill: rgba(11, 27, 58, 0.05); --g-pill-hover: rgba(11, 27, 58, 0.1);
-    --g-shadow: rgba(11, 27, 58, 0.25);
-    --g-menu: rgba(255, 255, 255, 0.74); --g-accent: #1f5bd8;
+    --g-tint: rgba(4, 10, 24, 0.45); --g-ink: #fff; --g-soft: #dceafe;
+    --g-edge: rgba(255, 255, 255, 0.14); --g-shine: rgba(255, 255, 255, 0.2);
+    --g-pill: rgba(255, 255, 255, 0.07); --g-pill-hover: rgba(255, 255, 255, 0.16);
+    --g-shadow: rgba(0, 0, 0, 0.5);
+    --g-menu: rgba(4, 10, 24, 0.72); --g-accent: #6fd0ff;
   }
 }
 @media (max-width: 640px) { .lp:has(.lp-cosmos) { --lp-header-h: 64px; } }

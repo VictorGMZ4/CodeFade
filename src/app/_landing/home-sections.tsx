@@ -44,51 +44,61 @@ function Kicker({ n, children }: { n: string; children: string }) {
   );
 }
 
-/** Todo lo que va después del inicio: servicios, pasos, bento, funciones, preguntas y cierre. */
+/** Todo lo que va después del inicio: cada sección es un panel de vidrio dentro del túnel. */
 export function HomeSections() {
   return (
     <>
-      <section aria-labelledby="servicios" className="lp-band-light lp-joint">
-        <Thread />
-        <div className="lp-wrap lp-two">
-          <div data-reveal>
-            <Kicker n="01">Tus servicios</Kicker>
-            <h2 id="servicios" className="lp-display lp-display-md lp-chrome-ink">Escribes y se reserva</h2>
-            <p className="lp-lead">
-              Escribe tus servicios con su duración y su precio. Tu página de reservas queda lista al instante, con tu
-              nombre y tus horarios.
-            </p>
-          </div>
-          <div className="lp-card-dark" data-reveal>
-            <ServicesDemo />
-          </div>
-        </div>
-      </section>
-      <section aria-labelledby="como" className="lp-wrap lp-section lp-joint">
-        <Thread />
-        <Kicker n="02">Paso a paso</Kicker>
-        <h2 id="como" className="lp-display lp-display-md lp-chrome-ink" data-reveal>Así funciona</h2>
-        <Steps />
-      </section>
-      <section aria-labelledby="todo" className="lp-band-light lp-joint">
-        <Thread />
-        <div className="lp-wrap">
-          <Kicker n="03">Tu panel</Kicker>
-          <h2 id="todo" className="lp-display lp-display-md lp-chrome-ink" data-reveal>Todo en un solo lugar</h2>
-          <p className="lp-lead" data-reveal>Así se ve AppTuServicio dentro de tu negocio: todo incluido, sin complementos.</p>
-          <Bento />
-        </div>
-      </section>
-      <section aria-labelledby="funciones" className="lp-band-dark lp-joint lp-orbits">
+      <section aria-labelledby="servicios" className="lp-stop lp-joint">
         <Thread tone="dark" />
         <div className="lp-wrap">
-          <Kicker n="04">Automático</Kicker>
-          <h2 id="funciones" className="lp-display lp-display-lg lp-chrome" data-reveal>
-            Tu agenda trabaja sola
-          </h2>
-          <p className="lp-lead lp-on-dark" data-reveal>Enciende cada función y mira qué cambia para tu negocio.</p>
+          <div className="lp-panel lp-two">
+            <div data-reveal>
+              <Kicker n="01">Tus servicios</Kicker>
+              <h2 id="servicios" className="lp-display lp-display-md lp-chrome">Escribes y se reserva</h2>
+              <p className="lp-lead">
+                Escribe tus servicios con su duración y su precio. Tu página de reservas queda lista al instante, con tu
+                nombre y tus horarios.
+              </p>
+            </div>
+            <div className="lp-card-dark" data-reveal>
+              <ServicesDemo />
+            </div>
+          </div>
         </div>
-        <Switches />
+      </section>
+      <section aria-labelledby="como" className="lp-stop lp-joint">
+        <Thread tone="dark" />
+        <div className="lp-wrap">
+          <div className="lp-panel">
+            <Kicker n="02">Paso a paso</Kicker>
+            <h2 id="como" className="lp-display lp-display-md lp-chrome" data-reveal>Así funciona</h2>
+            <Steps />
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="todo" className="lp-stop lp-joint">
+        <Thread tone="dark" />
+        <div className="lp-wrap">
+          <div className="lp-panel">
+            <Kicker n="03">Tu panel</Kicker>
+            <h2 id="todo" className="lp-display lp-display-md lp-chrome" data-reveal>Todo en un solo lugar</h2>
+            <p className="lp-lead" data-reveal>Así se ve AppTuServicio dentro de tu negocio: todo incluido, sin complementos.</p>
+            <Bento />
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="funciones" className="lp-stop lp-joint lp-orbits">
+        <Thread tone="dark" />
+        <div className="lp-wrap">
+          <div className="lp-panel">
+            <Kicker n="04">Automático</Kicker>
+            <h2 id="funciones" className="lp-display lp-display-lg lp-chrome" data-reveal>
+              Tu agenda trabaja sola
+            </h2>
+            <p className="lp-lead lp-on-dark" data-reveal>Enciende cada función y mira qué cambia para tu negocio.</p>
+            <Switches />
+          </div>
+        </div>
       </section>
       <Faq />
       <End />
@@ -118,11 +128,13 @@ function End() {
 
 function Faq() {
   return (
-    <section aria-labelledby="preguntas" className="lp-wrap lp-section lp-faq lp-joint">
-      <Thread />
+    <section aria-labelledby="preguntas" className="lp-stop lp-joint">
+      <Thread tone="dark" />
+      <div className="lp-wrap">
+      <div className="lp-panel lp-faq">
       <div className="lp-faq-head">
         <Kicker n="05">Dudas</Kicker>
-        <h2 id="preguntas" className="lp-display lp-display-md lp-chrome-ink" data-reveal>Preguntas frecuentes</h2>
+        <h2 id="preguntas" className="lp-display lp-display-md lp-chrome" data-reveal>Preguntas frecuentes</h2>
       </div>
       <div className="lp-faq-list">
         {FAQ.map(([q, a]) => (
@@ -134,6 +146,8 @@ function Faq() {
             <p>{a}</p>
           </details>
         ))}
+      </div>
+      </div>
       </div>
     </section>
   );

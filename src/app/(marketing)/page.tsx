@@ -4,6 +4,7 @@ import { getUser } from "@/lib/auth";
 import { CosmicHero } from "../_landing/cosmic-hero";
 import { HeroDemo, HomeSections } from "../_landing/home-sections";
 import { Reveal } from "../_landing/reveal";
+import { TunnelBackdrop } from "../_landing/tunnel-backdrop";
 
 // La portada es estática; solo la comprobación de sesión llega en streaming.
 // Si la base de datos falla, la portada se muestra igual, sin redirección.
@@ -27,6 +28,7 @@ export default function Home() {
       </Suspense>
       <Reveal />
       <main>
+        <TunnelBackdrop />
         <CosmicHero />
         <section className="lp-wrap lp-cosmos-next" aria-label="Reserva de ejemplo">
           <HeroDemo />
