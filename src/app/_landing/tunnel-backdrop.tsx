@@ -17,8 +17,24 @@ const NEAR = 60; // lo que está más cerca que esto no se dibuja
 const SPEED = 1.25; // unidades del mundo por píxel de scroll
 const STREAK_SPEED = 0.9; // estelas: unidades por milisegundo
 const MAX_DPR = 2;
+// Entrada al vórtice: mientras el inicio sale de pantalla (y un poco más)
+const ENTRY_SPAN = 1.6; // en alturas del inicio
+const ENTRY_BOOST = 2600; // avance extra de la cámara al cruzar la entrada
+const SWIRL = 2.6; // giro máximo de las paredes de punta a punta (radianes)
+const WARP = 4; // cuánto se alargan y aceleran las estelas
+const SPIN = 0.00003; // giro lento y constante del túnel (radianes por ms)
 
-type Frame = { w: number; h: number; camZ: number; time: number; open: number };
+type Frame = {
+  w: number; h: number; camZ: number; open: number;
+  /** Recorrido de las estelas (crece con el tiempo, más rápido en warp). */
+  travel: number;
+  /** Giro del túnel: constante lento + remolino de la entrada. */
+  spin: number;
+  /** Remolino de la entrada: cuánto se tuercen las paredes con la profundidad. */
+  swirl: number;
+  /** Velocidad warp de la entrada (0 → 1). */
+  warp: number;
+};
 
 /** Centro del túnel a cada profundidad: curvas suaves para que no sea un tubo recto. */
 function bend(z: number) {
@@ -30,9 +46,11 @@ function project(f: Frame, focal: number, z: number, angle: number, radius: numb
   const c = bend(z);
   const cam = bend(f.camZ);
   const k = focal / dz;
+  // En espiral: cuanto más al fondo, más gira la pared (remolino).
+  const a = angle + f.spin + f.swirl * (dz / (RING_GAP * RINGS));
   return {
-    x: f.w / 2 + (c.x - cam.x + Math.cos(angle) * radius) * k,
-    y: f.h / 2 + (c.y - cam.y + Math.sin(angle) * radius) * k,
+    x: f.w / 2 + (c.x - cam.x + Math.cos(a) * radius) * k,
+    y: f.h / 2 + (c.y - cam.y + Math.sin(a) * radius) * k,
     dz,
   };
 }
@@ -95,8 +113,9 @@ function draw(ctx: CanvasRenderingContext2D, f: Frame) {
   }
 
   // Estelas de luz que corren por las paredes hacia ti
-  ctx.lineWidth = 1.6;
-  const run = f.time * STREAK_SPEED;
+  ctx.lineWidth = 1.6 + f.warp;
+  const run = f.travel;
+  const streak = 90 * (1 + f.warp * WARP);
   for (let s = 0; s < SPOKES; s++) {
     const angle = (s / SPOKES) * Math.PI * 2;
     const offset = ((s * 7919) % 997) / 997; // desfase fijo por línea
@@ -106,10 +125,10 @@ function draw(ctx: CanvasRenderingContext2D, f: Frame) {
     for (let j = 0; j < 4; j++) {
       const z = f.camZ + NEAR + span * j + along;
       const p1 = project(f, focal, z, angle, radius);
-      const p2 = project(f, focal, z + 90, angle, radius);
+      const p2 = project(f, focal, z + streak, angle, radius);
       const a = fog(p1.dz, far) * fade;
       if (a <= 0.01) continue;
-      ctx.strokeStyle = `rgba(155, 224, 255, ${0.85 * a})`;
+      ctx.strokeStyle = `rgba(155, 224, 255, ${Math.min(1, (0.85 + f.warp * 0.3) * a)})`;
       ctx.beginPath();
       ctx.moveTo(p1.x, p1.y);
       ctx.lineTo(p2.x, p2.y);
@@ -127,9 +146,12 @@ export function TunnelBackdrop() {
     if (!canvas || !ctx) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const end = document.querySelector<HTMLElement>(".lp-end");
+    const hero = document.querySelector<HTMLElement>(".lp-cosmos");
     let w = 0;
     let h = 0;
     let frame = 0;
+    let travel = 0;
+    let last = 0;
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
@@ -140,19 +162,35 @@ export function TunnelBackdrop() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     const render = (time: number) => {
+      const y = window.scrollY;
       const endTop = end ? end.getBoundingClientRect().top : Infinity;
       const open = Math.min(1, Math.max(0, 1 - endTop / h));
-      draw(ctx, { w, h, camZ: still ? 0 : window.scrollY * SPEED, time: still ? 0 : time, open: still ? 0 : open });
+      // Entrada: 0 → 1 mientras se baja del inicio; el efecto crece y luego se calma.
+      const entry = Math.min(1, y / ((hero?.offsetHeight || h) * ENTRY_SPAN));
+      const bump = Math.sin(Math.PI * entry);
+      const eased = entry * entry * (3 - 2 * entry);
+      const dt = last ? Math.min(64, time - last) : 0;
+      last = time;
+      travel += dt * STREAK_SPEED * (1 + bump * WARP);
+      draw(ctx, {
+        w, h, open,
+        camZ: y * SPEED + ENTRY_BOOST * eased,
+        travel,
+        spin: time * SPIN + SWIRL * 0.6 * eased,
+        swirl: SWIRL * bump,
+        warp: bump,
+      });
     };
+    const drawStill = () => draw(ctx, { w, h, open: 0, camZ: 0, travel: 0, spin: 0, swirl: 0, warp: 0 });
     const loop = (time: number) => {
       render(time);
       frame = requestAnimationFrame(loop);
     };
-    const redraw = () => { resize(); render(0); };
+    const redraw = () => { resize(); drawStill(); };
 
     resize();
     if (still) {
-      render(0);
+      drawStill();
       window.addEventListener("resize", redraw);
     } else {
       frame = requestAnimationFrame(loop);

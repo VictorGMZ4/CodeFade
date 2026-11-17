@@ -85,7 +85,23 @@
     animation-range: exit 0% exit 100%, exit 0% exit 100%;
   }
   .lp-end { view-timeline: --cosmos-end block; view-timeline-inset: var(--lp-header-h, 72px) 0; }
+  /* Entrada al vórtice: al bajar, el espacio del inicio se acerca hacia la
+     garganta del túnel y el titular queda atrás; luego sigue el túnel de
+     fondo (tunnel-backdrop.tsx) con el remolino y la velocidad warp. */
+  .lp-cosmos-sky {
+    transform-origin: 50% 92%;
+    animation: lp-cosmos-approach linear both;
+    animation-timeline: --cosmos;
+    animation-range: exit 0% exit 100%;
+  }
+  .lp-cosmos-main {
+    animation: lp-cosmos-leave linear both;
+    animation-timeline: --cosmos;
+    animation-range: exit 0% exit 70%;
+  }
 }
+@keyframes lp-cosmos-approach { to { transform: scale(2.4); opacity: 0.35; } }
+@keyframes lp-cosmos-leave { to { transform: scale(1.35); opacity: 0; } }
 @keyframes lp-glass-night {
   0%, 100% {
     --g-tint: rgba(4, 10, 24, 0.3); --g-ink: #fff; --g-soft: #dceafe;

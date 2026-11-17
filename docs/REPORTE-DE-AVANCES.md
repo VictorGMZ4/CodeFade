@@ -59,6 +59,7 @@ Una agenda online para **barberías, peluquerías, uñas, estética, spa y cejas
 | **16 nov** | **App instalable (PWA):** el panel se instala en el celular con su ícono, abre en la agenda y tiene página «Sin conexión». **Notificaciones push** de cada reserva, cambio y cancelación al celular del profesional, además del WhatsApp. |
 | **16 nov** | **Portada con continuidad:** al bajar, cada sección lleva una etiqueta numerada y su título cromado como el inicio; un hilo de luz con una órbita une las secciones, y el final vuelve al espacio (túnel invertido, pie oscuro y cabecera de vidrio oscuro). |
 | **16 nov** | **Viaje por el túnel:** toda la portada pasa dentro de un túnel. Al bajar, la cámara avanza: los anillos vienen hacia ti y las paredes se ven detrás de cada sección, que ahora es un panel de vidrio oscuro. Al final el túnel se abre y se sale al espacio del cierre. En desarrollo ya no se registra el service worker (servía estilos viejos). |
+| **16 nov** | **Entrada al vórtice:** al bajar del inicio, el espacio se acerca a la garganta del túnel y el titular queda atrás; al cruzar, las paredes giran en remolino y las estelas de luz se alargan a velocidad warp, y luego se calma. Sin bibliotecas nuevas. |
 
 ---
 
