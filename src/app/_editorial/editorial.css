@@ -1,0 +1,144 @@
+/* Prueba editorial (/prueba-editorial): fondo crema, tinta casi negra,
+   titulares gigantes y mucho aire. El celeste de la marca solo en botones. */
+.ed {
+  --ed-paper: #efece6;
+  --ed-paper-2: #e6e2da;
+  --ed-ink: #161514;
+  --ed-muted: #6b6862;
+  --ed-line: rgba(22, 21, 20, 0.14);
+  --ed-accent: #6fd0ff;
+  --ed-gutter: clamp(20px, 4vw, 64px);
+  --ed-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  flex: 1;
+  background: var(--ed-paper);
+  color: var(--ed-ink);
+  font-family: var(--font-ed), system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+}
+body:has(.ed) { background: #efece6; }
+.ed a { color: inherit; }
+.ed :focus-visible { outline: 2px solid var(--ed-ink); outline-offset: 3px; }
+.ed-wrap { width: 100%; max-width: calc(1440px + 2 * var(--ed-gutter)); margin-inline: auto; padding-inline: var(--ed-gutter); }
+.ed-kicker { margin: 0 0 18px; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ed-muted); }
+.ed-mega {
+  margin: 0; font-family: var(--font-ed), sans-serif; font-weight: 500; text-transform: uppercase;
+  letter-spacing: -0.045em; line-height: 0.86; font-size: clamp(52px, 11vw, 190px);
+}
+
+/* Botón: píldora celeste, la única nota de color */
+.ed-pill {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px;
+  border-radius: 9999px; background: var(--ed-accent); color: var(--ed-ink) !important; text-decoration: none;
+  font-size: 14px; font-weight: 500; letter-spacing: 0.01em;
+  transition: transform 220ms var(--ed-ease), background-color 220ms;
+}
+.ed-pill:hover { background: #9be0ff; transform: translateY(-2px); }
+.ed-pill:active { transform: scale(0.97); }
+.ed-pill-sm { min-height: 34px; padding: 0 14px; font-size: 12px; white-space: nowrap; }
+
+/* ── Barra superior: píldora flotante de vidrio líquido claro ──
+   Menú a los lados y la insignia de la marca en el centro, que sobresale
+   por abajo de la barra. */
+.ed-head { position: fixed; inset: 16px 0 auto; z-index: 10; padding-inline: var(--ed-gutter); pointer-events: none; }
+.ed-bar {
+  position: relative; pointer-events: auto;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px;
+  max-width: 1180px; min-height: 58px; margin-inline: auto; padding: 0 12px 0 28px;
+  border-radius: 9999px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.22) 55%, rgba(255, 255, 255, 0.32)),
+    rgba(239, 236, 230, 0.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(22, 21, 20, 0.06),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+    0 1px 2px rgba(22, 21, 20, 0.06),
+    0 18px 40px -22px rgba(22, 21, 20, 0.45);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+}
+/* Brillo de vidrio: un reflejo curvo en la mitad de arriba */
+.ed-bar::before {
+  content: ""; position: absolute; inset: 1px 18px auto; height: 45%; border-radius: 9999px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+}
+.ed-bar-side { position: relative; display: flex; align-items: center; gap: clamp(16px, 2.4vw, 36px); list-style: none; margin: 0; padding: 0; }
+.ed-bar-end { justify-content: flex-end; gap: clamp(14px, 2vw, 28px); }
+.ed-bar-side a:not(.ed-pill) {
+  font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none;
+  padding: 8px 2px; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 260ms var(--ed-ease);
+}
+.ed-bar-side a:not(.ed-pill):hover { background-size: 100% 1px; }
+
+/* Insignia: una pastilla celeste que cuelga del centro de la barra */
+.ed-badge {
+  position: relative; z-index: 1; align-self: start; margin-top: -6px;
+  display: grid; justify-items: center; align-content: center; gap: 2px;
+  width: 84px; height: 88px; border-radius: 20px 20px 42px 42px;
+  background: linear-gradient(180deg, #8fdcff, var(--ed-accent) 60%, #4fbff2);
+  color: var(--ed-ink); text-decoration: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -6px 14px rgba(11, 27, 58, 0.12),
+    0 14px 28px -14px rgba(11, 27, 58, 0.55);
+  transition: transform 280ms var(--ed-ease);
+}
+.ed-badge:hover { transform: translateY(2px); }
+.ed-badge-name { font-family: var(--font-ed-serif), Georgia, serif; font-size: 12px; line-height: 1; letter-spacing: 0.01em; }
+
+/* ── Inicio ── */
+.ed-hero { position: relative; isolation: isolate; min-height: 100svh; display: grid; grid-template-rows: 1fr auto; padding-top: 110px; overflow: hidden; }
+.ed-hero-main { align-self: center; display: grid; justify-items: center; gap: 22px; padding-block: 48px; text-align: center; }
+.ed-hero-title { position: relative; z-index: 1; font-size: clamp(48px, 11.5vw, 200px); }
+.ed-hero-note { position: relative; z-index: 1; margin: 0; font-size: 12px; color: var(--ed-muted); }
+.ed-hero-foot { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding-bottom: 36px; }
+.ed-hero-place { margin: 0; font-size: clamp(18px, 1.6vw, 24px); line-height: 1.15; letter-spacing: -0.02em; }
+
+/* El titular sube desde su línea base al cargar */
+.ed-mask { display: block; overflow: hidden; padding-bottom: 0.04em; }
+.ed-mask > span { display: block; animation: ed-up 1100ms var(--ed-ease) both; }
+.ed-mask + .ed-mask > span { animation-delay: 120ms; }
+@keyframes ed-up { from { transform: translateY(105%); } }
+
+/* ── Cierre ── */
+.ed-end { position: relative; isolation: isolate; min-height: 100svh; display: grid; grid-template-rows: 1fr auto; overflow: hidden; }
+.ed-end-main { align-self: end; position: relative; z-index: 1; display: grid; justify-items: center; gap: 28px; padding-bottom: clamp(48px, 8vw, 120px); text-align: center; }
+.ed-end-title { display: grid; font-size: clamp(64px, 17vw, 300px); }
+.ed-foot { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 28px; padding-block: 24px 32px; border-top: 1px solid var(--ed-line); font-size: 12px; }
+.ed-foot span { margin-right: auto; }
+
+/* ── Capa de vidrio (WebGL) ──
+   El lienzo cubre la sección; dibuja el mismo texto en su sitio con las
+   esferas encima. Cuando está listo, el texto HTML queda transparente (sigue
+   ahí para lectores de pantalla y para seleccionar). */
+.ed-glass { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 600ms var(--ed-ease); }
+.ed-glass[data-ready] { opacity: 1; }
+[data-glass-ready] :is([data-glass-line], [data-glass-text]) { color: transparent; }
+/* Lo que debe quedar encima del vidrio (sin especificidad: las clases de cada
+   sección pueden cambiar la posición). */
+:where([data-glass-stage]) { position: relative; isolation: isolate; }
+:where([data-glass-stage] > :not(.ed-glass)) { position: relative; z-index: 1; }
+
+/* Título que entra deslizándose al bajar (sección «Servicio») */
+@supports (animation-timeline: view()) {
+  .ed [data-slide] { animation: ed-slide linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+}
+@keyframes ed-slide { from { transform: translateX(28%); opacity: 0.2; } }
+
+@media (max-width: 720px) {
+  .ed-head { top: 10px; }
+  .ed-bar { min-height: 52px; padding: 0 8px 0 16px; gap: 10px; }
+  .ed-bar-side:first-child li:not(:first-child), .ed-bar-extra { display: none; }
+  .ed-badge { width: 66px; height: 72px; border-radius: 16px 16px 34px 34px; }
+  .ed-badge svg { width: 28px; height: 28px; }
+  .ed-badge-name { display: none; }
+  .ed-hero-title { font-size: clamp(48px, 15vw, 120px); }
+  .ed-hero-foot { flex-direction: column; align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ed *, .ed *::before, .ed *::after { animation: none !important; transition: none !important; }
+}

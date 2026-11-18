@@ -60,6 +60,9 @@ Una agenda online para **barberías, peluquerías, uñas, estética, spa y cejas
 | **16 nov** | **Portada con continuidad:** al bajar, cada sección lleva una etiqueta numerada y su título cromado como el inicio; un hilo de luz con una órbita une las secciones, y el final vuelve al espacio (túnel invertido, pie oscuro y cabecera de vidrio oscuro). |
 | **16 nov** | **Viaje por el túnel:** toda la portada pasa dentro de un túnel. Al bajar, la cámara avanza: los anillos vienen hacia ti y las paredes se ven detrás de cada sección, que ahora es un panel de vidrio oscuro. Al final el túnel se abre y se sale al espacio del cierre. En desarrollo ya no se registra el service worker (servía estilos viejos). |
 | **16 nov** | **Entrada al vórtice:** al bajar del inicio, el espacio se acerca a la garganta del túnel y el titular queda atrás; al cruzar, las paredes giran en remolino y las estelas de luz se alargan a velocidad warp, y luego se calma. Sin bibliotecas nuevas. |
+| **17 nov** | **Prueba editorial** (`/prueba-editorial`, sin indexar): portada alternativa clara y minimalista a partir de un video de referencia. Titulares gigantes, esferas de vidrio que refractan el texto (Three.js), galería de la app que se arrastra, manifiesto y scroll suave (Lenis). La portada actual no cambia. |
+| **17 nov** | **Prueba editorial · portátil:** en el inicio, en lugar de las esferas, un portátil 3D sobre una roca detrás del titular, con la reserva de ejemplo funcionando en su pantalla. |
+| **17 nov** | **Prueba editorial · celular:** el inicio pasa a un celular 3D detrás del titular, con la reserva funcionando, sobre un fondo degradado difuso; el portátil sobre la roca se mueve junto al título de «Al servicio de tu negocio». |
 
 ---
 
