@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { edFont, edSerif } from "../_editorial/fonts";
+import { edFont, edTitle } from "../_editorial/fonts";
 import { GlassLayer } from "../_editorial/glass-layer";
 import { PhoneLayer } from "../_editorial/phone-layer";
 import { EditorialSections } from "../_editorial/sections";
@@ -93,13 +93,12 @@ function Closing() {
 
 export default function PruebaEditorial() {
   return (
-    <div className={`ed ${edFont.variable} ${edSerif.variable}`}>
+    <div className={`ed ${edFont.variable} ${edTitle.variable}`}>
       <SmoothScroll />
       <Header />
       <main>
         <Hero />
         <EditorialSections />
-        <GlassLayer stage="manifesto" />
         <Closing />
       </main>
     </div>

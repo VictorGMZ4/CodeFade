@@ -1,5 +1,6 @@
 import "server-only";
-import webpush from "web-push";
+// web-push 4 es un módulo ESM sin exportación por defecto: solo nombres.
+import { sendNotification } from "web-push";
 import { db } from "@/lib/db";
 import { getVapidConfig, type PushPayload } from "@/lib/push-payload";
 
@@ -21,7 +22,7 @@ export async function sendPushToUser(userId: string, payload: PushPayload): Prom
       // Incluye las claves para no borrar/actualizar una suscripción renovada mientras se enviaba.
       const where = { id: subscription.id, userId, p256dh: subscription.p256dh, auth: subscription.auth };
       try {
-        await webpush.sendNotification({
+        await sendNotification({
           endpoint: subscription.endpoint,
           keys: { p256dh: subscription.p256dh, auth: subscription.auth },
         }, JSON.stringify(payload), { vapidDetails, TTL: 86_400, urgency: "high", timeout: 10_000 });

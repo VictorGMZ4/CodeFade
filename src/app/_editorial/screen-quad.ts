@@ -50,19 +50,30 @@ function hasWebGL() {
   }
 }
 
+/** A cuánta distancia de la pantalla se crea la escena (antes no se gasta nada). */
+const MOUNT_AHEAD = "100% 0px";
+
 /**
- * Lee el entorno (movimiento reducido, celular) y si el contenedor está a la
- * vista. Sin WebGL devuelve env = null y el dispositivo no aparece.
+ * Lee el entorno (movimiento reducido, celular), si el contenedor está a la
+ * vista (active) y si ya estuvo cerca alguna vez (near: para crear la escena
+ * solo cuando hace falta). Sin WebGL devuelve env = null y no aparece.
  */
 export function useDeviceEnv(box: RefObject<HTMLElement | null>, rootMargin: string, startActive: boolean) {
   const [env, setEnv] = useState<DeviceEnv | null>(null);
   const [active, setActive] = useState(startActive);
+  const [near, setNear] = useState(false);
 
   useEffect(() => {
     const el = box.current;
     if (!el || !hasWebGL()) return;
     const observer = new IntersectionObserver(([entry]) => setActive(entry.isIntersecting), { rootMargin });
     observer.observe(el);
+    const ahead = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setNear(true);
+      ahead.disconnect();
+    }, { rootMargin: MOUNT_AHEAD });
+    ahead.observe(el);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const read = () => setEnv({
       still: reduce.matches,
@@ -73,10 +84,11 @@ export function useDeviceEnv(box: RefObject<HTMLElement | null>, rootMargin: str
     reduce.addEventListener("change", read);
     return () => {
       observer.disconnect();
+      ahead.disconnect();
       window.clearTimeout(timer);
       reduce.removeEventListener("change", read);
     };
   }, [box, rootMargin]);
 
-  return { env, active };
+  return { env: near ? env : null, active };
 }

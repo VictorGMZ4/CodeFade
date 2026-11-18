@@ -63,6 +63,7 @@ Una agenda online para **barberías, peluquerías, uñas, estética, spa y cejas
 | **17 nov** | **Prueba editorial** (`/prueba-editorial`, sin indexar): portada alternativa clara y minimalista a partir de un video de referencia. Titulares gigantes, esferas de vidrio que refractan el texto (Three.js), galería de la app que se arrastra, manifiesto y scroll suave (Lenis). La portada actual no cambia. |
 | **17 nov** | **Prueba editorial · portátil:** en el inicio, en lugar de las esferas, un portátil 3D sobre una roca detrás del titular, con la reserva de ejemplo funcionando en su pantalla. |
 | **17 nov** | **Prueba editorial · celular:** el inicio pasa a un celular 3D detrás del titular, con la reserva funcionando, sobre un fondo degradado difuso; el portátil sobre la roca se mueve junto al título de «Al servicio de tu negocio». |
+| **18 nov** | **Prueba editorial · rediseño:** tema oscuro con celeste, títulos con Royal Imperial (pendiente el archivo) y textos en IBM Plex Sans; nuevo orden (Cómo funciona, Al servicio, Beneficios, Precios, Preguntas). La pantalla del celular pasa a ser una imagen y la entrada ya no se traba. |
 
 ---
 

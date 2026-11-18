@@ -181,7 +181,7 @@ export default function GlassScene({ stage, host, active, still, mobile }: Props
         frameloop={active && !still ? "always" : "demand"}
         camera={{ position: [0, 0, 1000], near: 1, far: 3000, zoom: 1 }}
         gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
-        onCreated={({ gl }) => { gl.setClearColor("#efece6"); requestAnimationFrame(() => setReady(true)); }}
+        onCreated={({ gl }) => { gl.setClearColor("#070a14"); requestAnimationFrame(() => setReady(true)); }}
       >
         <ambientLight intensity={0.6} />
         <directionalLight position={[400, 700, 900]} intensity={2.2} />
