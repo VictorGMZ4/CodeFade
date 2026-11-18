@@ -115,7 +115,6 @@ export function DragGallery({ items }: { items: GalleryItem[] }) {
       role="region"
       aria-label="Galería de la app"
       tabIndex={0}
-      data-lenis-prevent
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={finishDrag}

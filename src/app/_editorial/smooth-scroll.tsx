@@ -12,7 +12,10 @@ export function SmoothScroll() {
     void import("lenis")
       .then(({ default: Lenis }) => {
         if (cancelled) return;
-        const lenis = new Lenis({ lerp: 0.09, autoRaf: true });
+        // allowNestedScroll: sobre la galería (o la pantalla del celular) la rueda
+        // vertical sigue bajando la página, y el gesto lateral del trackpad o
+        // Shift + rueda mueven la galería de forma nativa.
+        const lenis = new Lenis({ lerp: 0.09, autoRaf: true, allowNestedScroll: true });
         destroy = () => lenis.destroy();
       })
       .catch((error: unknown) => console.error("[editorial] No se pudo activar el scroll suave", error));
