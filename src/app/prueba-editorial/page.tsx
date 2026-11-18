@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { edFont, edTitle } from "../_editorial/fonts";
+import { EditorialFooter } from "../_editorial/footer";
 import { GlassLayer } from "../_editorial/glass-layer";
 import { PhoneLayer } from "../_editorial/phone-layer";
 import { EditorialSections } from "../_editorial/sections";
@@ -80,12 +81,6 @@ function Closing() {
         </h2>
         <Link href="/registro" className="ed-pill">Crear mi negocio gratis</Link>
       </div>
-      <footer className="ed-foot ed-wrap">
-        <span>© 2026 AppTuServicio</span>
-        <Link href="/precios">Precios</Link>
-        <Link href="/privacidad">Privacidad</Link>
-        <Link href="/">Portada actual</Link>
-      </footer>
       <GlassLayer stage="end" />
     </section>
   );
@@ -101,6 +96,7 @@ export default function PruebaEditorial() {
         <EditorialSections />
         <Closing />
       </main>
+      <EditorialFooter />
     </div>
   );
 }
