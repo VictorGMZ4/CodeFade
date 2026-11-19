@@ -65,6 +65,7 @@ Una agenda online para **barberías, peluquerías, uñas, estética, spa y cejas
 | **17 nov** | **Prueba editorial · celular:** el inicio pasa a un celular 3D detrás del titular, con la reserva funcionando, sobre un fondo degradado difuso; el portátil sobre la roca se mueve junto al título de «Al servicio de tu negocio». |
 | **18 nov** | **Prueba editorial · rediseño:** tema oscuro con celeste, títulos con Royal Imperial (pendiente el archivo) y textos en IBM Plex Sans; nuevo orden (Cómo funciona, Al servicio, Beneficios, Precios, Preguntas). La pantalla del celular pasa a ser una imagen y la entrada ya no se traba. |
 | **18 nov** | **Prueba editorial · cierre:** las esferas de «Empieza hoy» pasan a vidrio celeste (borde y reflejos claros, sin discos negros ni cortes bajo la barra), titular más grande en celular y nuevo pie de página con negocios, funciones y enlaces de la empresa. |
+| **18 nov** | **Prueba editorial · fondo claro:** la página pasa de noche a pastel celeste (fondo celeste muy pálido, tarjetas blancas, textos azul noche y celeste de la marca en botones); barra, inicio, vidrio del cierre y pie de página también claros. |
 
 ---
 

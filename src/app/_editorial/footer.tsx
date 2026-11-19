@@ -3,7 +3,7 @@ import { BUSINESSES } from "../_marketing/businesses";
 import { FEATURES } from "../_marketing/features";
 
 // Pie de la prueba editorial: mismos enlaces que el pie de las páginas públicas
-// (negocios, funciones y empresa), con el estilo oscuro de esta página.
+// (negocios, funciones y empresa), con el estilo claro de esta página.
 
 const COMPANY_LINKS = [
   { href: "/precios", label: "Precios" },

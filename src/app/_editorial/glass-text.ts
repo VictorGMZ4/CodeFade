@@ -2,8 +2,8 @@
 // [data-glass-text]) en la misma posición, fuente y tamaño que en la página.
 // Ese lienzo es la textura que las esferas de vidrio refractan.
 
-export const PAPER = "#070a14";
-export const INK = "#eaf1fb";
+export const PAPER = "#eef6fc";
+export const INK = "#0b1b34";
 const MAX_TEXTURE = 4096;
 
 export type Box = { x: number; y: number; w: number; h: number };

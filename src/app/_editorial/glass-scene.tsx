@@ -21,7 +21,7 @@ const HERO_SETTLE_MS = 1300;
 /** Espacio libre sobre la esfera grande del cierre (la barra flotante tapa la parte de arriba). */
 const END_TOP_MARGIN = 96;
 /** Fondo de la página: lo que se ve a través del vidrio donde no hay texto. */
-const NIGHT = new THREE.Color("#070a14");
+const PAGE = new THREE.Color("#eef6fc");
 
 /** Une las cajas de todos los bloques de texto en una sola. */
 function union(boxes: Box[], width: number, height: number): Box {
@@ -116,7 +116,7 @@ function Spheres({ stage, layout, host, still, mobile }: { stage: GlassPreset; l
             backsideThickness={0.6}
             clearcoat={1}
             clearcoatRoughness={0}
-            background={NIGHT}
+            background={PAGE}
             color="#e6f7ff"
           />
         </mesh>
@@ -188,7 +188,7 @@ export default function GlassScene({ stage, host, active, still, mobile }: Props
         frameloop={active && !still ? "always" : "demand"}
         camera={{ position: [0, 0, 1000], near: 1, far: 3000, zoom: 1 }}
         gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
-        onCreated={({ gl }) => { gl.setClearColor("#070a14"); requestAnimationFrame(() => setReady(true)); }}
+        onCreated={({ gl }) => { gl.setClearColor("#eef6fc"); requestAnimationFrame(() => setReady(true)); }}
       >
         <ambientLight intensity={0.6} />
         <directionalLight position={[400, 700, 900]} intensity={2.2} />
