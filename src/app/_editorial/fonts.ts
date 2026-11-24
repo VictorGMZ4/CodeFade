@@ -1,11 +1,12 @@
 import { IBM_Plex_Sans } from "next/font/google";
 import localFont from "next/font/local";
 
-// Prueba editorial.
-// Textos: IBM Plex Sans 400 (normal y cursiva para detalles) y 500 para botones.
+// Tema editorial (portada, páginas públicas e ingreso).
+// Textos: IBM Plex Sans 400 (normal y cursiva para detalles), 500 para botones
+// y 600 para los formularios y plantillas que usan seminegrita.
 export const edFont = IBM_Plex_Sans({
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
   variable: "--font-ed",
   display: "swap",

@@ -1,0 +1,47 @@
+/* Ingreso, registro y recuperación con el tema de la portada (editorial.css).
+   Cambia los colores y letras de los componentes compartidos (components/ui)
+   solo dentro de .auth-ed: el panel y las demás páginas no cambian. */
+.auth-ed {
+  --paper: #eef6fc;
+  --surface: #ffffff;
+  --raised: #e2eef8;
+  --ink: #0b1b34;
+  --muted: #55667e;
+  --line: rgba(11, 27, 52, 0.16);
+  --brand: #6fd0ff;
+  --brand-hover: #9be0ff;
+  --brand-ink: #061018;
+  --accent: #d8ecfa;
+  --accent-ink: #0070aa;
+  --accent-soft: #e8f4fc;
+  --accent-line: #0070aa;
+  --font-lp: var(--font-ed);
+  --font-display: var(--font-ed-title);
+  display: flex; flex-direction: column;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+/* Marca arriba: la insignia celeste de la barra, en pequeño. */
+.auth-ed-mark { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-family: var(--font-ed-title), Georgia, serif; font-size: 24px; line-height: 1; }
+.auth-ed-badge {
+  display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px 12px 20px 20px; color: var(--ed-on-accent);
+  background: linear-gradient(180deg, #8fdcff, var(--ed-accent) 60%, #4fbff2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 10px 20px -12px rgba(11, 27, 58, 0.55);
+}
+
+/* Titulares: Royal Imperial, un solo grosor. */
+.auth-ed .brand-display { font-weight: 400; letter-spacing: -0.01em; line-height: 0.9; }
+.auth-ed .brand-display-md { font-size: clamp(36px, 6vw, 48px); }
+
+/* Tarjeta del formulario: blanca con borde fino y sombra suave. */
+.auth-ed .brand-card { border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 28px 60px -40px rgba(11, 27, 52, 0.45); }
+
+/* Bloque de la derecha: bandeja celeste con el titular en azul noche. */
+.auth-ed-stage {
+  border-radius: 28px; color: var(--ink);
+  background:
+    radial-gradient(70% 60% at 80% 0%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(60% 50% at 10% 100%, rgba(165, 186, 255, 0.45), rgba(165, 186, 255, 0) 70%),
+    linear-gradient(160deg, #dff2fd, #c3e6fb 70%, #b5dff9);
+}

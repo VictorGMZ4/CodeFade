@@ -1,44 +1,11 @@
-/* Cabecera con menús, pie y plantillas de las páginas de negocios, funciones
-   y precios. Usa las variables de la portada (.lp, landing.css). */
+/* Plantillas de las páginas de negocios, funciones y precios. Usa las
+   variables de .lp (landing.css); la piel editorial está en editorial-skin.css. */
 
-/* ── Menús de la cabecera ── */
-.lp-nav-links > div { display: flex; }
-.lp-nav-trigger {
-  display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border: 0; border-radius: 9999px; background: transparent;
-  font: inherit; font-size: 15px; font-weight: 500; color: var(--lp-ink); cursor: pointer; transition: background-color 160ms;
-}
-.lp-nav-trigger:hover, .lp-nav-trigger[aria-expanded="true"] { background: #fff; }
-.lp-chevron { transition: transform 200ms var(--ease); }
-.lp-nav-trigger[aria-expanded="true"] .lp-chevron { transform: rotate(180deg); }
-.lp-nav-burger { display: none; border: 1px solid var(--lp-ink); border-radius: 9999px; background: transparent; font: inherit; font-weight: 600; font-size: 15px; color: var(--lp-ink); padding: 8px 16px; cursor: pointer; }
-
-.lp-mega { position: absolute; inset-inline: 0; top: 100%; max-height: calc(100svh - 72px); overflow-y: auto; overscroll-behavior: contain; padding-block: 8px 28px; background: #fff; box-shadow: 0 30px 50px -30px rgba(11, 27, 58, 0.35); animation: lp-fade 220ms var(--ease) both; }
-.lp-mega[hidden], .lp-mobile-menu[hidden] { display: none; }
-.lp-mega-head { margin: 18px 0 12px; font-family: var(--font-display), var(--font-lp), sans-serif; font-weight: 800; font-size: 15px; letter-spacing: 0.02em; text-transform: uppercase; color: var(--lp-ink); }
-.lp-mega-head span { font-family: var(--font-lp), sans-serif; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--lp-muted); }
-.lp-mega-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 32px; }
-.lp-mega-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.lp-mega-grid-3 { grid-template-columns: repeat(3, 1fr); gap: 6px 24px; }
-.lp-mega-item { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 16px; color: var(--lp-ink); text-decoration: none; transition: background-color 160ms; }
-.lp-mega-item:hover { background: var(--lp-fog); }
+/* Ícono y nombre de cada función (enlaces de «Todo lo que incluye»). */
 .lp-mega-icon { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 12px; background: var(--lp-mist); color: var(--lp-cobalt); transition: background-color 160ms, color 160ms; }
-.lp-mega-item:hover .lp-mega-icon { background: var(--lp-volt); color: var(--lp-ink); }
+.lp-feature-link:hover .lp-mega-icon { background: var(--lp-volt); color: var(--lp-ink); }
 .lp-mega-name { font-weight: 600; font-size: 16px; }
 .lp-mega-note { font-size: 14px; color: var(--lp-muted); }
-
-.lp-mobile-menu { position: absolute; inset-inline: 0; top: 100%; max-height: calc(100svh - 64px); overflow-y: auto; overscroll-behavior: contain; background: #fff; padding-bottom: 28px; box-shadow: 0 30px 50px -30px rgba(11, 27, 58, 0.35); }
-.lp-mobile-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.lp-mobile-list a { display: flex; align-items: center; gap: 12px; padding: 12px 4px; font-weight: 500; color: var(--lp-ink); text-decoration: none; border-bottom: 1px solid var(--lp-fog); }
-.lp-mobile-list svg { color: var(--lp-cobalt); }
-.lp-mobile-extra { margin-top: 12px; }
-.lp-mobile-cta { width: 100%; margin-top: 20px; }
-
-/* ── Pie ── */
-.lp-footer-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
-.lp-footer-cols ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.lp-footer-cols a { color: var(--lp-ink); text-decoration: none; font-size: 15px; }
-.lp-footer-cols a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.lp-footer-head { margin: 0 0 12px; font-family: var(--font-display), var(--font-lp), sans-serif; font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--lp-ink); }
 
 /* ── Plantillas de página ── */
 .lp-eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; padding: 6px 14px 6px 8px; border-radius: 9999px; background: var(--lp-mist); color: var(--lp-cobalt); font-weight: 600; font-size: 15px; }
@@ -83,20 +50,9 @@
 .lp-discount { padding: 10px 16px; border-radius: 9999px; background: #fff; font-weight: 600; color: var(--lp-ink); }
 .lp-discount b { color: var(--lp-cobalt); }
 
-/* Al saltar desde el menú, el titular no queda debajo de la cabecera fija. */
-.lp [id] { scroll-margin-top: 88px; }
-@media (min-width: 961px) {
-  .lp-mobile-menu { display: none !important; }
-}
 @media (max-width: 960px) {
-  .lp-nav-burger { display: inline-flex; }
-  .lp-mega { display: none !important; }
-  .lp-page-hero-grid, .lp-cards, .lp-plans, .lp-footer-cols { grid-template-columns: minmax(0, 1fr); }
-  .lp-mega-cols, .lp-mega-grid-3 { grid-template-columns: 1fr; }
+  .lp-page-hero-grid, .lp-cards, .lp-plans { grid-template-columns: minmax(0, 1fr); }
   .lp-plan-featured { margin-top: 10px; }
-}
-@media (max-width: 640px) {
-  .lp-nav .lp-nav-signin { display: none; }
 }
 
 /* Vistas previas decorativas */

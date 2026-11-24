@@ -59,17 +59,6 @@
 .lp-textlink { font-weight: 600; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; color: var(--lp-ink); }
 .lp-textlink:hover { color: var(--lp-cobalt); }
 
-/* ── Barra superior ── */
-.lp-header { position: sticky; top: 0; z-index: 20; background: rgba(255, 255, 255, 0.96); }
-.lp-nav { display: flex; align-items: center; gap: 24px; min-height: 72px; }
-.lp-wordmark { font-family: var(--font-display), var(--font-lp), sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -0.03em; color: var(--lp-ink) !important; text-decoration: none; }
-.lp-nav-links { display: flex; gap: 6px; margin-left: 16px; background: var(--lp-fog); border-radius: 9999px; padding: 4px; }
-.lp-nav-links a { padding: 8px 16px; border-radius: 9999px; font-size: 15px; font-weight: 500; color: var(--lp-ink); text-decoration: none; transition: background-color 160ms; }
-.lp-nav-links a:hover { background: #fff; }
-.lp-nav-end { margin-left: auto; display: flex; align-items: center; gap: 18px; }
-.lp-nav-signin { font-weight: 600; font-size: 15px; color: var(--lp-ink) !important; text-decoration: none; }
-.lp-nav-signin:hover { text-decoration: underline; text-underline-offset: 4px; }
-
 /* ── Primera pantalla: titular enorme centrado y la reserva debajo ── */
 .lp-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 24px; margin-top: 36px; }
 .lp-hero-stage {
@@ -244,23 +233,12 @@ button.lp-ui-row { cursor: pointer; }
 .lp-closing-stage { background: var(--lp-ink-2); border-radius: var(--lp-r-big); padding: clamp(20px, 3vw, 36px); }
 .lp-closing-ui { width: 100%; }
 
-/* ── Pie ── */
-.lp-footer { background: var(--lp-fog); padding-top: clamp(64px, 7vw, 96px); overflow: hidden; }
-.lp-footer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
-.lp-footer-lead { font-size: 22px; color: var(--lp-ink); max-width: 28ch; margin: 0 0 10px; font-weight: 600; line-height: 1.25; }
-.lp-footer-links { display: grid; grid-template-columns: repeat(2, max-content); gap: 10px 48px; justify-content: end; }
-.lp-footer-links a { font-weight: 500; color: var(--lp-ink); text-decoration: none; }
-.lp-footer-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.lp-footer-mark { font-family: var(--font-display), var(--font-lp), sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: -0.04em; line-height: 0.85; color: var(--lp-ink); font-size: clamp(36px, 7vw, 92px); margin: clamp(48px, 6vw, 80px) auto 0; white-space: nowrap; }
-.lp-footer-legal { padding-block: 20px 28px; margin: 0 auto; }
-
 /* Entradas de cada parte al aparecer en pantalla. */
 [data-reveal="pending"] { opacity: 0; transform: translateY(24px); }
 [data-reveal="in"] { transition: opacity 700ms var(--ease), transform 700ms var(--ease); }
 
 /* ── Tableta y celular ── */
 @media (max-width: 960px) {
-  .lp-nav-links { display: none; }
   .lp-hero-stage { grid-template-columns: minmax(0, 1fr); }
   .lp-hero-stage > * { min-width: 0; }
   .lp-two, .lp-steps, .lp-faq, .lp-closing { grid-template-columns: 1fr; }
@@ -272,14 +250,10 @@ button.lp-ui-row { cursor: pointer; }
 }
 @media (max-width: 640px) {
   .lp { font-size: 17px; }
-  /* En el celular la acción principal ya está en la primera pantalla. */
-  .lp-nav .lp-pill-outline { display: none; }
   /* Cada paso lleva su fragmento debajo; el escenario compartido sobra. */
   .lp-steps-stage { display: none; }
   .lp-step-ui { display: block; margin-top: 20px; border: 14px solid var(--lp-mist); border-radius: 24px; }
   .lp-step { padding-block: 24px; }
-  .lp-nav { min-height: 64px; gap: 12px; }
-  .lp-nav-end { gap: 12px; }
   .lp-pill-outline { padding: 0 14px; min-height: 38px; font-size: 15px; }
   .lp-hero-stage { padding: 20px 14px; border-radius: 22px; }
   .lp-demo-end { grid-template-columns: 1fr; }
@@ -296,8 +270,6 @@ button.lp-ui-row { cursor: pointer; }
   .lp-tile summary { padding: 16px 20px; min-height: 64px; font-size: 17px; }
   .lp-tile p { padding: 0 20px 20px; font-size: 16px; }
   .lp-card-cta { padding: 28px 20px; border-radius: 22px; }
-  .lp-footer-grid { grid-template-columns: 1fr; }
-  .lp-footer-links { justify-content: start; }
 }
 
 @media (prefers-reduced-motion: reduce) {

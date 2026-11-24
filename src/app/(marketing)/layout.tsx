@@ -1,17 +1,20 @@
 import type { ReactNode } from "react";
-import { SiteFooter } from "../_marketing/site-footer";
-import { SiteHeader } from "../_marketing/site-header";
+import { edFont, edTitle } from "../_editorial/fonts";
+import { EditorialFooter } from "../_editorial/footer";
+import { EditorialHeader } from "../_editorial/header";
+import "../_editorial/editorial.css";
 import "../_landing/landing.css";
 import "../_marketing/site.css";
+import "../_marketing/editorial-skin.css";
 
-// Páginas públicas (portada, negocios, funciones, precios) con la misma
-// cabecera, el mismo pie y los estilos de la portada.
+// Páginas públicas (negocios, funciones, precios) con la barra, el pie y el
+// tema de la portada: el contenido (.lp) lleva la piel editorial (.lp-ed).
 export default function MarketingLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="lp flex-1 flex flex-col">
-      <SiteHeader />
-      <div className="flex-1">{children}</div>
-      <SiteFooter />
+    <div className={`ed flex flex-col ${edFont.variable} ${edTitle.variable}`}>
+      <EditorialHeader />
+      <div className="lp lp-ed flex-1">{children}</div>
+      <EditorialFooter />
     </div>
   );
 }
