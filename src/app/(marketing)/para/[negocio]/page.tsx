@@ -43,24 +43,20 @@ async function BusinessPageContent({ params }: PageProps<"/para/[negocio]">) {
 
   return (
     <main>
-      <section className="lp-wrap lp-page-hero">
-        <div className="lp-page-hero-grid">
-          <div>
-            <span className="lp-hero-icon ai-trigger" aria-hidden><MarketingIcon name={business.icon} size={44} mode="once" /></span>
-            <p className="lp-eyebrow">
-              <span className="lp-eyebrow-icon"><MarketingIcon name={business.icon} size={18} /></span>
-              Agenda online para {business.name.toLowerCase()}
-            </p>
-            <h1 className="lp-display lp-display-xl">{business.title}</h1>
-            <p className="lp-lead">{business.intro}</p>
-            <div className="lp-actions">
-              <Link href="/registro" className="lp-pill lp-pill-volt">Crear mi negocio gratis</Link>
-              <Link href="/b/demo" className="lp-textlink">Ver una reserva de ejemplo</Link>
-            </div>
-          </div>
-          <div className="lp-page-stage">
-            <BookingPreview business={business} />
-          </div>
+      <section className="lp-wrap lp-page-hero lp-page-hero-center">
+        <span className="lp-hero-icon ai-trigger" aria-hidden><MarketingIcon name={business.icon} size={44} mode="once" /></span>
+        <p className="lp-eyebrow">
+          <span className="lp-eyebrow-icon"><MarketingIcon name={business.icon} size={18} /></span>
+          Agenda online para {business.name.toLowerCase()}
+        </p>
+        <h1 className="lp-display lp-display-xl">{business.title}</h1>
+        <p className="lp-lead">{business.intro}</p>
+        <div className="lp-actions">
+          <Link href="/registro" className="lp-pill lp-pill-volt">Crear mi negocio gratis</Link>
+          <Link href="/b/demo" className="lp-textlink">Ver una reserva de ejemplo</Link>
+        </div>
+        <div className="lp-page-stage">
+          <BookingPreview business={business} />
         </div>
       </section>
 

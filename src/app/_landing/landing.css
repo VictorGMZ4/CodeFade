@@ -218,21 +218,6 @@ button.lp-ui-row { cursor: pointer; }
 .lp-tile[open] .lp-plus::before, .lp-tile[open] .lp-plus::after { background: var(--lp-ink); }
 .lp-tile[open] .lp-plus::after { transform: rotate(0deg); }
 
-/* ── Cierre: tarjeta oscura con la frase y el enlace ── */
-.lp-card-cta { background: var(--lp-ink); color: #fff; border-radius: var(--lp-r-big); padding: clamp(32px, 5vw, 72px); }
-.lp-closing { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(28px, 4vw, 64px); align-items: center; margin-top: clamp(28px, 3vw, 44px); }
-.lp-blank { margin: 0; }
-.lp-blank > p:first-child { font-size: clamp(24px, 2.4vw, 36px); line-height: 1.5; max-width: 26ch; margin: 0; color: #fff; }
-.lp-blank input, .lp-blank button { font: inherit; height: 1.35em; vertical-align: baseline; border-radius: 9999px; }
-.lp-blank input { width: 7.5em; border: 0; background: #fff; color: var(--lp-ink); padding: 0 0.45em; }
-.lp-blank input::placeholder { color: var(--lp-muted); }
-.lp-blank button { border: 0; background: var(--lp-volt); color: var(--lp-ink); font-family: var(--font-display), var(--font-lp), sans-serif; font-weight: 800; padding: 0 0.6em; cursor: pointer; transition: transform 140ms var(--ease), background-color 140ms; }
-.lp-blank button:hover { background: var(--lp-volt-hover); }
-.lp-blank button:active { transform: scale(0.96); }
-.lp-blank .lp-note { color: #c6d3ea; font-size: 15px; margin: 18px 0 0; }
-.lp-closing-stage { background: var(--lp-ink-2); border-radius: var(--lp-r-big); padding: clamp(20px, 3vw, 36px); }
-.lp-closing-ui { width: 100%; }
-
 /* Entradas de cada parte al aparecer en pantalla. */
 [data-reveal="pending"] { opacity: 0; transform: translateY(24px); }
 [data-reveal="in"] { transition: opacity 700ms var(--ease), transform 700ms var(--ease); }
@@ -241,7 +226,7 @@ button.lp-ui-row { cursor: pointer; }
 @media (max-width: 960px) {
   .lp-hero-stage { grid-template-columns: minmax(0, 1fr); }
   .lp-hero-stage > * { min-width: 0; }
-  .lp-two, .lp-steps, .lp-faq, .lp-closing { grid-template-columns: 1fr; }
+  .lp-two, .lp-steps, .lp-faq { grid-template-columns: 1fr; }
   .lp-faq-head { position: static; }
   /* El fragmento no queda fijo en pantallas angostas: taparía las frases. */
   .lp-steps-stage { order: -1; position: static; height: auto; padding: 20px; }
@@ -269,7 +254,6 @@ button.lp-ui-row { cursor: pointer; }
   .lp-band-inner { padding: 20px; }
   .lp-tile summary { padding: 16px 20px; min-height: 64px; font-size: 17px; }
   .lp-tile p { padding: 0 20px 20px; font-size: 16px; }
-  .lp-card-cta { padding: 28px 20px; border-radius: 22px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

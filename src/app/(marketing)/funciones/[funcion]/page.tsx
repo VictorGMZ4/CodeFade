@@ -33,24 +33,20 @@ async function FeaturePageContent({ params }: PageProps<"/funciones/[funcion]">)
 
   return (
     <main>
-      <section className="lp-wrap lp-page-hero">
-        <div className="lp-page-hero-grid">
-          <div>
-            <span className="lp-hero-icon ai-trigger" aria-hidden><MarketingIcon name={feature.icon} size={44} mode="once" /></span>
-            <p className="lp-eyebrow">
-              <span className="lp-eyebrow-icon"><MarketingIcon name={feature.icon} size={18} /></span>
-              {feature.group} · {feature.name}
-            </p>
-            <h1 className="lp-display lp-display-xl">{feature.title}</h1>
-            <p className="lp-lead">{feature.intro}</p>
-            <div className="lp-actions">
-              <Link href="/registro" className="lp-pill lp-pill-volt">Crear mi negocio gratis</Link>
-              <Link href="/precios" className="lp-textlink">Ver precios</Link>
-            </div>
-          </div>
-          <div className="lp-page-stage">
-            <FeaturePreview preview={feature.preview} />
-          </div>
+      <section className="lp-wrap lp-page-hero lp-page-hero-center">
+        <span className="lp-hero-icon ai-trigger" aria-hidden><MarketingIcon name={feature.icon} size={44} mode="once" /></span>
+        <p className="lp-eyebrow">
+          <span className="lp-eyebrow-icon"><MarketingIcon name={feature.icon} size={18} /></span>
+          {feature.group} · {feature.name}
+        </p>
+        <h1 className="lp-display lp-display-xl">{feature.title}</h1>
+        <p className="lp-lead">{feature.intro}</p>
+        <div className="lp-actions">
+          <Link href="/registro" className="lp-pill lp-pill-volt">Crear mi negocio gratis</Link>
+          <Link href="/precios" className="lp-textlink">Ver precios</Link>
+        </div>
+        <div className="lp-page-stage">
+          <FeaturePreview preview={feature.preview} />
         </div>
       </section>
 

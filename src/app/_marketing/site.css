@@ -11,7 +11,6 @@
 .lp-eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; padding: 6px 14px 6px 8px; border-radius: 9999px; background: var(--lp-mist); color: var(--lp-cobalt); font-weight: 600; font-size: 15px; }
 .lp-eyebrow-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fff; }
 .lp-page-hero { padding-block: clamp(48px, 6vw, 96px) clamp(40px, 5vw, 72px); }
-.lp-page-hero-grid { display: grid; grid-template-columns: 6fr 5fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
 .lp-page-hero .lp-lead { max-width: 44ch; }
 .lp-page-hero .lp-actions { justify-content: flex-start; }
 .lp-page-stage {
@@ -51,7 +50,7 @@
 .lp-discount b { color: var(--lp-cobalt); }
 
 @media (max-width: 960px) {
-  .lp-page-hero-grid, .lp-cards, .lp-plans { grid-template-columns: minmax(0, 1fr); }
+  .lp-cards, .lp-plans { grid-template-columns: minmax(0, 1fr); }
   .lp-plan-featured { margin-top: 10px; }
 }
 

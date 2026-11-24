@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Closing } from "../_landing/closing";
+import { GlassLayer } from "../_editorial/glass-layer";
 import { FEATURES } from "./features";
 import { MarketingIcon } from "./icons";
 
@@ -54,13 +54,19 @@ export function PageFaq({ items }: { items: [string, string][] }) {
   );
 }
 
+/** Cierre como el de la portada: «Empieza hoy» gigante con las esferas de vidrio. */
 export function StartCta() {
   return (
-    <section aria-labelledby="empieza" className="lp-wrap lp-section">
-      <div className="lp-card-cta">
-        <h2 id="empieza" className="lp-display lp-display-lg lp-volt-text">Empieza hoy</h2>
-        <Closing />
+    <section className="ed-end" data-glass-stage="end" aria-labelledby="empieza">
+      <div className="ed-end-main ed-wrap">
+        <p className="ed-kicker">Tu turno</p>
+        <h2 id="empieza" className="ed-mega ed-end-title">
+          <span data-glass-line>Empieza</span>
+          <span data-glass-line>hoy</span>
+        </h2>
+        <Link href="/registro" className="ed-pill">Crear mi negocio gratis</Link>
       </div>
+      <GlassLayer stage="end" />
     </section>
   );
 }

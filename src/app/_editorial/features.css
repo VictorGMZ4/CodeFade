@@ -89,6 +89,29 @@
 .ed-fx-bars span { flex: 1; border-radius: 4px 4px 0 0; background: rgba(111, 208, 255, 0.45); }
 .ed-fx-bars span[data-on] { background: var(--ed-accent-ink); }
 
+/* ── Animación al aparecer (fx-reveal.tsx pone data-fx="in" una sola vez) ──
+   Cada pieza termina en su estado normal: sin JavaScript se ve quieta. */
+.ed-fx-card[data-fx="in"] .ed-fx-booking .ed-fx-times span[data-on] { animation: ed-fx-pick 520ms var(--ed-ease) 700ms backwards; }
+.ed-fx-card[data-fx="in"] .ed-fx-booking .ed-fx-cta { animation: ed-fx-press 420ms var(--ed-ease) 1300ms backwards; }
+.ed-fx-card[data-fx="in"] .ed-fx-toast { animation: ed-fx-drop 620ms var(--ed-ease) 300ms backwards; }
+.ed-fx-card[data-fx="in"] .ed-fx-agenda [data-new] { animation: ed-fx-pop 520ms var(--ed-ease) 950ms backwards; }
+.ed-fx-card[data-fx="in"] .ed-fx-note { animation: ed-fx-type 1300ms steps(36, end) 400ms backwards; }
+.ed-fx-card[data-fx="in"] .ed-fx-history li { animation: ed-fx-rise 480ms var(--ed-ease) backwards; }
+.ed-fx-card[data-fx="in"] .ed-fx-history li:nth-child(1) { animation-delay: 1700ms; }
+.ed-fx-card[data-fx="in"] .ed-fx-history li:nth-child(2) { animation-delay: 1820ms; }
+.ed-fx-card[data-fx="in"] .ed-fx-stack .ed-fx-screen + .ed-fx-toast { animation-delay: 2200ms; }
+.ed-fx-card[data-fx="in"] .ed-fx-kpis p { animation: ed-fx-rise 520ms var(--ed-ease) 250ms backwards; }
+.ed-fx-card[data-fx="in"] .ed-fx-kpis p + p { animation-delay: 380ms; }
+.ed-fx-card[data-fx="in"] .ed-fx-bars span { transform-origin: bottom; animation: ed-fx-grow 760ms var(--ed-ease) backwards; animation-delay: calc(450ms + var(--i, 0) * 80ms); }
+
+@keyframes ed-fx-pick { from { background: #fff; border-color: var(--ed-line); font-weight: 400; } 60% { transform: scale(1.08); } }
+@keyframes ed-fx-press { 50% { transform: scale(0.95); } }
+@keyframes ed-fx-drop { from { opacity: 0; transform: translateY(-14px) scale(0.97); } }
+@keyframes ed-fx-pop { from { opacity: 0; transform: scale(0.88); } }
+@keyframes ed-fx-type { from { clip-path: inset(0 100% 0 0); } }
+@keyframes ed-fx-rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes ed-fx-grow { from { transform: scaleY(0); } }
+
 @media (max-width: 900px) {
   .ed-fx-grid { grid-template-columns: minmax(0, 1fr); }
 }

@@ -35,6 +35,13 @@
 .lp-ed .lp-eyebrow { background: var(--ed-surface); color: var(--ed-accent-ink); border: 1px solid var(--lp-line); font-weight: 500; }
 .lp-ed .lp-eyebrow-icon { background: rgba(111, 208, 255, 0.28); }
 .lp-ed .lp-hero-icon { background: var(--ed-surface); border: 1px solid var(--lp-line); }
+/* Negocios y funciones: titular gigante centrado, como el inicio, y la vista
+   previa debajo sobre la bandeja celeste. */
+.lp-ed .lp-page-hero-center { display: grid; justify-items: center; text-align: center; }
+.lp-ed .lp-page-hero-center .lp-display-xl { max-width: 15ch; font-size: clamp(48px, 8.4vw, 140px); text-wrap: balance; }
+.lp-ed .lp-page-hero-center .lp-lead { margin-inline: auto; text-wrap: pretty; }
+.lp-ed .lp-page-hero-center .lp-actions { justify-content: center; }
+.lp-ed .lp-page-hero-center .lp-page-stage { width: min(100%, 620px); margin-top: clamp(44px, 5vw, 72px); text-align: left; }
 
 /* Escenario de la vista previa: bandeja celeste, como las funciones de la portada. */
 .lp-ed .lp-page-stage {
@@ -68,16 +75,6 @@
 .lp-ed .lp-plus, .lp-ed .lp-tile[open] .lp-plus { background: transparent; }
 .lp-ed .lp-plus::before, .lp-ed .lp-plus::after, .lp-ed .lp-tile[open] .lp-plus::before, .lp-ed .lp-tile[open] .lp-plus::after { background: var(--lp-ink); height: 2px; }
 
-/* Cierre «Empieza hoy»: tarjeta celeste clara en vez de azul noche. */
-.lp-ed .lp-card-cta {
-  color: var(--lp-ink); border: 1px solid var(--lp-line);
-  background:
-    radial-gradient(60% 70% at 85% 0%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 70%),
-    linear-gradient(160deg, #e6f5fe, #c9e9fc);
-}
-.lp-ed .lp-card-cta .lp-volt-text { color: var(--lp-ink); }
-.lp-ed .lp-blank > p:first-child { color: var(--lp-ink); }
-.lp-ed .lp-blank input { border: 1px solid var(--lp-line); }
-.lp-ed .lp-blank button { font-family: var(--font-ed); font-weight: 500; }
-.lp-ed .lp-blank .lp-note { color: var(--lp-muted); }
-.lp-ed .lp-closing-stage { background: rgba(255, 255, 255, 0.55); }
+/* El cierre «Empieza hoy» usa las clases de la portada (.ed-end, editorial.css):
+   dentro de .lp sus textos vuelven a la letra y el tamaño de la portada. */
+.lp-ed .ed-end { font-family: var(--font-ed); font-size: 15px; }

@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { FxReveal } from "./fx-reveal";
 import "./features.css";
 
 // Funciones de la app en cuatro grupos (sección «Beneficios»). Cada tarjeta
@@ -37,7 +38,7 @@ function TeamScreen() {
         ].map(([h, a, b]) => (
           <div className="ed-fx-agenda-row" key={h}>
             <span>{h}</span>
-            <span data-kind={a ? "cita" : "libre"}>{a || "Libre"}</span>
+            <span data-kind={a ? "cita" : "libre"} data-new={h === "10:30" || undefined}>{a || "Libre"}</span>
             <span data-kind={b === "Pausa" ? "pausa" : b ? "cita" : "libre"}>{b || "Libre"}</span>
           </div>
         ))}
@@ -77,7 +78,7 @@ function MetricsScreen() {
         <p><span>Ocupación</span><strong>78 %</strong><small>+5 %</small></p>
       </div>
       <div className="ed-fx-bars">
-        {bars.map((h, i) => <span key={i} style={{ height: `${h}%` }} data-on={i === 5 || undefined} />)}
+        {bars.map((h, i) => <span key={i} style={{ height: `${h}%`, "--i": i } as CSSProperties} data-on={i === 5 || undefined} />)}
       </div>
     </div>
   );
@@ -112,6 +113,8 @@ const GROUPS: Group[] = [
 
 export function FeatureGroups() {
   return (
+    <>
+    <FxReveal />
     <ul className="ed-fx-grid">
       {GROUPS.map((group) => (
         <li className="ed-fx-card" key={group.n}>
@@ -124,5 +127,6 @@ export function FeatureGroups() {
         </li>
       ))}
     </ul>
+    </>
   );
 }
