@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MobileMenu } from "./mobile-menu";
 
 // Barra superior compartida por la portada y las páginas públicas. Los enlaces
 // a secciones de la portada van con «/» delante para funcionar desde cualquier página.
@@ -20,6 +21,7 @@ export function EditorialHeader() {
     <header className="ed-head">
       <nav aria-label="Principal" className="ed-bar">
         <ul className="ed-bar-side">
+          <li className="ed-bar-menu"><MobileMenu /></li>
           <li><Link href="/para/barberias">Negocios</Link></li>
           <li><Link href="/#beneficios">Funciones</Link></li>
           <li><Link href="/precios">Precios</Link></li>

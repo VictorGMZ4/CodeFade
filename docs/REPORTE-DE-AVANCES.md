@@ -70,6 +70,7 @@ Una agenda online para **barberías, peluquerías, uñas, estética, spa y cejas
 | **20 nov** | **Prueba editorial · funciones:** las 4 tarjetas de beneficios pasan a 4 grupos de funciones (Reservas en línea, Agenda y equipo, Clientes y recordatorios, Métricas del negocio), cada uno con su lista y una mini pantalla de la app sobre bandeja celeste. Solo funciones que ya existen. Título «Una agenda que trabaja por usted» centrado y un poco más pequeño. |
 | **24 nov** | **Nueva portada:** la prueba editorial pasa a ser la página principal (`/`), ya indexable. Se borró la portada anterior (túnel cósmico) y sus piezas; `/prueba-editorial` deja de existir. Quien tiene sesión abierta sigue entrando directo a su panel. |
 | **24 nov** | **Tema de la portada en las demás páginas:** precios, cada tipo de negocio y cada función usan ahora la barra de vidrio, el pie y los colores y letras de la portada (pastel celeste, Royal Imperial e IBM Plex Sans), con tarjetas blancas, vistas previas sobre bandeja celeste y cierre claro. Ingresar, registro y recuperar contraseña también, con la insignia de la marca. El panel y la página de reservas no cambian. Los textos quedan como estaban. |
+| **24 nov** | **Menú en el celular:** la barra tiene un botón «Menú» que abre un panel con Funciones, Precios, Preguntas, Ingresar, los tipos de negocio y todas las funciones (en grupos que se despliegan) y el botón para crear el negocio. Se cierra con Escape, tocando fuera o al elegir un enlace. En computador la barra no cambia. |
 
 ---
 

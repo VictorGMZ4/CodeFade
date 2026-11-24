@@ -81,6 +81,54 @@ body:has(.ed) { background: #eef6fc; }
 }
 .ed-bar-side a:not(.ed-pill):hover { background-size: 100% 1px; }
 
+/* ── Menú del celular (mobile-menu.tsx): botón en la barra y panel de vidrio ── */
+.ed-bar-menu { display: none; }
+.ed-menu-button {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 4px; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ed-ink);
+}
+/* Dos rayas que se cruzan al abrir */
+.ed-menu-icon { position: relative; width: 18px; height: 10px; }
+.ed-menu-icon::before, .ed-menu-icon::after {
+  content: ""; position: absolute; left: 0; width: 18px; height: 2px; border-radius: 2px; background: currentColor;
+  transition: transform 240ms var(--ed-ease), top 240ms var(--ed-ease);
+}
+.ed-menu-icon::before { top: 0; }
+.ed-menu-icon::after { top: 8px; }
+.ed-menu-button[aria-expanded="true"] .ed-menu-icon::before { top: 4px; transform: rotate(45deg); }
+.ed-menu-button[aria-expanded="true"] .ed-menu-icon::after { top: 4px; transform: rotate(-45deg); }
+
+.ed-menu {
+  position: absolute; inset-inline: 0; top: calc(100% + 10px); z-index: 2;
+  max-height: calc(100svh - 110px); overflow-y: auto; overscroll-behavior: contain;
+  padding: 10px 18px 18px; border-radius: 24px;
+  /* Casi opaco: dentro de la barra (que ya tiene desenfoque) el desenfoque
+     propio no funciona y se verían el celular y el titular detrás. */
+  background: linear-gradient(180deg, #ffffff, #f4f9fd);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(11, 27, 52, 0.08), 0 30px 60px -30px rgba(11, 27, 52, 0.45);
+  animation: ed-menu-in 260ms var(--ed-ease) both;
+}
+.ed-menu[hidden] { display: none; }
+@keyframes ed-menu-in { from { opacity: 0; transform: translateY(-8px) scale(0.98); } }
+.ed-menu ul { list-style: none; margin: 0; padding: 0; }
+.ed-bar-side .ed-menu a:not(.ed-pill) {
+  display: flex; align-items: center; min-height: 48px; padding: 0 2px; background: none;
+  font-size: 17px; font-weight: 400; letter-spacing: 0; text-transform: none;
+}
+.ed-menu-main li + li, .ed-menu-group { border-top: 1px solid var(--ed-line); }
+.ed-menu-group summary {
+  display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 2px;
+  list-style: none; cursor: pointer; font-size: 17px;
+}
+.ed-menu-group summary::-webkit-details-marker { display: none; }
+.ed-menu-group summary::after { content: "+"; font-size: 24px; line-height: 1; transition: transform 240ms var(--ed-ease); }
+.ed-menu-group[open] summary::after { transform: rotate(45deg); }
+.ed-menu-group ul { padding: 0 0 10px 14px; }
+.ed-bar-side .ed-menu-group a:not(.ed-pill) { min-height: 42px; font-size: 15px; color: var(--ed-muted); }
+.ed-menu-sub p { margin: 8px 0 0 14px; color: var(--ed-accent-ink); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+.ed-menu-sub p span { color: var(--ed-muted); letter-spacing: 0; text-transform: none; }
+.ed-menu-cta { width: 100%; margin-top: 14px; }
+
 /* Insignia: una pastilla celeste que cuelga del centro de la barra */
 .ed-badge {
   position: relative; z-index: 1; align-self: start; margin-top: -6px;
@@ -156,7 +204,11 @@ body:has(.ed) { background: #eef6fc; }
 @media (max-width: 720px) {
   .ed-head { top: 10px; }
   .ed-bar { min-height: 52px; padding: 0 8px 0 16px; gap: 10px; }
-  .ed-bar-side:first-child li:not(:first-child), .ed-bar-extra { display: none; }
+  /* En el celular la barra solo deja el botón «Menú», la insignia y el botón principal. */
+  .ed-bar-side:first-child > li:not(.ed-bar-menu), .ed-bar-extra { display: none; }
+  .ed-bar-menu { display: block; }
+  /* El panel se ubica respecto a la barra entera, no a su columna. */
+  .ed-bar-side:first-child { position: static; }
   .ed-badge { width: 66px; height: 72px; border-radius: 16px 16px 34px 34px; }
   .ed-badge svg { width: 28px; height: 28px; }
   .ed-badge-name { display: none; }
