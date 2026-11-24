@@ -38,7 +38,6 @@ export function EditorialFooter() {
       </div>
       <div className="ed-wrap ed-footer-legal">
         <span>© 2026 AppTuServicio</span>
-        <Link href="/">Portada actual</Link>
       </div>
     </footer>
   );

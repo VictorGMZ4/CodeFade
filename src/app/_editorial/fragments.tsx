@@ -61,7 +61,7 @@ export function ReminderFragment() {
     <div className="ed-frag ed-frag-reminder">
       <header className="ed-frag-heading"><span>Recordatorio por WhatsApp</span><span aria-hidden="true">↗</span></header>
       <div className="ed-message">
-        <p>Hola, Laura. Te esperamos mañana jueves a las 10:30 para tu Corte + barba con Camilo.</p>
+        <p>Hola, Laura, te recordamos tu cita en Barbería El Bigote el jueves 12 de noviembre a las 10:30. Gestiónala aquí: apptuservicio.vercel.app/cita/…</p>
         <span className="ed-message-time">10:30 <span aria-label="Entregado">✓✓</span></span>
       </div>
       <p className="ed-frag-footnote">Un mensaje. Una cita presente.</p>
@@ -82,7 +82,7 @@ export function MetricsFragment() {
   return (
     <div className="ed-frag ed-frag-metrics">
       <header className="ed-frag-heading"><span>Métricas</span><span>ESTA SEMANA</span></header>
-      <p className="ed-frag-title">Tu trabajo,<br />en perspectiva.</p>
+      <p className="ed-frag-title">Su negocio,<br />en cifras.</p>
       <dl className="ed-metrics-values">
         <div><dt>Reservas</dt><dd>214</dd></div>
         <div><dt>Ingresos</dt><dd>$ 7.840.000</dd></div>
@@ -104,7 +104,7 @@ export function ClientsFragment() {
   return (
     <div className="ed-frag ed-frag-clients">
       <header className="ed-frag-heading"><span>Clientes</span><span>04 / RECIENTES</span></header>
-      <p className="ed-frag-title">Ya los conoces.</p>
+      <p className="ed-frag-title">Historial de cada cliente.</p>
       <ul className="ed-clients-list">
         {[
           ["LR", "Laura Ramírez", "Hoy"],

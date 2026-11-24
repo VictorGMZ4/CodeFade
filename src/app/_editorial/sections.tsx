@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PLAN_IDS, PLANS, TRIAL_DAYS } from "@/lib/billing";
 import DragGallery from "./drag-gallery";
+import { FeatureGroups } from "./features";
 import { FRAGMENTS } from "./fragments";
 import { LaptopLayer } from "./laptop-layer";
 import "./sections.css";
@@ -9,24 +10,18 @@ import "./sections.css";
 // Beneficios → Precios → Preguntas → Cierre (el inicio y el cierre están en page.tsx).
 
 const STEPS = [
-  { n: "001", title: "Compartes tu enlace.", text: "Tu página de reservas, en la bio de Instagram o en un mensaje de WhatsApp. Así de cerca." },
-  { n: "002", title: "Tu cliente elige y confirma.", text: "Servicio, profesional y hora disponible. La cita queda en tu agenda, lista para atender." },
-  { n: "003", title: "Le llega el recordatorio.", text: "Un WhatsApp antes de la cita, con la antelación que elijas. Tú sigues con lo tuyo." },
-];
-
-const BENEFITS = [
-  { n: "01", title: "Reservas las 24 horas", text: "Tus clientes eligen servicio, profesional y hora desde tu página, también de noche y en domingo. Sin llamadas." },
-  { n: "02", title: "Recordatorios por WhatsApp", text: "Un mensaje antes de cada cita, con la antelación que elijas. Menos sillas vacías por olvidos." },
-  { n: "03", title: "Cada profesional con su agenda", text: "Horarios, descansos y servicios propios para cada persona de tu equipo, en un mismo lugar." },
-  { n: "04", title: "Tus números a la vista", text: "Reservas, ingresos y clientes de la semana de un vistazo, para decidir con datos." },
+  { n: "001", title: "Comparta su enlace.", text: "Su página de reservas, lista para la biografía de Instagram, WhatsApp o Google." },
+  { n: "002", title: "El cliente elige y confirma.", text: "Selecciona el servicio, el profesional y un horario disponible. La cita queda registrada en su agenda al instante." },
+  { n: "003", title: "Recordatorio automático.", text: "Antes de la cita, el cliente recibe un aviso por WhatsApp o correo, con la anticipación que usted defina, y un enlace para reprogramar o cancelar." },
 ];
 
 const QUESTIONS = [
-  ["¿Tengo que instalar algo?", "No, funciona en el navegador."],
-  ["¿Mis clientes necesitan una cuenta?", "No, reservan con nombre y WhatsApp."],
-  ["¿Y si dos eligen la misma hora?", "Solo uno se la lleva; se comprueba al confirmar."],
-  ["¿Puedo tener varios profesionales?", "Sí, cada uno con su horario y agenda."],
-  ["¿Cómo llega el recordatorio?", "Por WhatsApp, con las horas de antelación que elijas."],
+  ["¿Necesito instalar algo?", "No. Funciona desde el navegador, en el celular o el computador."],
+  ["¿Mis clientes deben crear una cuenta?", "No. Reservan con su nombre y su número de WhatsApp."],
+  ["¿Qué ocurre si dos clientes eligen la misma hora?", "El sistema verifica la disponibilidad al confirmar, y solo una reserva queda registrada."],
+  ["¿Puedo gestionar varios profesionales?", "Sí, cada uno con su propio horario y agenda, según el plan."],
+  ["¿Cómo se envían los recordatorios?", "Por WhatsApp, y también por correo si el cliente lo dejó, con la anticipación que usted configure."],
+  ["¿Cuánto dura la prueba?", `${TRIAL_DAYS} días en cualquier plan, sin tarjeta.`],
 ];
 
 const cop = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
@@ -60,8 +55,8 @@ function Service() {
     <section className="ed-service ed-section" aria-labelledby="ed-service-title">
       <div className="ed-wrap ed-service-intro">
         <div className="ed-service-copy">
-          <h2 id="ed-service-title" className="ed-mega ed-service-title" data-slide>AL SERVICIO<br />DE TU NEGOCIO</h2>
-          <p className="ed-service-note">Menos pendientes. Más tiempo para hacer lo tuyo.</p>
+          <h2 id="ed-service-title" className="ed-mega ed-service-title" data-slide>AL SERVICIO<br />DE SU NEGOCIO</h2>
+          <p className="ed-service-note">Menos tareas administrativas, más tiempo para sus clientes.</p>
         </div>
         <div className="ed-service-device"><LaptopLayer /></div>
       </div>
@@ -75,18 +70,10 @@ function Benefits() {
     <section id="beneficios" className="ed-benefits ed-section" aria-labelledby="ed-benefits-title">
       <div className="ed-wrap">
         <div className="ed-benefits-head">
-          <h2 id="ed-benefits-title" className="ed-mega ed-benefits-title">Tu agenda trabaja<br />mientras atiendes</h2>
-          <p className="ed-benefits-copy">Todo lo que tu negocio necesita para recibir citas, con tu propia página para compartir en Instagram. <em>Sin instalar nada.</em></p>
+          <h2 id="ed-benefits-title" className="ed-mega ed-benefits-title">Una agenda que<br />trabaja por usted</h2>
+          <p className="ed-benefits-copy">Todo lo necesario para recibir citas en línea, con una página propia para compartir. <em>Sin instalaciones.</em></p>
         </div>
-        <ul className="ed-benefits-grid">
-          {BENEFITS.map((benefit) => (
-            <li className="ed-benefit" key={benefit.n}>
-              <span className="ed-benefit-number" aria-hidden="true">{benefit.n}</span>
-              <h3 className="ed-benefit-title">{benefit.title}</h3>
-              <p className="ed-benefit-copy">{benefit.text}</p>
-            </li>
-          ))}
-        </ul>
+        <FeatureGroups />
       </div>
     </section>
   );
@@ -98,7 +85,7 @@ function Pricing() {
       <div className="ed-wrap">
         <div className="ed-pricing-head">
           <h2 id="ed-pricing-title" className="ed-kicker">Precios</h2>
-          <p className="ed-pricing-lead">{TRIAL_DAYS} días gratis en cualquier plan. <em>Sin tarjeta para empezar.</em></p>
+          <p className="ed-pricing-lead">{TRIAL_DAYS} días de prueba gratuita en cualquier plan. <em>No se requiere tarjeta.</em></p>
         </div>
         <ul className="ed-plans">
           {PLAN_IDS.map((id) => {
@@ -112,7 +99,7 @@ function Pricing() {
             );
           })}
         </ul>
-        <Link href="/precios" className="ed-pricing-link">Ver todos los detalles y descuentos <span aria-hidden="true">→</span></Link>
+        <Link href="/precios" className="ed-pricing-link">Ver detalles de planes y descuentos <span aria-hidden="true">→</span></Link>
       </div>
     </section>
   );

@@ -90,22 +90,11 @@
 .ed-step-number { padding-top: 7px; font-size: 11px; font-variant-numeric: tabular-nums; }
 .ed-step-title { max-width: 20ch; margin: 0; font-size: clamp(28px, 3.4vw, 52px); font-weight: 500; line-height: 1; letter-spacing: -.035em; text-transform: uppercase; }
 .ed-step-copy { max-width: 32ch; margin: 4px 0 0; color: var(--ed-muted); font-size: 13px; line-height: 1.6; }
-/* Beneficios: título grande y cuatro tarjetas numeradas. */
-.ed-benefits-head { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: end; gap: 32px; margin-bottom: clamp(40px, 6vw, 80px); }
-.ed-benefits-title { font-size: clamp(40px, 6.4vw, 112px); }
-.ed-benefits-copy { max-width: 36ch; margin: 0; color: var(--ed-muted); font-size: 15px; line-height: 1.6; }
+/* Beneficios: título centrado y las funciones en cuatro grupos (features.css). */
+.ed-benefits-head { display: grid; justify-items: center; gap: 24px; margin-bottom: clamp(40px, 6vw, 80px); text-align: center; }
+.ed-benefits-title { font-size: clamp(36px, 5vw, 84px); }
+.ed-benefits-copy { max-width: 46ch; margin: 0; color: var(--ed-muted); font-size: 15px; line-height: 1.6; }
 .ed-benefits-copy em { color: var(--ed-ink); }
-.ed-benefits-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
-.ed-benefit {
-  display: grid; align-content: start; gap: 14px; min-height: 260px; padding: 28px 24px;
-  border: 1px solid var(--ed-line); border-radius: 18px;
-  background: linear-gradient(180deg, rgba(111, 208, 255, 0.12), rgba(111, 208, 255, 0) 60%), var(--ed-surface);
-  transition: border-color 240ms var(--ed-ease), transform 240ms var(--ed-ease);
-}
-.ed-benefit:hover { border-color: rgba(111, 208, 255, 0.45); transform: translateY(-3px); }
-.ed-benefit-number { color: var(--ed-accent-ink); font-size: 12px; font-variant-numeric: tabular-nums; }
-.ed-benefit-title { margin: auto 0 0; font-size: clamp(20px, 1.8vw, 26px); font-weight: 500; line-height: 1.1; letter-spacing: -0.01em; }
-.ed-benefit-copy { margin: 0; color: var(--ed-muted); font-size: 14px; line-height: 1.55; }
 
 /* Precios: los tres planes en una fila, el del medio destacado. */
 .ed-pricing-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 32px; }
@@ -132,8 +121,6 @@
 .ed-faq-item > p { max-width: 48ch; margin: 0; padding: 0 48px 28px 0; color: var(--ed-muted); font-size: 14px; line-height: 1.6; }
 
 @media (max-width: 900px) {
-  .ed-benefits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ed-benefits-head { grid-template-columns: minmax(0, 1fr); }
   .ed-step { grid-template-columns: 36px 2fr 1fr; gap: 20px; }
   .ed-faq-layout { grid-template-columns: 1fr 3fr; gap: 24px; }
 }
@@ -145,8 +132,7 @@
 }
 
 @media (max-width: 600px) {
-  .ed-benefits-grid, .ed-plans { grid-template-columns: minmax(0, 1fr); }
-  .ed-benefit { min-height: 0; }
+  .ed-plans { grid-template-columns: minmax(0, 1fr); }
   .ed-gallery-track { gap: 22px; }
   .ed-gallery-drag { flex-basis: 38px; }
   .ed-gallery-item { --ed-card-width: 268px; --ed-card-height: 320px; }

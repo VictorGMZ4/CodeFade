@@ -66,6 +66,9 @@ Una agenda online para **barberías, peluquerías, uñas, estética, spa y cejas
 | **18 nov** | **Prueba editorial · rediseño:** tema oscuro con celeste, títulos con Royal Imperial (pendiente el archivo) y textos en IBM Plex Sans; nuevo orden (Cómo funciona, Al servicio, Beneficios, Precios, Preguntas). La pantalla del celular pasa a ser una imagen y la entrada ya no se traba. |
 | **18 nov** | **Prueba editorial · cierre:** las esferas de «Empieza hoy» pasan a vidrio celeste (borde y reflejos claros, sin discos negros ni cortes bajo la barra), titular más grande en celular y nuevo pie de página con negocios, funciones y enlaces de la empresa. |
 | **18 nov** | **Prueba editorial · fondo claro:** la página pasa de noche a pastel celeste (fondo celeste muy pálido, tarjetas blancas, textos azul noche y celeste de la marca en botones); barra, inicio, vidrio del cierre y pie de página también claros. |
+| **19 nov** | **Prueba editorial · textos:** se decide que esta página será el nuevo inicio. Textos reescritos en tono profesional (de «usted»): titular «Sus clientes reservan solos», pasos, beneficios, precios, seis preguntas frecuentes (nueva: duración de la prueba) y cierre «Empiece hoy»; botones «Comenzar prueba gratuita». El recordatorio de ejemplo copia el mensaje real. |
+| **20 nov** | **Prueba editorial · funciones:** las 4 tarjetas de beneficios pasan a 4 grupos de funciones (Reservas en línea, Agenda y equipo, Clientes y recordatorios, Métricas del negocio), cada uno con su lista y una mini pantalla de la app sobre bandeja celeste. Solo funciones que ya existen. Título «Una agenda que trabaja por usted» centrado y un poco más pequeño. |
+| **24 nov** | **Nueva portada:** la prueba editorial pasa a ser la página principal (`/`), ya indexable. Se borró la portada anterior (túnel cósmico) y sus piezas; `/prueba-editorial` deja de existir. Quien tiene sesión abierta sigue entrando directo a su panel. |
 
 ---
 
