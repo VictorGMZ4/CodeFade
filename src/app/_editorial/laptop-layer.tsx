@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import { LaptopScreen, SCREEN_H, SCREEN_W } from "./laptop-screen";
 import { placeOnQuad, useDeviceEnv, type Quad } from "./screen-quad";
 import "./laptop.css";
@@ -17,19 +17,25 @@ export function LaptopLayer() {
   const box = useRef<HTMLDivElement>(null);
   const screen = useRef<HTMLDivElement>(null);
   const { env, active } = useDeviceEnv(box, IN_VIEW, false);
+  // La silueta se va cuando el 3D dibujó su primer fotograma.
+  const [drawn, setDrawn] = useState(false);
+  const markDrawn = useCallback(() => setDrawn(true), []);
 
   const placeScreen = useCallback((quad: Quad, power: number) => {
     if (screen.current) placeOnQuad(screen.current, quad, SCREEN_W, SCREEN_H, power);
   }, []);
 
   return (
-    <div ref={box} className="ed-laptop" data-ready={env ? "" : undefined}>
-      {env && <LaptopScene active={active} still={env.still} mobile={env.mobile} onQuad={placeScreen} />}
-      {env && (
-        <div ref={screen} className="ed-laptop-screen">
-          <LaptopScreen still={env.still} />
-        </div>
-      )}
-    </div>
+    <>
+      {env && <div className="ed-ghost ed-ghost-laptop" data-gone={drawn ? "" : undefined} aria-hidden="true" />}
+      <div ref={box} className="ed-laptop" data-ready={env ? "" : undefined}>
+        {env && <LaptopScene active={active} still={env.still} mobile={env.mobile} lite={env.lite} onQuad={placeScreen} onReady={markDrawn} />}
+        {env && (
+          <div ref={screen} className="ed-laptop-screen">
+            <LaptopScreen still={env.still} />
+          </div>
+        )}
+      </div>
+    </>
   );
 }

@@ -34,7 +34,8 @@ const DROP_FROM = 3.4; // desde cuánto más arriba baja el portátil
 const GLOW_MAX = 2.6; // luz de la pantalla sobre el teclado, encendida
 const SHADOW_SCALE: [number, number] = [5.4, 3.6]; // constante: drei recrea la sombra si cambia la referencia
 
-type Props = { active: boolean; still: boolean; mobile: boolean; onQuad: (quad: Quad, power: number) => void };
+/** lite: celular lento o con ahorro de datos (sin sombras proyectadas y menos resolución). */
+type Props = { active: boolean; still: boolean; mobile: boolean; lite: boolean; onQuad: (quad: Quad, power: number) => void; onReady: () => void };
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 const progress = (t: number, { start, dur }: { start: number; dur: number }) => clamp01((t - start) / dur);
@@ -65,7 +66,8 @@ function ScreenAnchor({ anchorRef }: { anchorRef: React.RefObject<THREE.Group | 
 }
 
 /** Encuadre, entrada y giro suave con el mouse. */
-function Rig({ still, mobile, onQuad }: { still: boolean; mobile: boolean; onQuad: Props["onQuad"] }) {
+function Rig({ still, mobile, lite, onQuad, onReady }: Omit<Props, "active">) {
+  const drawn = useRef(false);
   const tilt = useRef<THREE.Group>(null);
   const laptop = useRef<THREE.Group>(null);
   const lid = useRef<THREE.Group>(null);
@@ -101,6 +103,8 @@ function Rig({ still, mobile, onQuad }: { still: boolean; mobile: boolean; onQua
 
   // Prioridad -1: corre antes que la sombra de contacto (que así ve la pose final).
   useFrame((_, delta) => {
+    // Primer fotograma dibujado: la silueta de carga ya puede irse.
+    if (!drawn.current) { drawn.current = true; onReady(); }
     elapsed.current = still ? INTRO_END : Math.min(INTRO_END + 1, elapsed.current + Math.min(delta, 0.5));
     const t = elapsed.current;
 
@@ -150,26 +154,26 @@ function Rig({ still, mobile, onQuad }: { still: boolean; mobile: boolean; onQua
       <Rock rockRef={rock} />
       {/* Sombra suave del portátil sobre la roca: se calcula una vez, ya posado
           (portátil y roca giran juntos, así que la sombra no cambia). */}
-      {landed && <ContactShadows position={[0, -BASE.h / 2 + 0.03, -0.1]} scale={SHADOW_SCALE} opacity={0.55} blur={2.2} far={1.2} resolution={512} frames={1} />}
+      {landed && <ContactShadows position={[0, -BASE.h / 2 + 0.03, -0.1]} scale={SHADOW_SCALE} opacity={0.55} blur={2.2} far={1.2} resolution={lite ? 256 : 512} frames={1} />}
     </group>
   );
 }
 
-export default function LaptopScene({ active, still, mobile, onQuad }: Props) {
+export default function LaptopScene({ active, still, mobile, lite, onQuad, onReady }: Props) {
   return (
     <Canvas
-      shadows
-      dpr={mobile ? [1, 1.5] : [1, 2]}
+      shadows={!lite}
+      dpr={lite ? 1 : mobile ? [1, 1.5] : [1, 2]}
       frameloop={active && !still ? "always" : "demand"}
       camera={{ fov: 26, near: 0.1, far: 100, position: [0, 2.4, 11.8] }}
-      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      gl={{ antialias: !lite, alpha: true, powerPreference: lite ? "default" : "high-performance" }}
     >
       <ambientLight intensity={0.5} />
       <directionalLight
         position={[-4.5, 9, 6]}
         intensity={2.6}
-        castShadow
-        shadow-mapSize={[2048, 2048]}
+        castShadow={!lite}
+        shadow-mapSize={mobile ? [1024, 1024] : [2048, 2048]}
         shadow-bias={-0.0003}
         shadow-normalBias={0.02}
         shadow-camera-left={-6}
@@ -179,12 +183,12 @@ export default function LaptopScene({ active, still, mobile, onQuad }: Props) {
       />
       <directionalLight position={[6, 3, -4]} intensity={0.9} color="#dfe8ff" />
       {/* Reflejos del aluminio sin descargar mapas: luces de estudio procedurales */}
-      <Environment resolution={128}>
+      <Environment resolution={lite ? 64 : 128}>
         <Lightformer intensity={2.2} position={[0, 5, 6]} scale={[10, 4, 1]} />
         <Lightformer intensity={1.2} position={[-6, 2, 2]} rotation-y={Math.PI / 2} scale={[6, 3, 1]} />
         <Lightformer intensity={0.8} position={[6, 1, -2]} rotation-y={-Math.PI / 2} scale={[6, 3, 1]} color="#cfe6ff" />
       </Environment>
-      <Rig still={still} mobile={mobile} onQuad={onQuad} />
+      <Rig still={still} mobile={mobile} lite={lite} onQuad={onQuad} onReady={onReady} />
     </Canvas>
   );
 }

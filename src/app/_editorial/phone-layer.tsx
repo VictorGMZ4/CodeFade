@@ -23,8 +23,12 @@ export function PhoneLayer() {
   const markReady = useCallback(() => setReady(true), []);
 
   return (
-    <div ref={box} className="ed-handset" data-ready={ready ? "" : undefined} aria-hidden="true">
-      {env && <PhoneScene active={active} still={env.still} mobile={env.mobile} onReady={markReady} />}
-    </div>
+    <>
+      {/* Silueta mientras se descarga y prepara el 3D (solo si hay WebGL). */}
+      {env && <div className="ed-ghost ed-ghost-phone" data-gone={ready ? "" : undefined} aria-hidden="true" />}
+      <div ref={box} className="ed-handset" data-ready={ready ? "" : undefined} aria-hidden="true">
+        {env && <PhoneScene active={active} still={env.still} mobile={env.mobile} lite={env.lite} onReady={markReady} />}
+      </div>
+    </>
   );
 }

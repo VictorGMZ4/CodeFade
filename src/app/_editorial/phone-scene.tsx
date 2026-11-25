@@ -32,14 +32,14 @@ const LOOK_Y = 0.32; // mira un poco arriba del celular: así queda más abajo, 
 const VIEW_W = PHONE.w * 2.2; // ancho mínimo visible: en pantallas angostas el celular ocupa ~45 % del ancho
 const FLOAT = { amp: 0.06, speed: 0.9 };
 
-type Props = { active: boolean; still: boolean; mobile: boolean; onReady: () => void };
+type Props = { active: boolean; still: boolean; mobile: boolean; lite: boolean; onReady: () => void };
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 const progress = (t: number, { start, dur }: { start: number; dur: number }) => clamp01((t - start) / dur);
 const easeOutCubic = (p: number) => 1 - (1 - p) ** 3;
 const easeInOutCubic = (p: number) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2);
 
-function Rig({ still, mobile, onReady }: Omit<Props, "active">) {
+function Rig({ still, mobile, onReady }: Omit<Props, "active" | "lite">) {
   const tilt = useRef<THREE.Group>(null);
   const phone = useRef<THREE.Group>(null);
   const screen = useRef<THREE.MeshBasicMaterial>(null);
@@ -118,19 +118,19 @@ function Rig({ still, mobile, onReady }: Omit<Props, "active">) {
   );
 }
 
-export default function PhoneScene({ active, still, mobile, onReady }: Props) {
+export default function PhoneScene({ active, still, mobile, lite, onReady }: Props) {
   return (
     <Canvas
-      dpr={[1, 1.5]}
+      dpr={lite ? 1 : [1, 1.5]}
       frameloop={active && !still ? "always" : "demand"}
       camera={{ fov: FOV, near: 0.1, far: 100, position: [0, 0, 14] }}
-      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      gl={{ antialias: !lite, alpha: true, powerPreference: lite ? "default" : "high-performance" }}
     >
       <ambientLight intensity={0.6} />
       <directionalLight position={[-4, 6, 8]} intensity={2.2} />
       <directionalLight position={[5, -2, 4]} intensity={0.8} color="#cfe6ff" />
       {/* Reflejos del marco y del vidrio: luces de estudio procedurales */}
-      <Environment resolution={64}>
+      <Environment resolution={lite ? 32 : 64}>
         <Lightformer intensity={2.4} position={[0, 4, 6]} scale={[10, 3, 1]} />
         <Lightformer intensity={1.4} position={[-6, 0, 3]} rotation-y={Math.PI / 2} scale={[8, 3, 1]} />
         <Lightformer intensity={1.2} position={[6, -1, 2]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} color="#9fdcff" />

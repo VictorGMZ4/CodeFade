@@ -11,7 +11,8 @@ import { drawStageText, type Box, type StageText } from "./glass-text";
 // esferas, con material de transmisión, lo refractan con bordes de arcoíris.
 
 export type GlassPreset = "hero" | "manifesto" | "end";
-type Props = { stage: GlassPreset; host: HTMLElement; active: boolean; still: boolean; mobile: boolean };
+/** lite: celular lento o con ahorro de datos (menos muestras, resolución y detalle). */
+type Props = { stage: GlassPreset; host: HTMLElement; active: boolean; still: boolean; mobile: boolean; lite: boolean };
 type Ball = { x: number; y: number; r: number };
 type Layout = { width: number; height: number; text: Box };
 
@@ -69,7 +70,8 @@ function place(stage: GlassPreset, layout: Layout, t: number, scroll: number, po
   ];
 }
 
-function Spheres({ stage, layout, host, still, mobile }: { stage: GlassPreset; layout: Layout; host: HTMLElement; still: boolean; mobile: boolean }) {
+function Spheres({ stage, layout, host, still, mobile, lite }: { stage: GlassPreset; layout: Layout; host: HTMLElement; still: boolean; mobile: boolean; lite: boolean }) {
+  const segments = lite ? 32 : mobile ? 48 : 96;
   const refs = useRef<(THREE.Mesh | null)[]>([]);
   const pointer = useRef(new THREE.Vector2());
   const smooth = useRef(new THREE.Vector2());
@@ -100,10 +102,10 @@ function Spheres({ stage, layout, host, still, mobile }: { stage: GlassPreset; l
     <>
       {Array.from({ length: count }, (_, i) => (
         <mesh key={i} ref={(m) => { refs.current[i] = m; }}>
-          <sphereGeometry args={[1, mobile ? 48 : 96, mobile ? 48 : 96]} />
+          <sphereGeometry args={[1, segments, segments]} />
           <MeshTransmissionMaterial
-            samples={mobile ? 6 : 12}
-            resolution={mobile ? 512 : 1024}
+            samples={lite ? 3 : mobile ? 6 : 12}
+            resolution={lite ? 256 : mobile ? 512 : 1024}
             transmission={1}
             roughness={0}
             thickness={0.75}
@@ -112,7 +114,7 @@ function Spheres({ stage, layout, host, still, mobile }: { stage: GlassPreset; l
             anisotropicBlur={0}
             distortion={0}
             temporalDistortion={0}
-            backside={!mobile}
+            backside={!mobile && !lite}
             backsideThickness={0.6}
             clearcoat={1}
             clearcoatRoughness={0}
@@ -141,7 +143,7 @@ function TextPlane({ text, layout }: { text: StageText; layout: Layout }) {
   );
 }
 
-export default function GlassScene({ stage, host, active, still, mobile }: Props) {
+export default function GlassScene({ stage, host, active, still, mobile, lite }: Props) {
   const [text, setText] = useState<StageText | null>(null);
   const [ready, setReady] = useState(false);
 
@@ -150,7 +152,7 @@ export default function GlassScene({ stage, host, active, still, mobile }: Props
     let cancelled = false;
     let timer = 0;
     const capture = () => {
-      drawStageText(host, mobile ? 1.5 : 2)
+      drawStageText(host, lite ? 1 : mobile ? 1.5 : 2)
         .then((result) => { if (!cancelled) setText(result); })
         .catch((error: unknown) => console.error("[editorial] No se pudo copiar el texto al vidrio", error));
     };
@@ -168,7 +170,7 @@ export default function GlassScene({ stage, host, active, still, mobile }: Props
       window.clearTimeout(timer);
       observer.disconnect();
     };
-  }, [host, stage, mobile]);
+  }, [host, stage, mobile, lite]);
 
   // Con el vidrio listo, el texto HTML queda transparente (sigue para lectores de pantalla).
   useEffect(() => {
@@ -184,7 +186,7 @@ export default function GlassScene({ stage, host, active, still, mobile }: Props
     <div className="ed-glass" data-ready={ready || undefined} aria-hidden="true">
       <Canvas
         orthographic
-        dpr={mobile ? [1, 1.5] : [1, 2]}
+        dpr={lite ? 1 : mobile ? [1, 1.5] : [1, 2]}
         frameloop={active && !still ? "always" : "demand"}
         camera={{ position: [0, 0, 1000], near: 1, far: 3000, zoom: 1 }}
         gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
@@ -200,7 +202,7 @@ export default function GlassScene({ stage, host, active, still, mobile }: Props
           <Lightformer intensity={1.2} color="#3b5bd6" position={[0, -6, 2]} rotation-x={-Math.PI / 2} scale={[10, 4, 1]} />
         </Environment>
         <TextPlane text={text} layout={layout} />
-        <Spheres stage={stage} layout={layout} host={host} still={still} mobile={mobile} />
+        <Spheres stage={stage} layout={layout} host={host} still={still} mobile={mobile} lite={lite} />
       </Canvas>
     </div>
   );

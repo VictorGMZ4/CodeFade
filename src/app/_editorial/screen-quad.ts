@@ -8,7 +8,28 @@ import { useEffect, useState, type RefObject } from "react";
 /** Esquinas de la pantalla en píxeles del lienzo: arriba-izq, arriba-der, abajo-der, abajo-izq. */
 export type Quad = [number, number, number, number, number, number, number, number];
 
-export type DeviceEnv = { still: boolean; mobile: boolean };
+/** still: movimiento reducido · mobile: celular o táctil · lite: versión más liviana del 3D. */
+export type DeviceEnv = { still: boolean; mobile: boolean; lite: boolean };
+
+type NavigatorHints = Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
+
+/** Memoria (GB) y núcleos desde los que un celular ya no se considera lento. */
+const LOW_MEMORY_GB = 4;
+const LOW_CORES = 4;
+
+/**
+ * Celular lento o con ahorro de datos: el 3D y el vidrio se dibujan con menos
+ * calidad. El ahorro de batería no se puede leer desde la web.
+ */
+export function isLiteDevice(mobile: boolean): boolean {
+  const nav = navigator as NavigatorHints;
+  if (nav.connection?.saveData) return true;
+  if (window.matchMedia("(prefers-reduced-data: reduce)").matches) return true;
+  if (!mobile) return false;
+  const memory = nav.deviceMemory;
+  const cores = nav.hardwareConcurrency;
+  return (memory !== undefined && memory <= LOW_MEMORY_GB) || (cores > 0 && cores <= LOW_CORES);
+}
 
 /**
  * Matriz CSS que lleva el rectángulo 0..W × 0..H a las cuatro esquinas dadas
@@ -75,10 +96,10 @@ export function useDeviceEnv(box: RefObject<HTMLElement | null>, rootMargin: str
     }, { rootMargin: MOUNT_AHEAD });
     ahead.observe(el);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const read = () => setEnv({
-      still: reduce.matches,
-      mobile: window.matchMedia("(max-width: 720px), (pointer: coarse)").matches,
-    });
+    const read = () => {
+      const mobile = window.matchMedia("(max-width: 720px), (pointer: coarse)").matches;
+      setEnv({ still: reduce.matches, mobile, lite: isLiteDevice(mobile) });
+    };
     const timer = window.setTimeout(read, 0);
     // Si la persona activa «reducir movimiento» con la página abierta, se respeta.
     reduce.addEventListener("change", read);

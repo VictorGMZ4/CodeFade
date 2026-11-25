@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { GlassPreset } from "./glass-scene";
+import { isLiteDevice } from "./screen-quad";
 
 // Carga diferida: Three.js solo se descarga en el navegador, después de que
 // la página ya se ve. Sin WebGL, el texto HTML queda como está.
@@ -26,7 +27,7 @@ function hasWebGL() {
 export function GlassLayer({ stage }: { stage: GlassPreset }) {
   const [host, setHost] = useState<HTMLElement | null>(null);
   const [active, setActive] = useState(false);
-  const [env, setEnv] = useState({ still: false, mobile: false });
+  const [env, setEnv] = useState({ still: false, mobile: false, lite: false });
 
   useEffect(() => {
     const el = document.querySelector<HTMLElement>(`[data-glass-stage="${stage}"]`);
@@ -34,10 +35,8 @@ export function GlassLayer({ stage }: { stage: GlassPreset }) {
     const observer = new IntersectionObserver(([entry]) => setActive(entry.isIntersecting), { rootMargin: NEAR_VIEW });
     observer.observe(el);
     const timer = window.setTimeout(() => {
-      setEnv({
-        still: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-        mobile: window.matchMedia("(max-width: 720px), (pointer: coarse)").matches,
-      });
+      const mobile = window.matchMedia("(max-width: 720px), (pointer: coarse)").matches;
+      setEnv({ still: window.matchMedia("(prefers-reduced-motion: reduce)").matches, mobile, lite: isLiteDevice(mobile) });
       setHost(el);
     }, LOAD_DELAY_MS);
     return () => {
@@ -47,5 +46,5 @@ export function GlassLayer({ stage }: { stage: GlassPreset }) {
   }, [stage]);
 
   if (!host) return null;
-  return createPortal(<GlassScene stage={stage} host={host} active={active} still={env.still} mobile={env.mobile} />, host);
+  return createPortal(<GlassScene stage={stage} host={host} active={active} still={env.still} mobile={env.mobile} lite={env.lite} />, host);
 }
