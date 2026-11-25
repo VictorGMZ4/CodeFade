@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { PLAN_IDS, PLANS, TRIAL_DAYS } from "@/lib/billing";
 import DragGallery from "./drag-gallery";
+import { MonthsScope } from "../_marketing/month-picker";
+import { PlanPriceSet } from "../_marketing/plan-price";
 import { FeatureGroups } from "./features";
 import { FRAGMENTS } from "./fragments";
 import { LaptopLayer } from "./laptop-layer";
@@ -23,8 +25,6 @@ const QUESTIONS = [
   ["¿Cómo se envían los recordatorios?", "Por WhatsApp, y también por correo si el cliente lo dejó, con la anticipación que usted configure."],
   ["¿Cuánto dura la prueba?", `${TRIAL_DAYS} días en cualquier plan, sin tarjeta.`],
 ];
-
-const cop = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
 
 function teamLabel(maxBarbers: number | null) {
   if (maxBarbers === null) return "Profesionales ilimitados";
@@ -87,18 +87,20 @@ function Pricing() {
           <h2 id="ed-pricing-title" className="ed-kicker">Precios</h2>
           <p className="ed-pricing-lead">{TRIAL_DAYS} días de prueba gratuita en cualquier plan. <em>No se requiere tarjeta.</em></p>
         </div>
-        <ul className="ed-plans">
-          {PLAN_IDS.map((id) => {
-            const plan = PLANS[id];
-            return (
-              <li className="ed-plan" key={id} data-featured={id === "EQUIPO" || undefined}>
-                <h3 className="ed-plan-name">{plan.name}</h3>
-                <p className="ed-plan-price"><strong>{cop.format(plan.priceCop)}</strong><span> / mes</span></p>
-                <p className="ed-plan-team">{teamLabel(plan.maxBarbers)}</p>
-              </li>
-            );
-          })}
-        </ul>
+        <MonthsScope className="ed-pricing-scope">
+          <ul className="ed-plans">
+            {PLAN_IDS.map((id) => {
+              const plan = PLANS[id];
+              return (
+                <li className="ed-plan" key={id} data-featured={id === "EQUIPO" || undefined}>
+                  <h3 className="ed-plan-name">{plan.name}</h3>
+                  <PlanPriceSet plan={id} />
+                  <p className="ed-plan-team">{teamLabel(plan.maxBarbers)}</p>
+                </li>
+              );
+            })}
+          </ul>
+        </MonthsScope>
         <Link href="/precios" className="ed-pricing-link">Ver detalles de planes y descuentos <span aria-hidden="true">→</span></Link>
       </div>
     </section>

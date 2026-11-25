@@ -104,9 +104,8 @@
 .ed-plan { display: grid; gap: 10px; padding: 28px; border: 1px solid var(--ed-line); border-radius: 18px; background: var(--ed-surface); }
 .ed-plan[data-featured] { border-color: var(--ed-accent); box-shadow: 0 0 0 1px var(--ed-accent), 0 24px 60px -30px rgba(111, 208, 255, 0.55); }
 .ed-plan-name { margin: 0; color: var(--ed-muted); font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
-.ed-plan-price { margin: 0; }
-.ed-plan-price strong { font-size: clamp(30px, 3vw, 44px); font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.ed-plan-price span { color: var(--ed-muted); font-size: 14px; }
+.ed-pricing-scope { margin-top: 32px; }
+.ed-pricing-scope .ed-plans { margin-top: 0; }
 .ed-plan-team { margin: 0; font-size: 14px; }
 .ed-pricing-link { display: inline-flex; gap: 8px; font-size: 14px; text-underline-offset: 4px; }
 .ed-pricing-link:hover { color: var(--ed-accent-ink); }

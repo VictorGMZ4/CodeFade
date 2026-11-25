@@ -43,6 +43,30 @@ export function quote(plan: PlanId, months: MonthOption, codePercent = 0): Quote
   return { subtotal, volumePercent, volumeDiscount, codePercent: percent, codeDiscount, total: subtotal - volumeDiscount - codeDiscount };
 }
 
+export type PlanPrice = {
+  /** Precio por mes con el descuento por meses (redondeado a pesos). */
+  perMonth: number;
+  /** Precio normal por mes, sin descuento. */
+  regularPerMonth: number;
+  /** Total a pagar por los meses elegidos: el mismo que cobra quote(). */
+  total: number;
+  percent: number;
+  /** Lo que se ahorra frente a pagar mes a mes. */
+  saving: number;
+};
+
+/** Precio de un plan para mostrar en la web según los meses que se pagan de una vez. */
+export function planPrice(plan: PlanId, months: MonthOption): PlanPrice {
+  const q = quote(plan, months);
+  return {
+    perMonth: Math.round(q.total / months),
+    regularPerMonth: PLANS[plan].priceCop,
+    total: q.total,
+    percent: q.volumePercent,
+    saving: q.volumeDiscount,
+  };
+}
+
 export type DiscountCodeRow = { active: boolean; expiresAt: Date | null; maxUses: number | null; uses: number };
 
 /** Motivo por el que un código no sirve; null si se puede usar. */

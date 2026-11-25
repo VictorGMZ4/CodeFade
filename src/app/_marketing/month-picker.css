@@ -1,0 +1,44 @@
+/* Selector de meses y precios de los planes (month-picker.tsx, plan-price.tsx).
+   Usa los colores de la portada (--ed-*), presentes en el inicio y en precios. */
+.mp-picker { display: grid; justify-items: start; gap: 10px; margin: 0 0 24px; padding: 0; border: 0; min-width: 0; }
+.mp-legend { float: left; margin: 0 0 10px; padding: 0; color: var(--ed-muted); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
+.mp-options {
+  clear: both; display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 9999px;
+  background: var(--ed-surface); border: 1px solid var(--ed-line);
+}
+.mp-option {
+  position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 9999px;
+  cursor: pointer; color: var(--ed-ink); font-size: 14px; font-weight: 500; transition: background-color 200ms var(--ed-ease);
+}
+.mp-option input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.mp-option:hover { background: rgba(111, 208, 255, 0.18); }
+.mp-option:has(input:checked) { background: var(--ed-accent); color: var(--ed-on-accent); }
+.mp-option:has(input:focus-visible) { outline: 2px solid var(--ed-ink); outline-offset: 2px; }
+.mp-off { padding: 2px 7px; border-radius: 9999px; background: rgba(0, 112, 170, 0.1); color: var(--ed-accent-ink); font-size: 12px; }
+.mp-option:has(input:checked) .mp-off { background: rgba(255, 255, 255, 0.55); color: var(--ed-on-accent); }
+
+/* Solo el precio de los meses elegidos */
+.mp-price [data-for] { display: none; }
+[data-months="1"] .mp-price [data-for="1"],
+[data-months="3"] .mp-price [data-for="3"],
+[data-months="6"] .mp-price [data-for="6"],
+[data-months="12"] .mp-price [data-for="12"] { display: grid; gap: 4px; animation: mp-in 260ms var(--ed-ease) both; }
+@keyframes mp-in { from { opacity: 0; transform: translateY(4px); } }
+
+.mp-price p { margin: 0; }
+.mp-price-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; }
+.mp-price-main strong { font-size: clamp(30px, 3vw, 44px); font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ed-ink); }
+.mp-price-main span { color: var(--ed-muted); font-size: 14px; }
+.mp-price-main s { color: var(--ed-muted); font-size: 14px; }
+.mp-price-note { color: var(--ed-accent-ink); font-size: 13px; }
+
+/* Celular: las cuatro opciones en una cuadrícula de 2 × 2 en vez de una píldora partida. */
+@media (max-width: 560px) {
+  .mp-picker { justify-items: stretch; }
+  .mp-options { display: grid; grid-template-columns: 1fr 1fr; border-radius: 22px; }
+  .mp-option { justify-content: center; border-radius: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-price [data-for] { animation: none !important; }
+}

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MONTH_OPTIONS, PLAN_IDS, PLANS, TRIAL_DAYS, VOLUME_DISCOUNT } from "@/lib/billing";
-import { formatPrice } from "../../_landing/demo-data";
+import { PLAN_IDS, PLANS, TRIAL_DAYS } from "@/lib/billing";
 import { MarketingIcon } from "../../_marketing/icons";
+import { MonthsScope } from "../../_marketing/month-picker";
+import { PlanPriceSet } from "../../_marketing/plan-price";
 import { FeatureLinks, PageFaq, Points, StartCta } from "../../_marketing/sections";
 
 export const metadata: Metadata = {
@@ -36,28 +37,24 @@ export default function PricingPage() {
         <h1 className="lp-display lp-display-xl">Precios claros, en pesos</h1>
         <p className="lp-lead">Elige el plan según cuántos profesionales atienden en tu negocio. Todas las funciones van incluidas, sin comisiones ni cobros por mensaje.</p>
 
-        <ul className="lp-plans">
-          {PLAN_IDS.map((id) => {
-            const plan = PLANS[id];
-            const featured = id === "EQUIPO";
-            return (
-              <li key={id} className={featured ? "lp-plan lp-plan-featured" : "lp-plan"}>
-                {featured && <span className="lp-plan-badge">El más elegido</span>}
-                <h2 className="lp-card-title">{plan.name}</h2>
-                <p className="lp-plan-price">{formatPrice(plan.priceCop)} <small>/ mes</small></p>
-                <p>{teamText(plan.maxBarbers)}</p>
-                <Points items={["Todas las funciones", "Recordatorios incluidos", "Sin comisión por reserva"]} />
-                <Link href="/registro" className={featured ? "lp-pill lp-pill-volt" : "lp-pill lp-pill-outline"}>Empezar gratis</Link>
-              </li>
-            );
-          })}
-        </ul>
-
-        <div className="lp-discounts" aria-label="Descuentos por pagar varios meses">
-          {MONTH_OPTIONS.filter((m) => VOLUME_DISCOUNT[m] > 0).map((m) => (
-            <span key={m} className="lp-discount">{m} meses: <b>−{VOLUME_DISCOUNT[m]} %</b></span>
-          ))}
-        </div>
+        <MonthsScope className="lp-plans-scope">
+          <ul className="lp-plans">
+            {PLAN_IDS.map((id) => {
+              const plan = PLANS[id];
+              const featured = id === "EQUIPO";
+              return (
+                <li key={id} className={featured ? "lp-plan lp-plan-featured" : "lp-plan"}>
+                  {featured && <span className="lp-plan-badge">El más elegido</span>}
+                  <h2 className="lp-card-title">{plan.name}</h2>
+                  <PlanPriceSet plan={id} />
+                  <p>{teamText(plan.maxBarbers)}</p>
+                  <Points items={["Todas las funciones", "Recordatorios incluidos", "Sin comisión por reserva"]} />
+                  <Link href="/registro" className={featured ? "lp-pill lp-pill-volt" : "lp-pill lp-pill-outline"}>Empezar gratis</Link>
+                </li>
+              );
+            })}
+          </ul>
+        </MonthsScope>
       </section>
 
       <section aria-labelledby="incluye" className="lp-wrap lp-section">

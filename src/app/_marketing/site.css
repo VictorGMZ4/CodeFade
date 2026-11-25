@@ -35,19 +35,15 @@
 .lp-feature-link .lp-mega-icon { background: var(--lp-mist); }
 
 /* Precios */
-.lp-plans { list-style: none; margin: clamp(28px, 3vw, 44px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+/* El selector de meses (month-picker.css) va justo encima de los planes. */
+.lp-plans-scope { margin-top: clamp(28px, 3vw, 44px); }
+.lp-plans { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
 .lp-plan { position: relative; display: grid; align-content: start; gap: 14px; padding: clamp(24px, 2.6vw, 36px); border-radius: var(--lp-r-big); background: #fff; border: 2px solid transparent; }
 .lp-plan-featured { background: var(--lp-ink); color: #d6e2f7; border-color: var(--lp-volt); }
-.lp-plan-featured .lp-card-title, .lp-plan-featured .lp-plan-price { color: #fff; }
+.lp-plan-featured .lp-card-title { color: #fff; }
 .lp-plan-badge { position: absolute; top: -14px; left: 24px; padding: 4px 12px; border-radius: 9999px; background: var(--lp-volt); color: var(--lp-ink); font-weight: 700; font-size: 13px; }
-.lp-plan-price { font-family: var(--font-display), var(--font-lp), sans-serif; font-weight: 800; font-size: clamp(34px, 3vw, 44px); letter-spacing: -0.03em; color: var(--lp-ink); line-height: 1; }
-.lp-plan-price small { font-family: var(--font-lp), sans-serif; font-size: 16px; font-weight: 500; letter-spacing: 0; color: var(--lp-muted); }
-.lp-plan-featured .lp-plan-price small { color: #b9c8e2; }
 .lp-plan .lp-pill { width: 100%; margin-top: 6px; }
 .lp-plan-featured .lp-points svg { color: var(--lp-volt); }
-.lp-discounts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
-.lp-discount { padding: 10px 16px; border-radius: 9999px; background: #fff; font-weight: 600; color: var(--lp-ink); }
-.lp-discount b { color: var(--lp-cobalt); }
 
 @media (max-width: 960px) {
   .lp-cards, .lp-plans { grid-template-columns: minmax(0, 1fr); }
