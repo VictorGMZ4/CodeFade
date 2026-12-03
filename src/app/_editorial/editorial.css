@@ -81,6 +81,39 @@ body:has(.ed) { background: #eef6fc; }
 }
 .ed-bar-side a:not(.ed-pill):hover { background-size: 100% 1px; }
 
+/* ── Menú «Negocios» en computador (business-menu.tsx) ── */
+.ed-biz { display: flex; }
+.ed-biz-button {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 2px; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ed-ink);
+}
+.ed-biz-chevron { transition: transform 220ms var(--ed-ease); }
+.ed-biz-button[aria-expanded="true"] .ed-biz-chevron { transform: rotate(180deg); }
+.ed-biz-panel {
+  position: absolute; left: -16px; top: calc(100% + 18px); z-index: 2;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 28px;
+  width: min(560px, calc(100vw - 2 * var(--ed-gutter))); padding: 20px 22px; border-radius: 24px;
+  /* Casi opaco: dentro de la barra el desenfoque propio no funciona. */
+  background: linear-gradient(180deg, #ffffff, #f4f9fd);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(11, 27, 52, 0.08), 0 30px 60px -30px rgba(11, 27, 52, 0.45);
+  animation: ed-menu-in 240ms var(--ed-ease) both;
+}
+.ed-biz-panel[hidden] { display: none; }
+.ed-biz-panel:focus { outline: none; }
+.ed-biz-head { margin: 0 0 8px; color: var(--ed-muted); font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
+.ed-biz-group ul { display: grid; gap: 2px; list-style: none; margin: 0; padding: 0; }
+.ed-bar .ed-biz-panel a.ed-biz-item {
+  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 10px; margin-inline: -10px; border-radius: 14px; background: none;
+  font-size: 15px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ed-ink);
+  transition: background-color 180ms var(--ed-ease);
+}
+.ed-bar .ed-biz-panel a.ed-biz-item:hover, .ed-bar .ed-biz-panel a.ed-biz-item:focus-visible { background: rgba(111, 208, 255, 0.16); }
+.ed-biz-icon {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px;
+  background: rgba(111, 208, 255, 0.22); color: var(--ed-accent-ink); transition: background-color 180ms var(--ed-ease);
+}
+.ed-biz-item:hover .ed-biz-icon { background: var(--ed-accent); color: var(--ed-on-accent); }
+
 /* ── Menú del celular (mobile-menu.tsx): botón en la barra y panel de vidrio ── */
 .ed-bar-menu { display: none; }
 .ed-menu-button {

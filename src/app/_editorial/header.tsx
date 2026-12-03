@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BusinessMenu } from "./business-menu";
 import { MobileMenu } from "./mobile-menu";
 
 // Barra superior compartida por la portada y las páginas públicas. Los enlaces
@@ -22,7 +23,7 @@ export function EditorialHeader() {
       <nav aria-label="Principal" className="ed-bar">
         <ul className="ed-bar-side">
           <li className="ed-bar-menu"><MobileMenu /></li>
-          <li><Link href="/para/barberias">Negocios</Link></li>
+          <li><BusinessMenu /></li>
           <li><Link href="/#beneficios">Funciones</Link></li>
           <li><Link href="/precios">Precios</Link></li>
         </ul>
