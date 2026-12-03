@@ -12,18 +12,17 @@ import "./sections.css";
 // Beneficios → Precios → Preguntas → Cierre (el inicio y el cierre están en page.tsx).
 
 const STEPS = [
-  { n: "001", title: "Comparta su enlace.", text: "Su página de reservas, lista para la biografía de Instagram, WhatsApp o Google." },
-  { n: "002", title: "El cliente elige y confirma.", text: "Selecciona el servicio, el profesional y un horario disponible. La cita queda registrada en su agenda al instante." },
-  { n: "003", title: "Recordatorio automático.", text: "Antes de la cita, el cliente recibe un aviso por WhatsApp o correo, con la anticipación que usted defina, y un enlace para reprogramar o cancelar." },
+  { n: "001", title: "Comparta su enlace.", text: "En Instagram, WhatsApp o Google." },
+  { n: "002", title: "Su cliente reserva.", text: "Elige servicio, profesional y hora. Queda en su agenda." },
+  { n: "003", title: "Le llega el recordatorio.", text: "Por WhatsApp o correo, con enlace para cambiar o cancelar." },
 ];
 
 const QUESTIONS = [
-  ["¿Necesito instalar algo?", "No. Funciona desde el navegador, en el celular o el computador."],
-  ["¿Mis clientes deben crear una cuenta?", "No. Reservan con su nombre y su número de WhatsApp."],
-  ["¿Qué ocurre si dos clientes eligen la misma hora?", "El sistema verifica la disponibilidad al confirmar, y solo una reserva queda registrada."],
-  ["¿Puedo gestionar varios profesionales?", "Sí, cada uno con su propio horario y agenda, según el plan."],
-  ["¿Cómo se envían los recordatorios?", "Por WhatsApp, y también por correo si el cliente lo dejó, con la anticipación que usted configure."],
-  ["¿Cuánto dura la prueba?", `${TRIAL_DAYS} días en cualquier plan, sin tarjeta.`],
+  ["¿Necesito instalar algo?", "No. Funciona en el navegador del celular o del computador."],
+  ["¿Mis clientes deben crear una cuenta?", "No. Reservan con su nombre y su WhatsApp."],
+  ["¿Y si dos clientes eligen la misma hora?", "Solo una reserva queda: se verifica al confirmar."],
+  ["¿Puedo tener varios profesionales?", "Sí, cada uno con su horario y su agenda, según el plan."],
+  ["¿Cómo llegan los recordatorios?", "Por WhatsApp o correo, con la anticipación que usted elija."],
 ];
 
 function teamLabel(maxBarbers: number | null) {
@@ -56,7 +55,7 @@ function Service() {
       <div className="ed-wrap ed-service-intro">
         <div className="ed-service-copy">
           <h2 id="ed-service-title" className="ed-mega ed-service-title" data-slide>AL SERVICIO<br />DE SU NEGOCIO</h2>
-          <p className="ed-service-note">Menos tareas administrativas, más tiempo para sus clientes.</p>
+          <p className="ed-service-note">Agenda, clientes y cifras en un solo panel.</p>
         </div>
         <div className="ed-service-device"><LaptopLayer /></div>
       </div>
@@ -71,7 +70,7 @@ function Benefits() {
       <div className="ed-wrap">
         <div className="ed-benefits-head">
           <h2 id="ed-benefits-title" className="ed-mega ed-benefits-title">Una agenda que<br />trabaja por usted</h2>
-          <p className="ed-benefits-copy">Todo lo necesario para recibir citas en línea, con una página propia para compartir. <em>Sin instalaciones.</em></p>
+          <p className="ed-benefits-copy">Todo en un solo lugar. <em>Sin instalar nada.</em></p>
         </div>
         <FeatureGroups />
       </div>
@@ -85,7 +84,7 @@ function Pricing() {
       <div className="ed-wrap">
         <div className="ed-pricing-head">
           <h2 id="ed-pricing-title" className="ed-kicker">Precios</h2>
-          <p className="ed-pricing-lead">{TRIAL_DAYS} días de prueba gratuita en cualquier plan. <em>No se requiere tarjeta.</em></p>
+          <p className="ed-pricing-lead">{TRIAL_DAYS} días gratis. <em>Sin tarjeta.</em></p>
         </div>
         <MonthsScope className="ed-pricing-scope">
           <ul className="ed-plans">

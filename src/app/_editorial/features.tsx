@@ -88,25 +88,25 @@ const GROUPS: Group[] = [
   {
     n: "01",
     title: "Reservas en línea",
-    items: ["Página de reservas abierta 24/7", "Enlace para Instagram, WhatsApp y Google", "Galería de sus mejores trabajos", "El cliente reprograma o cancela solo"],
+    items: ["Abierta 24/7", "Enlace para redes", "Galería de trabajos", "Cambios sin llamar"],
     screen: <BookingScreen />,
   },
   {
     n: "02",
     title: "Agenda y equipo",
-    items: ["Agenda del día por profesional", "Horarios, pausas y ausencias", "Citas a mano para quien llama o llega", "Aviso por WhatsApp de cada reserva"],
+    items: ["Agenda por profesional", "Horarios y ausencias", "Citas manuales", "Aviso por WhatsApp de cada reserva"],
     screen: <TeamScreen />,
   },
   {
     n: "03",
     title: "Clientes y recordatorios",
-    items: ["Ficha con el historial de citas", "Notas y preferencias de cada cliente", "Recordatorios por WhatsApp y correo", "Enlace para confirmar o cambiar la cita"],
+    items: ["Historial", "Notas", "Recordatorios por WhatsApp y correo", "Confirmar o cambiar la cita"],
     screen: <ClientScreen />,
   },
   {
     n: "04",
     title: "Métricas del negocio",
-    items: ["Ingresos realizados y previstos", "Ocupación y clientes nuevos", "Comparación con el periodo anterior", "Filtro por profesional"],
+    items: ["Ingresos", "Ocupación", "Clientes nuevos", "Por profesional"],
     screen: <MetricsScreen />,
   },
 ];

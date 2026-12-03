@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getUser } from "@/lib/auth";
+import { TRIAL_DAYS } from "@/lib/billing";
 import { edFont, edTitle } from "./_editorial/fonts";
 import { EditorialFooter } from "./_editorial/footer";
 import { GlassLayer } from "./_editorial/glass-layer";
@@ -37,11 +38,11 @@ function Hero() {
           <span className="ed-mask"><span>Sus clientes</span></span>
           <span className="ed-mask"><span>reservan solos</span></span>
         </h1>
-        <p className="ed-hero-note">Agenda en línea para barberías, peluquerías, salones de uñas, centros de estética y spa.</p>
+        <p className="ed-hero-note">Agenda en línea con recordatorios por WhatsApp. Para barberías, peluquerías, uñas, estética, spa, cejas y pestañas.</p>
       </div>
       <div className="ed-hero-foot ed-wrap">
         <p className="ed-hero-place">Hecho en Colombia<br />Disponible 24/7</p>
-        <Link href="/registro" className="ed-pill">Comenzar prueba gratuita</Link>
+        <Link href="/registro" className="ed-pill">Probar {TRIAL_DAYS} días gratis</Link>
       </div>
     </section>
   );
@@ -56,7 +57,7 @@ function Closing() {
           <span data-glass-line>Empiece</span>
           <span data-glass-line>hoy</span>
         </h2>
-        <Link href="/registro" className="ed-pill">Comenzar prueba gratuita</Link>
+        <Link href="/registro" className="ed-pill">Probar {TRIAL_DAYS} días gratis</Link>
       </div>
       <GlassLayer stage="end" />
     </section>
