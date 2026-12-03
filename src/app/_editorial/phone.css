@@ -1,33 +1,4 @@
-/* Celular del inicio (phone-layer.tsx / phone-scene.tsx). */
-.ed-handset {
-  position: absolute; inset: 0; z-index: 0;
-  opacity: 0; transition: opacity 400ms var(--ed-ease);
-}
-.ed-handset[data-ready] { opacity: 1; }
-.ed-handset canvas { touch-action: pan-y; }
-
-/* ── Silueta de carga (phone-layer.tsx y laptop-layer.tsx) ──
-   Ocupa el sitio del aparato mientras se descarga el 3D, con un brillo que
-   pasa; al dibujarse el 3D se funde. */
-.ed-ghost {
-  position: absolute; z-index: 0; pointer-events: none;
-  border: 1px solid rgba(11, 27, 52, 0.06);
-  background:
-    linear-gradient(110deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0.8) 50%, rgba(255, 255, 255, 0) 65%) 0 0 / 250% 100% no-repeat,
-    linear-gradient(180deg, #e2f0fa, #d2e8f8);
-  box-shadow: 0 30px 60px -40px rgba(11, 27, 52, 0.35);
-  animation: ed-ghost-shine 1.6s linear infinite;
-  transition: opacity 700ms var(--ed-ease);
-}
-.ed-ghost[data-gone] { opacity: 0; animation: none; }
-@keyframes ed-ghost-shine { from { background-position: 150% 0, 0 0; } to { background-position: -50% 0, 0 0; } }
-/* Celular del inicio: mismo sitio y tamaño que el modelo 3D. */
-.ed-ghost-phone {
-  left: 50%; top: 54%; translate: -50% -50%;
-  width: min(calc(60svh * 0.49), 57vw); aspect-ratio: 0.49; border-radius: 13% / 6.5%;
-}
-@media (max-width: 720px) { .ed-ghost-phone { top: 66%; width: min(calc(54svh * 0.49), 57vw); } }
-@media (prefers-reduced-motion: reduce) { .ed-ghost { animation: none; } }
+/* Inicio: fondo y titular por delante del celular (hero-phone.tsx). */
 
 /* ── Fondo del inicio: pastel celeste con brillos celestes de la marca abajo y
    un halo suave detrás del celular. ── */
@@ -40,15 +11,17 @@
 }
 .ed-hero .ed-hero-note { color: var(--ed-muted); }
 
-/* El titular entra cuando el celular ya giró de frente (la entrada dura ~2 s). */
-.ed-handset ~ .ed-hero-main .ed-mask > span { animation-delay: 1.1s; }
-.ed-handset ~ .ed-hero-main .ed-mask + .ed-mask > span { animation-delay: 1.22s; }
+/* El titular sube justo después de que aparece el celular. */
+.ed-handset ~ .ed-hero-main .ed-mask > span { animation-delay: 0.35s; }
+.ed-handset ~ .ed-hero-main .ed-mask + .ed-mask > span { animation-delay: 0.47s; }
 
-/* ── El titular por delante del celular ──
-   «difference» con blanco: casi negro sobre el fondo pastel y blanco sobre
-   el celular oscuro. Sin z-index, para mezclarse con lo de atrás. */
+/* ── El celular por delante del titular ──
+   Como en una portada de revista: el titular gigante queda detrás y el celular
+   encima, con la pantalla de la app a la vista. */
 .ed-hero-main { position: relative; pointer-events: none; }
 .ed-hero-main a { pointer-events: auto; }
-@supports (mix-blend-mode: difference) {
-  .ed-handset[data-ready] ~ .ed-hero-main .ed-hero-title { color: #fff; mix-blend-mode: difference; }
-}
+.ed-hero .ed-handset { z-index: 2; }
+/* La frase va con el botón, abajo, para que el celular no la tape. */
+.ed-hero-cta { display: grid; justify-items: end; gap: 12px; max-width: 34ch; text-align: right; }
+.ed-hero-cta .ed-hero-note { margin: 0; }
+@media (max-width: 720px) { .ed-hero-cta { justify-items: start; text-align: left; } }

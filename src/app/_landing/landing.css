@@ -122,26 +122,6 @@ button.lp-ui-row { cursor: pointer; }
 .lp-ui-dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; margin: 0 0 16px; }
 .lp-ui-dl dt { color: var(--lp-muted); }
 .lp-ui-dl dd { margin: 0; }
-.lp-demo { width: 100%; }
-/* Pasos ya elegidos: una línea con la opción de cambiarlos */
-.lp-demo-done {
-  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px;
-  padding: 10px 0; border-bottom: 1px solid var(--lp-fog);
-  animation: lp-demo-in 320ms var(--ease) both;
-}
-.lp-demo-done-label { font-size: 13px; color: var(--lp-muted); min-width: 76px; }
-.lp-demo-done-value { font-weight: 600; min-width: 0; }
-.lp-demo-done-value .lp-ui-note { font-weight: 400; }
-.lp-demo-change {
-  border: 0; background: none; padding: 6px 4px; min-height: 36px; cursor: pointer;
-  font: inherit; font-size: 14px; font-weight: 600; color: var(--lp-cobalt);
-}
-.lp-demo-change:hover { text-decoration: underline; text-underline-offset: 3px; }
-/* El paso que se abre entra deslizándose */
-.lp-demo-step { margin-top: 14px; animation: lp-demo-in 380ms var(--ease) both; }
-.lp-demo-step .lp-ui-group { margin-bottom: 0; }
-@keyframes lp-demo-in { from { opacity: 0; transform: translateY(-8px); } }
-.lp-demo-end { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; align-items: end; }
 .lp-wa { background: var(--lp-wa); color: #0b2a16; border-radius: 12px 12px 12px 3px; padding: 12px 14px; max-width: 34ch; }
 .lp-wa p { margin: 0; }
 .lp-wa-from { font-weight: 600; font-size: 13px; margin-bottom: 4px !important; }
@@ -241,15 +221,6 @@ button.lp-ui-row { cursor: pointer; }
   .lp-step { padding-block: 24px; }
   .lp-pill-outline { padding: 0 14px; min-height: 38px; font-size: 15px; }
   .lp-hero-stage { padding: 20px 14px; border-radius: 22px; }
-  .lp-demo-end { grid-template-columns: 1fr; }
-  /* Demo en el celular: horas en 3 columnas que caben en la tarjeta, y cada
-     paso resumido con su etiqueta encima del valor. */
-  .lp-demo .lp-ui-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .lp-demo .lp-ui-grid .lp-ui-chip { min-width: 0; padding-inline: 4px; }
-  .lp-demo-done { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
-  .lp-demo-done-label { min-width: 0; }
-  .lp-demo-done-value { grid-column: 1; grid-row: 2; }
-  .lp-demo-change { grid-column: 2; grid-row: 1 / span 2; }
   .lp-split { grid-template-columns: 1fr; }
   .lp-band-inner { padding: 20px; }
   .lp-tile summary { padding: 16px 20px; min-height: 64px; font-size: 17px; }

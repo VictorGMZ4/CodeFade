@@ -1,0 +1,137 @@
+/* Aparatos de la portada sin 3D (hero-phone.tsx, laptop-device.tsx y las
+   pantallas de device-screens.tsx). Los tamaños de cada pantalla van en cqw
+   (ancho del aparato), así todo escala junto. Las animaciones son CSS y se
+   apagan con «reducir movimiento». */
+
+/* ── Marco del celular (titanio) y su pantalla ── */
+.ed-dev-phone {
+  position: relative; aspect-ratio: 0.49; padding: 3.4%; border-radius: 14% / 6.8%;
+  container-type: inline-size;
+  background: linear-gradient(135deg, #d9d2c9, #8f877d 30%, #cfc7bc 55%, #6f685f 80%, #bdb5aa);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    inset 0 0 0 2.5px #1a1d24,
+    0 60px 90px -45px rgba(11, 27, 52, 0.65);
+}
+.ed-dev-phone-screen {
+  position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden;
+  padding: 6cqw 7cqw 7cqw; border-radius: 11% / 5.2%;
+  background: linear-gradient(180deg, #f7fbfe, #ffffff 40%); color: var(--ed-ink); font-size: 4.6cqw; line-height: 1.25;
+  box-shadow: 0 0 0 1.2cqw #0b0f19;
+}
+.ed-dev-status { display: flex; align-items: center; justify-content: space-between; font-size: 3.8cqw; font-weight: 600; }
+.ed-dev-island { width: 28cqw; height: 7cqw; border-radius: 99px; background: #0b0f19; }
+.ed-dev-shop { display: flex; align-items: center; gap: 3cqw; margin-top: 9cqw; font-size: 5cqw; }
+.ed-dev-logo { display: grid; place-items: center; flex: none; width: 9cqw; height: 9cqw; border-radius: 2.6cqw; background: var(--ed-ink); color: #fff; font-size: 4.4cqw; font-weight: 600; }
+.ed-dev-kicker { margin: 9cqw 0 3cqw; color: var(--ed-muted); font-size: 3.6cqw; letter-spacing: 0.1em; text-transform: uppercase; }
+.ed-dev-service { display: grid; gap: 1cqw; padding: 4cqw 5cqw; border: 1px solid var(--ed-line); border-radius: 4cqw; }
+.ed-dev-service span { color: var(--ed-muted); font-size: 3.8cqw; }
+.ed-dev-date { margin: 7cqw 0 3.5cqw; color: var(--ed-muted); font-size: 3.8cqw; }
+.ed-dev-times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.6cqw; }
+.ed-dev-times span { padding: 3cqw 0; border: 1px solid var(--ed-line); border-radius: 3cqw; text-align: center; font-size: 4cqw; font-variant-numeric: tabular-nums; }
+.ed-dev-times span[data-on] { border-color: var(--ed-accent); background: var(--ed-accent); font-weight: 600; }
+.ed-dev-cta { margin-top: auto; padding: 4.5cqw; border-radius: 99px; background: var(--ed-ink); color: #fff; text-align: center; font-weight: 500; }
+/* Confirmación que sube sobre la pantalla */
+.ed-dev-toast {
+  position: absolute; left: 5cqw; right: 5cqw; bottom: 22cqw; display: flex; gap: 3cqw; align-items: flex-start;
+  padding: 4cqw; border-radius: 5cqw; background: #fff; font-size: 3.6cqw; line-height: 1.3; color: var(--ed-muted);
+  box-shadow: 0 6cqw 12cqw -6cqw rgba(11, 27, 52, 0.45), 0 0 0 1px var(--ed-line);
+}
+.ed-dev-toast p { margin: 0; }
+.ed-dev-toast b { display: block; color: var(--ed-ink); font-size: 4.2cqw; }
+.ed-dev-check { display: grid; place-items: center; flex: none; width: 8cqw; height: 8cqw; border-radius: 50%; background: #25d366; color: #fff; font-size: 4.4cqw; font-weight: 700; }
+
+/* ── Celular del inicio: inclinado, detrás del titular ── */
+.ed-handset { position: absolute; inset: 0; z-index: 0; pointer-events: none; perspective: 1600px; }
+.ed-dev-hero-phone, .ed-dev-hero-img {
+  position: absolute; left: 50%; top: 54%; translate: -50% -50%;
+  width: min(calc(58svh * 0.49), 55vw); height: auto;
+  animation: ed-dev-rise 1000ms var(--ed-ease) both;
+}
+.ed-dev-hero-phone .ed-dev-phone { transform: rotateY(-20deg) rotateX(8deg) rotateZ(9deg); transform-style: preserve-3d; }
+@keyframes ed-dev-rise { from { opacity: 0; translate: -50% -42%; } }
+/* La app funcionando: se elige la hora, se toca «Reservar» y llega la confirmación. */
+.ed-dev-hero-phone .ed-dev-times span[data-on] { animation: ed-dev-pick 500ms var(--ed-ease) 1100ms backwards; }
+.ed-dev-hero-phone .ed-dev-cta { animation: ed-dev-press 400ms var(--ed-ease) 1600ms backwards; }
+.ed-dev-hero-phone .ed-dev-toast { animation: ed-dev-toast 600ms var(--ed-ease) 2000ms backwards; }
+@keyframes ed-dev-pick { from { background: #fff; border-color: var(--ed-line); font-weight: 400; } 60% { transform: scale(1.1); } }
+@keyframes ed-dev-press { 50% { transform: scale(0.94); } }
+@keyframes ed-dev-toast { from { opacity: 0; transform: translateY(8cqw) scale(0.96); } }
+/* Celular: el aparato va en su propio espacio entre el titular y el botón,
+   para no tapar textos en una pantalla angosta. */
+@media (max-width: 720px) {
+  .ed-hero { grid-template-rows: auto auto auto; }
+  .ed-hero .ed-hero-main { order: 1; align-self: start; padding-bottom: 8px; }
+  .ed-hero .ed-handset { position: relative; inset: auto; order: 2; height: calc(min(46svh * 0.49, 52vw) / 0.49 + 40px); }
+  .ed-hero .ed-hero-foot { order: 3; }
+  .ed-dev-hero-phone, .ed-dev-hero-img { top: 50%; width: min(calc(46svh * 0.49), 52vw); }
+}
+
+/* ── «Al servicio»: portátil con la agenda y celular con la reserva ── */
+.ed-dev-duo { position: absolute; inset: 0; }
+.ed-dev-laptop { position: absolute; left: 6%; top: 10%; width: 82%; filter: drop-shadow(0 40px 46px rgba(11, 27, 52, 0.28)); }
+.ed-dev-lid { padding: 2% 2% 2.6%; border-radius: 14px 14px 4px 4px; background: linear-gradient(180deg, #2a3242, #0b0f19); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.12); }
+.ed-dev-display { aspect-ratio: 16 / 10; overflow: hidden; border-radius: 4px; background: #f4f8fc; container-type: inline-size; }
+.ed-dev-base {
+  position: relative; width: 114%; margin-left: -7%; height: 12px; border-radius: 2px 2px 14px 14px;
+  background: linear-gradient(180deg, #d7dee8, #9fabbc);
+}
+.ed-dev-base::before { content: ""; position: absolute; left: 50%; top: 0; translate: -50% 0; width: 16%; height: 4px; border-radius: 0 0 8px 8px; background: #8d9aab; }
+.ed-dev-duo-phone { position: absolute; right: 0; bottom: 2%; width: 27%; filter: drop-shadow(0 30px 30px rgba(11, 27, 52, 0.3)); }
+.ed-dev-duo-phone .ed-dev-phone { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), inset 0 0 0 2.5px #1a1d24; }
+.ed-dev-duo-img { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 100%; height: auto; }
+
+/* Panel del dueño (1 cqw = 1 % del ancho de la pantalla) */
+.ed-dev-panel { display: grid; grid-template-rows: auto 1fr; height: 100%; color: var(--ed-ink); font-size: 1.5cqw; line-height: 1.25; }
+.ed-dev-panel .ed-dev-logo { width: 3cqw; height: 3cqw; border-radius: 0.8cqw; font-size: 1.4cqw; }
+.ed-dev-panel-bar { display: flex; align-items: center; gap: 1.2cqw; padding: 1.4cqw 2.4cqw; background: #fff; border-bottom: 1px solid var(--ed-line); font-size: 1.5cqw; }
+.ed-dev-panel-bar nav { display: flex; gap: 0.6cqw; margin-left: 3cqw; }
+.ed-dev-panel-bar nav span { padding: 0.6cqw 1.4cqw; border-radius: 99px; color: var(--ed-muted); }
+.ed-dev-panel-bar nav span[data-on] { background: var(--ed-accent); color: var(--ed-on-accent); font-weight: 600; }
+.ed-dev-bell { margin-left: auto; color: var(--ed-muted); }
+.ed-dev-bell i { display: inline-grid; place-items: center; width: 2cqw; height: 2cqw; margin-left: 0.6cqw; border-radius: 50%; background: #e5484d; color: #fff; font-size: 1.1cqw; font-style: normal; font-weight: 700; }
+.ed-dev-panel-body { display: grid; grid-template-columns: 1fr 27cqw; gap: 2cqw; padding: 2cqw 2.4cqw; min-height: 0; }
+.ed-dev-agenda-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1.4cqw; }
+.ed-dev-agenda-head p { margin: 0; font-size: 2cqw; }
+.ed-dev-agenda-head span { color: var(--ed-muted); font-size: 1.4cqw; }
+.ed-dev-agenda-grid { display: grid; grid-template-columns: 6cqw minmax(0, 1fr) minmax(0, 1fr); gap: 0.8cqw; align-items: stretch; }
+.ed-dev-agenda-grid > b { color: var(--ed-muted); font-size: 1.4cqw; font-weight: 600; }
+.ed-dev-agenda-row { display: contents; }
+.ed-dev-time { padding-top: 0.8cqw; color: var(--ed-muted); font-size: 1.3cqw; font-variant-numeric: tabular-nums; }
+.ed-dev-appt { position: relative; display: grid; gap: 0.2cqw; padding: 0.9cqw 1.2cqw; border-radius: 0.9cqw; border-left: 0.5cqw solid var(--ed-accent-ink); background: rgba(111, 208, 255, 0.2); font-size: 1.3cqw; }
+.ed-dev-appt span { color: var(--ed-muted); }
+.ed-dev-appt i { position: absolute; right: 1cqw; top: 0.9cqw; font-style: normal; font-size: 1.1cqw; color: var(--ed-accent-ink); }
+.ed-dev-appt[data-kind="done"] { border-left-color: #1f9d55; background: rgba(31, 157, 85, 0.1); }
+.ed-dev-appt[data-kind="done"] i { color: #1f9d55; }
+.ed-dev-appt[data-kind="new"] { border-left-color: var(--ed-accent); background: var(--ed-accent); box-shadow: 0 1cqw 2cqw -1cqw rgba(0, 112, 170, 0.6); }
+.ed-dev-appt[data-kind="new"] span, .ed-dev-appt[data-kind="new"] i { color: var(--ed-on-accent); }
+.ed-dev-free { padding: 0.9cqw 1.2cqw; border: 1px dashed var(--ed-line); border-radius: 0.9cqw; color: var(--ed-muted); font-size: 1.2cqw; }
+.ed-dev-side { display: grid; align-content: start; gap: 1cqw; }
+.ed-dev-side-head { margin: 0; color: var(--ed-muted); font-size: 1.2cqw; letter-spacing: 0.12em; text-transform: uppercase; }
+.ed-dev-notice { display: flex; gap: 1cqw; padding: 1.2cqw; border-radius: 1.2cqw; background: #fff; box-shadow: 0 0 0 1px var(--ed-line); font-size: 1.3cqw; color: var(--ed-muted); }
+.ed-dev-notice p { margin: 0; }
+.ed-dev-notice b { display: block; color: var(--ed-ink); }
+.ed-dev-notice small { display: block; margin-top: 0.4cqw; font-size: 1.1cqw; }
+.ed-dev-dot { flex: none; width: 1.2cqw; height: 1.2cqw; margin-top: 0.4cqw; border-radius: 50%; background: var(--ed-accent-ink); }
+.ed-dev-dot-wa { background: #25d366; }
+.ed-dev-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 1cqw; margin-top: 0.6cqw; }
+.ed-dev-kpis p { display: grid; gap: 0.3cqw; margin: 0; padding: 1.2cqw; border-radius: 1.2cqw; background: #fff; box-shadow: 0 0 0 1px var(--ed-line); }
+.ed-dev-kpis span { color: var(--ed-muted); font-size: 1.2cqw; }
+.ed-dev-kpis b { font-size: 2.2cqw; font-weight: 600; }
+
+/* Al bajar a la sección: entra la reserva nueva, llega su aviso y la confirmación en el celular.
+   Atada al scroll (sin JavaScript); sin soporte, se ve todo quieto. */
+@supports (animation-timeline: view()) {
+  .ed-dev-duo .ed-dev-appt[data-kind="new"],
+  .ed-dev-duo .ed-dev-notice[data-new],
+  .ed-dev-duo .ed-dev-toast {
+    animation: ed-dev-arrive linear both;
+    animation-timeline: view();
+    animation-range: entry 40% cover 40%;
+  }
+}
+@keyframes ed-dev-arrive { from { opacity: 0; transform: translateY(1.5cqw) scale(0.96); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ed-dev-hero-phone, .ed-dev-hero-img, .ed-dev-hero-phone *, .ed-dev-duo * { animation: none !important; }
+}

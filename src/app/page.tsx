@@ -7,7 +7,7 @@ import { edFont, edTitle } from "./_editorial/fonts";
 import { EditorialFooter } from "./_editorial/footer";
 import { GlassLayer } from "./_editorial/glass-layer";
 import { EditorialHeader } from "./_editorial/header";
-import { PhoneLayer } from "./_editorial/phone-layer";
+import { HeroPhone } from "./_editorial/hero-phone";
 import { EditorialSections } from "./_editorial/sections";
 import { SmoothScroll } from "./_editorial/smooth-scroll";
 import "./_editorial/editorial.css";
@@ -32,17 +32,19 @@ async function RedirectIfSignedIn() {
 function Hero() {
   return (
     <section className="ed-hero" aria-labelledby="ed-inicio">
-      <PhoneLayer />
+      <HeroPhone />
       <div className="ed-hero-main ed-wrap">
         <h1 id="ed-inicio" className="ed-mega ed-hero-title">
           <span className="ed-mask"><span>Sus clientes</span></span>
           <span className="ed-mask"><span>reservan solos</span></span>
         </h1>
-        <p className="ed-hero-note">Agenda en línea con recordatorios por WhatsApp. Para barberías, peluquerías, uñas, estética, spa, cejas y pestañas.</p>
       </div>
       <div className="ed-hero-foot ed-wrap">
         <p className="ed-hero-place">Hecho en Colombia<br />Disponible 24/7</p>
-        <Link href="/registro" className="ed-pill">Probar {TRIAL_DAYS} días gratis</Link>
+        <div className="ed-hero-cta">
+          <p className="ed-hero-note">Agenda en línea con recordatorios por WhatsApp. Para barberías, peluquerías, uñas, estética, spa, cejas y pestañas.</p>
+          <Link href="/registro" className="ed-pill">Probar {TRIAL_DAYS} días gratis</Link>
+        </div>
       </div>
     </section>
   );

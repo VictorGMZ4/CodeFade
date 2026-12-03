@@ -6,7 +6,7 @@ import { PLAN_CONTENT } from "../_marketing/plan-content";
 import { PlanPriceSet } from "../_marketing/plan-price";
 import { FeatureGroups } from "./features";
 import { FRAGMENTS } from "./fragments";
-import { LaptopLayer } from "./laptop-layer";
+import { LaptopDevice } from "./laptop-device";
 import "./sections.css";
 
 // Orden de la página: Inicio → Cómo funciona → Al servicio de tu negocio →
@@ -58,7 +58,7 @@ function Service() {
           <h2 id="ed-service-title" className="ed-mega ed-service-title" data-slide>AL SERVICIO<br />DE SU NEGOCIO</h2>
           <p className="ed-service-note">Agenda, clientes y cifras en un solo panel.</p>
         </div>
-        <div className="ed-service-device"><LaptopLayer /></div>
+        <div className="ed-service-device"><LaptopDevice /></div>
       </div>
       <DragGallery items={FRAGMENTS} />
     </section>
