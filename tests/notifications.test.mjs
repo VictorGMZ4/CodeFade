@@ -14,7 +14,7 @@ function load(file, mocks = {}, globals = {}) {
 }
 const time = load("src/lib/time.ts");
 const searchText = load("src/lib/search-text.ts");
-const shop = { id: "shop", timezone: "America/Bogota" };
+const shop = { id: "shop", timezone: "America/Bogota", plan: "PRO", trialEndsAt: null, paidUntil: new Date("2999-01-01") };
 for (const role of ["STAFF", "OWNER"]) {
   test(`${role}: consulta y lectura solo afectan a su barbero y barbería`, async () => {
     const rows = [

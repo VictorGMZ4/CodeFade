@@ -14,7 +14,7 @@ function load(file, mocks = {}, globals = {}) {
 const time = load("src/lib/time.ts");
 const start = new Date("2099-11-10T15:15:00Z");
 const oldStart = new Date("2099-11-10T15:00:00Z");
-const shop = { id: "shop", timezone: "America/Bogota", leadTimeMinutes: 60, bookingWindowDays: 15, slotMinutes: 15 };
+const shop = { id: "shop", timezone: "America/Bogota", leadTimeMinutes: 60, bookingWindowDays: 15, slotMinutes: 15, plan: "PRO", trialEndsAt: null, paidUntil: new Date("2999-01-01") };
 const appointment = { id: "a", shopId: "shop", shop, customer: {}, barberId: "old", status: "BOOKED", rescheduleCount: 0, startsAt: oldStart, endsAt: new Date("2099-11-10T15:30:00Z"), priceCents: 100, manageToken: "a".repeat(24) };
 function harness({ update, ids = ["old", "new"], slots = true, notice } = {}) {
   const writes = [], notices = [], options = [];
@@ -221,4 +221,24 @@ test("Cada aviso muestra la hora que tenía al crearse, aunque la cita cambie de
   const { items } = await api.getNotifications();
   assert.equal(items[0].day, "2026-11-10");
   assert.equal(items[0].appointmentTime, "10:00");
+});
+
+test("En Básico pagado no se envía WhatsApp al profesional, pero sí el aviso del panel y el push", async () => {
+  let callback, saved, whatsapp = 0, pushed = 0;
+  const basicoShop = { ...shop, plan: "BASICO", paidUntil: new Date("2999-01-01") };
+  const api = load("src/lib/barber-notifications.ts", {
+    "next/server": { after: fn => { callback = fn; } },
+    "@/lib/notify": { sendBarberNotice: async () => { whatsapp++; } },
+    "@/lib/push": { sendPushToUser: async () => { pushed++; } },
+    "@/lib/db": { db: {
+      notification: { create: async ({ data }) => { saved = data; } },
+      barber: { findUnique: async () => ({ name: "Camilo", phone: "+573001234567", userId: "user" }) },
+      appointment: { findUnique: async () => ({ ...appointment, shop: basicoShop, customer: { name: "Ana" }, service: { name: "Corte" } }) },
+    } },
+  });
+  await api.notifyBarber({ ...appointment, startsAt: start }, "NEW_BOOKING");
+  await callback();
+  assert.ok(saved);
+  assert.equal(whatsapp, 0);
+  assert.equal(pushed, 1);
 });

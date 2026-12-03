@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PLAN_IDS, PLANS, TRIAL_DAYS } from "@/lib/billing";
 import { MarketingIcon } from "../../_marketing/icons";
 import { MonthsScope } from "../../_marketing/month-picker";
+import { PLAN_CONTENT } from "../../_marketing/plan-content";
 import { PlanPriceSet } from "../../_marketing/plan-price";
 import { FeatureLinks, PageFaq, Points, StartCta } from "../../_marketing/sections";
 
@@ -14,8 +15,9 @@ export const metadata: Metadata = {
 const INCLUDED = [
   "Reservas online ilimitadas, sin comisión por reserva.",
   "Recordatorios por WhatsApp (y por correo si el cliente lo deja), sin cobro por mensaje.",
-  "Agenda, clientes con historial, métricas y galería.",
-  "Tu enlace de reservas con tu logo y tus fotos.",
+  "Agenda del día y clientes con historial.",
+  "Tu enlace de reservas con tu logo y tu portada.",
+  `${TRIAL_DAYS} días de prueba con todas las funciones, en cualquier plan.`,
 ];
 
 const FAQ: [string, string][] = [
@@ -35,21 +37,24 @@ export default function PricingPage() {
       <section className="lp-wrap lp-page-hero">
         <p className="lp-eyebrow"><span className="lp-eyebrow-icon"><MarketingIcon name="tag" size={18} /></span>{TRIAL_DAYS} días gratis, sin tarjeta</p>
         <h1 className="lp-display lp-display-xl">Precios claros, en pesos</h1>
-        <p className="lp-lead">Elige el plan según cuántos profesionales atienden en tu negocio. Todas las funciones van incluidas, sin comisiones ni cobros por mensaje.</p>
+        <p className="lp-lead">Elige el plan según tu equipo y lo que necesitas. Sin comisiones ni cobros por mensaje.</p>
 
         <MonthsScope className="lp-plans-scope">
           <ul className="lp-plans">
             {PLAN_IDS.map((id) => {
               const plan = PLANS[id];
+              const content = PLAN_CONTENT[id];
               const featured = id === "EQUIPO";
               return (
                 <li key={id} className={featured ? "lp-plan lp-plan-featured" : "lp-plan"}>
                   {featured && <span className="lp-plan-badge">El más elegido</span>}
                   <h2 className="lp-card-title">{plan.name}</h2>
+                  <p className="lp-plan-audience">{content.audience}</p>
                   <PlanPriceSet plan={id} />
-                  <p>{teamText(plan.maxBarbers)}</p>
-                  <Points items={["Todas las funciones", "Recordatorios incluidos", "Sin comisión por reserva"]} />
+                  <p className="lp-plan-team">{teamText(plan.maxBarbers)}</p>
                   <Link href="/registro" className={featured ? "lp-pill lp-pill-volt" : "lp-pill lp-pill-outline"}>Empezar gratis</Link>
+                  {content.base && <p className="lp-plan-base">{content.base}</p>}
+                  <Points items={content.includes} />
                 </li>
               );
             })}
@@ -64,7 +69,7 @@ export default function PricingPage() {
         </div>
       </section>
 
-      <FeatureLinks title="Funciones incluidas" />
+      <FeatureLinks title="Conoce cada función" />
       <PageFaq items={FAQ} />
       <StartCta />
     </main>

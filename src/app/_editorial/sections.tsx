@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PLAN_IDS, PLANS, TRIAL_DAYS } from "@/lib/billing";
 import DragGallery from "./drag-gallery";
 import { MonthsScope } from "../_marketing/month-picker";
+import { PLAN_CONTENT } from "../_marketing/plan-content";
 import { PlanPriceSet } from "../_marketing/plan-price";
 import { FeatureGroups } from "./features";
 import { FRAGMENTS } from "./fragments";
@@ -70,7 +71,7 @@ function Benefits() {
       <div className="ed-wrap">
         <div className="ed-benefits-head">
           <h2 id="ed-benefits-title" className="ed-mega ed-benefits-title">Una agenda que<br />trabaja por usted</h2>
-          <p className="ed-benefits-copy">Todo en un solo lugar. <em>Sin instalar nada.</em></p>
+          <p className="ed-benefits-copy">Todo en un solo lugar. <em>Sin instalar nada.</em> Algunas funciones dependen del plan.</p>
         </div>
         <FeatureGroups />
       </div>
@@ -90,11 +91,15 @@ function Pricing() {
           <ul className="ed-plans">
             {PLAN_IDS.map((id) => {
               const plan = PLANS[id];
+              const content = PLAN_CONTENT[id];
               return (
                 <li className="ed-plan" key={id} data-featured={id === "EQUIPO" || undefined}>
                   <h3 className="ed-plan-name">{plan.name}</h3>
+                  <p className="ed-plan-audience">{content.audience}</p>
                   <PlanPriceSet plan={id} />
                   <p className="ed-plan-team">{teamLabel(plan.maxBarbers)}</p>
+                  {content.base && <p className="ed-plan-base">{content.base}</p>}
+                  <ul className="ed-plan-list">{content.includes.map((item) => <li key={item}>{item}</li>)}</ul>
                 </li>
               );
             })}

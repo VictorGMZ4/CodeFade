@@ -8,6 +8,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { ImageError, processImage } from "@/lib/images";
 import { savePublicImage, deletePublicImage } from "@/lib/storage";
 import { consume, RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
+import { featureError, featureShop } from "@/lib/plan-features";
 
 export type PhotoResult = { ok: true } | { error: string };
 const denied = "No tienes permiso para esta acción.";
@@ -114,6 +115,9 @@ export async function removeBarberPhoto(barberId: string): Promise<PhotoResult> 
 export async function addGalleryPhoto(formData: FormData): Promise<PhotoResult> {
   const { shop, isOwner, barberId } = await requireShop();
   if (!isOwner && !barberId) return { error: denied };
+  // Borrar fotos sigue permitido en cualquier plan; añadir, solo si el plan incluye la galería.
+  const blocked = featureError(featureShop(shop), "gallery");
+  if (blocked) return { error: blocked };
   let uploaded: string | null = null;
   try {
     // Comprobación previa para no procesar ni subir si ya está llena; la

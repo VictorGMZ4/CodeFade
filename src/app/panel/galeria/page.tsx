@@ -5,6 +5,8 @@ import { Notice, PageTitle } from "@/components/ui";
 import { requireShop } from "@/lib/auth";
 import { getShopGallery } from "@/lib/photos";
 import { GalleryManager } from "./gallery-manager";
+import { featureError, featureShop } from "@/lib/plan-features";
+import { PlanUpsell } from "@/components/plan-upsell";
 
 export const metadata: Metadata = { title: "Galería" };
 
@@ -22,6 +24,8 @@ async function GalleryContent() {
   const { shop, isOwner, barberId } = await requireShop();
   if (!isOwner && !barberId) return <Notice>Tu cuenta no está vinculada a ningún profesional. Pídeselo al dueño.</Notice>;
   const photos = await getShopGallery(shop.id);
+  // Sin galería en el plan: las fotos que ya había se ven y se pueden borrar, pero no se suben nuevas.
+  const blocked = featureError(featureShop(shop), "gallery");
 
   return (
     <>
@@ -29,7 +33,9 @@ async function GalleryContent() {
         title="Galería"
         description={`Fotos de tus trabajos y del local en tu página de reservas. ${photos.length} de ${GALLERY_MAX}.`}
       />
+      {blocked && <div className="mb-4"><PlanUpsell message={blocked} /></div>}
       <GalleryManager
+        canAdd={!blocked}
         max={GALLERY_MAX}
         photos={photos.map((p) => ({
           id: p.id,

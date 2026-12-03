@@ -3,15 +3,18 @@
 import { startTransition, useActionState } from "react";
 import { createBarberAccount, linkOwnerAccount, removeBarberAccess } from "@/app/actions/barber-access";
 import { Button, Field, Notice, inputClass } from "@/components/ui";
+import { PlanUpsell } from "@/components/plan-upsell";
 
 type Props = {
   barberId: string;
   account: { id: string; email: string } | null;
   isSelf: boolean;
   canLinkSelf: boolean;
+  /** Mensaje si el plan no incluye el acceso propio del profesional; null si lo incluye. */
+  createBlocked?: string | null;
 };
 
-export function AccessForm({ barberId, account, isSelf, canLinkSelf }: Props) {
+export function AccessForm({ barberId, account, isSelf, canLinkSelf, createBlocked = null }: Props) {
   const [created, create, creating] = useActionState(createBarberAccount, undefined);
   const [linked, link, linking] = useActionState(linkOwnerAccount, undefined);
   const [removed, remove, removing] = useActionState(removeBarberAccess, undefined);
@@ -30,7 +33,7 @@ export function AccessForm({ barberId, account, isSelf, canLinkSelf }: Props) {
   </div>;
 
   return <div className="grid gap-5">
-    <form onSubmit={(ev) => {
+    {createBlocked ? <PlanUpsell message={createBlocked} /> : <form onSubmit={(ev) => {
       ev.preventDefault();
       const data = new FormData(ev.currentTarget);
       startTransition(() => create(data));
@@ -45,7 +48,7 @@ export function AccessForm({ barberId, account, isSelf, canLinkSelf }: Props) {
       </Field>
       <p className="text-sm text-muted">Pásale estos datos al profesional; tendrá que cambiar la contraseña al entrar.</p>
       <Button type="submit" disabled={creating || linking}>{creating ? "Creando…" : "Crear cuenta"}</Button>
-    </form>
+    </form>}
     {canLinkSelf && <form onSubmit={(ev) => {
       ev.preventDefault();
       const data = new FormData(ev.currentTarget);

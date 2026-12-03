@@ -8,7 +8,8 @@ import { isShrinkImageError, shrinkImage } from "@/components/shrink-image";
 
 type Photo = { id: string; url: string; author: string | null; canDelete: boolean };
 
-export function GalleryManager({ photos, max }: { photos: Photo[]; max: number }) {
+/** canAdd: el plan incluye la galería (sin ella solo se ven y se borran las fotos que había). */
+export function GalleryManager({ photos, max, canAdd = true }: { photos: Photo[]; max: number; canAdd?: boolean }) {
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -39,7 +40,7 @@ export function GalleryManager({ photos, max }: { photos: Photo[]; max: number }
         </p>
       )}
       <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-        {!full && (
+        {canAdd && !full && (
           <li>
             <label
               className={cx(
@@ -104,8 +105,8 @@ export function GalleryManager({ photos, max }: { photos: Photo[]; max: number }
           </li>
         ))}
       </ul>
-      {full && <p className="text-sm text-muted mt-4">La galería está llena. Borra alguna foto para añadir otra.</p>}
-      {photos.length === 0 && <p className="text-muted mt-4">Aún no hay fotos. Las que subas aparecerán en tu página de reservas.</p>}
+      {canAdd && full && <p className="text-sm text-muted mt-4">La galería está llena. Borra alguna foto para añadir otra.</p>}
+      {canAdd && photos.length === 0 && <p className="text-muted mt-4">Aún no hay fotos. Las que subas aparecerán en tu página de reservas.</p>}
     </>
   );
 }

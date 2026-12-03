@@ -26,7 +26,7 @@ function load(file, context, db) {
   } });
   return exports;
 }
-const staff = { shop: { id: "shop" }, isOwner: false, barberId: "mine" };
+const staff = { shop: { id: "shop", plan: "PRO", trialEndsAt: null, paidUntil: new Date("2999-01-01") }, isOwner: false, barberId: "mine" };
 const owner = { ...staff, isOwner: true, barberId: null };
 const customers = [
   { id: "shared", shopId: "shop", appointments: [{ barberId: "mine" }, { barberId: "other" }] },
@@ -148,4 +148,25 @@ test("Las cifras no suman precios ni estados de otro barbero", async () => {
   assert.equal(result.statuses.some(s => s.status === "NO_SHOW"), false);
   assert.equal(result.dates._count, 2);
   assert.ok(result.appointments.every(a => a.barberId === "mine"));
+});
+
+test("En Básico pagado la nota se rechaza con el plan que hace falta; en prueba se guarda", async () => {
+  const form = new FormData(); form.set("id", "shared"); form.set("notes", "Nota");
+  const basico = { ...owner, shop: { ...owner.shop, plan: "BASICO", paidUntil: new Date("2999-01-01") } };
+  const blocked = await load("src/app/actions/customers.ts", basico, db).saveCustomerNote(undefined, form);
+  assert.match(blocked.error, /plan Equipo/);
+  const trial = { ...owner, shop: { ...owner.shop, plan: "BASICO", paidUntil: null, trialEndsAt: new Date("2999-01-01") } };
+  assert.equal((await load("src/app/actions/customers.ts", trial, db).saveCustomerNote(undefined, form)).ok, true);
+});
+
+test("En Básico pagado se puede borrar una nota que ya existía", async () => {
+  const form = new FormData(); form.set("id", "shared"); form.set("notes", "");
+  const basico = { ...owner, shop: { ...owner.shop, plan: "BASICO", paidUntil: new Date("2999-01-01") } };
+  assert.equal((await load("src/app/actions/customers.ts", basico, db).saveCustomerNote(undefined, form)).ok, true);
+});
+
+test("En Equipo pagado la nota se guarda", async () => {
+  const form = new FormData(); form.set("id", "shared"); form.set("notes", "Prefiere la tarde");
+  const equipo = { ...owner, shop: { ...owner.shop, plan: "EQUIPO", paidUntil: new Date("2999-01-01") } };
+  assert.equal((await load("src/app/actions/customers.ts", equipo, db).saveCustomerNote(undefined, form)).ok, true);
 });

@@ -38,7 +38,7 @@ function actions(context, db = {}, file = "panel", extra = {}) {
   return exports;
 }
 
-const staff = { shop: { id: "shop", countryCode: "57" }, user: { id: "staff" }, role: "STAFF", isOwner: false, barberId: "mine" };
+const staff = { shop: { id: "shop", countryCode: "57", plan: "PRO", trialEndsAt: null, paidUntil: new Date("2999-01-01") }, user: { id: "staff" }, role: "STAFF", isOwner: false, barberId: "mine" };
 const denied = "No tienes permiso para esta acción.";
 
 function formData(values) {
@@ -299,4 +299,17 @@ test("El plan limita los profesionales activos al crear o reactivar", async () =
   const trial = actions({ ...owner, shop: { ...owner.shop, paidUntil: null, trialEndsAt: paid } }, db);
   assert.equal((await trial.createBarber(undefined, formData({ name: "Luis", phone: "3001234567" }))).ok, true);
   assert.equal(created, 1);
+});
+
+test("En Básico pagado no se crean accesos para el equipo y no se toca la base", async () => {
+  let touched = false;
+  const basico = { ...owner, shop: { ...owner.shop, plan: "BASICO", paidUntil: new Date("2999-01-01") } };
+  const api = actions(basico, {
+    barber: { findFirst: async () => { touched = true; return { name: "Camilo", userId: null }; } },
+    user: { findUnique: async () => { touched = true; return null; } },
+  }, "barber-access", accessExtra);
+  const form = new FormData();
+  form.set("id", "barber"); form.set("email", "new@codefade.test"); form.set("password", "temporal123");
+  assert.match((await api.createBarberAccount(undefined, form)).error, /plan Equipo/);
+  assert.equal(touched, false);
 });

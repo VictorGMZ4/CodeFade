@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { requireShop } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { isAdminEmail } from "@/lib/admin";
+import { featureError, featureShop } from "@/lib/plan-features";
 import { Prisma } from "@/generated/prisma/client";
 import type { FormResult } from "./panel";
 
@@ -22,6 +23,8 @@ function refreshAccess(id: string) {
 export async function createBarberAccount(_s: FormResult, formData: FormData): Promise<FormResult> {
   const { shop, isOwner } = await requireShop();
   if (!isOwner) return { error: "No tienes permiso para esta acción." };
+  const blocked = featureError(featureShop(shop), "staffAccess");
+  if (blocked) return { error: blocked };
   const id = String(formData.get("id") ?? "");
   const parsed = AccountSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors };

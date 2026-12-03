@@ -2,6 +2,7 @@ import "server-only";
 import { after } from "next/server";
 import { db } from "@/lib/db";
 import { sendBarberNotice } from "@/lib/notify";
+import { featureShop, hasFeature } from "@/lib/plan-features";
 import { sendPushToUser } from "@/lib/push";
 import { buildPushPayload } from "@/lib/push-payload";
 import type { NotificationType } from "@/generated/prisma/client";
@@ -41,7 +42,8 @@ export async function notifyBarber(
         };
         await Promise.all([
           (async () => {
-            if (!barber.phone) return;
+            // El WhatsApp al profesional depende del plan; el aviso del panel y el push no.
+            if (!barber.phone || !hasFeature(featureShop(data.shop), "staffWhatsApp")) return;
             try {
               await sendBarberNotice({ ...notice, barberName: barber.name, barberPhone: barber.phone });
             } catch {

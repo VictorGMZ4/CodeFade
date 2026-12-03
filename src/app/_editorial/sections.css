@@ -106,7 +106,17 @@
 .ed-plan-name { margin: 0; color: var(--ed-muted); font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
 .ed-pricing-scope { margin-top: 32px; }
 .ed-pricing-scope .ed-plans { margin-top: 0; }
-.ed-plan-team { margin: 0; font-size: 14px; }
+.ed-plan-team { margin: 0; font-size: 14px; font-weight: 500; }
+.ed-plan { align-content: start; }
+.ed-plan-audience { margin: -4px 0 4px; color: var(--ed-muted); font-size: 13px; }
+.ed-plan-base { margin: 6px 0 0; padding-top: 14px; border-top: 1px solid var(--ed-line); font-size: 13px; font-weight: 500; }
+/* Lo que incluye: lista con visto celeste, como las funciones. */
+.ed-plan-list { display: grid; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; color: var(--ed-muted); font-size: 14px; line-height: 1.4; }
+.ed-plan-list li { position: relative; padding-left: 22px; }
+.ed-plan-list li::before {
+  content: ""; position: absolute; left: 0; top: 0.2em; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--ed-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4 7.2l2 2 4-4.4' fill='none' stroke='%23061018' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat;
+}
 .ed-pricing-link { display: inline-flex; gap: 8px; font-size: 14px; text-underline-offset: 4px; }
 .ed-pricing-link:hover { color: var(--ed-accent-ink); }
 

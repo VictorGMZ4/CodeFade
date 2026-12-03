@@ -16,7 +16,7 @@ function loadModule(file, mocks = {}, globals = {}) {
     require: (id) => id === "server-only" ? {} : mocks[id] ?? require(id), ...globals });
   return exports;
 }
-const staff = { shop: { id: "shop", slug: "negocio" }, isOwner: false, barberId: "mine" };
+const staff = { shop: { id: "shop", slug: "negocio", plan: "PRO", trialEndsAt: null, paidUntil: new Date("2999-01-01") }, isOwner: false, barberId: "mine" };
 const owner = { ...staff, isOwner: true, barberId: null };
 const denied = "No tienes permiso para esta acción.";
 function form(barberId = "mine", photo = new File(["photo"], "photo.png")) {
@@ -183,4 +183,14 @@ test("processImage rechaza vacío, más de 8 MB y formatos no permitidos aunque 
   await assert.rejects(processImage(new File([Buffer.alloc(8 * 1024 * 1024 + 1)], "photo.png"), "logo"), (e) => e instanceof ImageError && e.message === "La foto pesa más de 8 MB.");
   await assert.rejects(processImage(new File(['<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>'], "photo.png", { type: "image/png" }), "logo"), (e) => e instanceof ImageError && e.message === "Sube una foto JPG, PNG o WebP.");
   await assert.rejects(processImage(new File(["broken"], "photo.png"), "logo"), /No se pudo procesar la foto/);
+});
+
+test("En Básico pagado no se suben fotos a la galería, pero se pueden borrar las que había", async () => {
+  const basico = { ...owner, shop: { ...owner.shop, plan: "BASICO", paidUntil: new Date("2999-01-01") } };
+  const { api, rows, events } = harness(basico);
+  const result = await api.addGalleryPhoto(form());
+  assert.match(result.error, /plan Equipo/);
+  assert.equal(rows.length, 0);
+  assert.equal(events.includes("save"), false);
+  assert.equal((await api.deleteGalleryPhoto("mine")).ok, true);
 });

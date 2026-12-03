@@ -47,6 +47,7 @@ function render(file, name, props, state = { error: "Revisa los datos.", message
       if (id === "@/lib/business-types") return { BUSINESS_TYPES: [], businessTypeLabel: (value) => value };
       if (id === "@/lib/time") return { WEEKDAYS: ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"], minutesToHHMM: () => "09:00" };
       if (id === "next/link") return "a";
+      if (id === "@/components/plan-upsell") return { PlanUpsell: "aside" };
       return require(id);
     },
   });

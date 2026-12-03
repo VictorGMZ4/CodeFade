@@ -43,6 +43,11 @@
 .lp-plan-featured .lp-card-title { color: #fff; }
 .lp-plan-badge { position: absolute; top: -14px; left: 24px; padding: 4px 12px; border-radius: 9999px; background: var(--lp-volt); color: var(--lp-ink); font-weight: 700; font-size: 13px; }
 .lp-plan .lp-pill { width: 100%; margin-top: 6px; }
+/* Para quién es, profesionales, «Todo lo de …, más:» y la lista de lo que incluye. */
+.lp-plan-audience { margin: -6px 0 0; color: var(--lp-muted); font-size: 14px; }
+.lp-plan-team { margin: 0; font-weight: 500; color: var(--lp-ink); }
+.lp-plan-base { margin: 8px 0 0; padding-top: 16px; border-top: 1px solid var(--lp-line); font-size: 14px; font-weight: 500; color: var(--lp-ink); }
+.lp-plan .lp-points { gap: 10px; font-size: 15px; }
 .lp-plan-featured .lp-points svg { color: var(--lp-volt); }
 
 @media (max-width: 960px) {

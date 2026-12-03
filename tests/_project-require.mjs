@@ -5,7 +5,7 @@ import vm from "node:vm";
 import ts from "typescript";
 import { createRequire } from "node:module";
 
-const PURE = { "@/lib/billing": "src/lib/billing.ts", "@/lib/admin": "src/lib/admin.ts", "@/lib/wompi-signature": "src/lib/wompi-signature.ts", "@/lib/time": "src/lib/time.ts", "@/lib/push-payload": "src/lib/push-payload.ts" };
+const PURE = { "@/lib/billing": "src/lib/billing.ts", "@/lib/admin": "src/lib/admin.ts", "@/lib/wompi-signature": "src/lib/wompi-signature.ts", "@/lib/time": "src/lib/time.ts", "@/lib/push-payload": "src/lib/push-payload.ts", "@/lib/plan-features": "src/lib/plan-features.ts" };
 const loaded = new Map();
 
 function loadPure(file, base) {
