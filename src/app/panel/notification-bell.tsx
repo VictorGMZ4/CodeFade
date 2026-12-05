@@ -37,7 +37,7 @@ export function NotificationBell() {
       if (!mounted.current || request !== version.current) return;
       setData(next); setNow(Date.now()); setLoaded(true); setError("");
     } catch {
-      if (mounted.current && request === version.current) setError("No se pudieron cargar los avisos. Vuelve a intentarlo.");
+      if (mounted.current && request === version.current) setError("No se pudieron cargar los avisos. Vuelva a intentarlo.");
     }
   }, []);
 
@@ -76,7 +76,7 @@ export function NotificationBell() {
       else await markAllNotificationsRead();
       await refresh();
     } catch {
-      if (mounted.current) setError("No se pudo marcar el aviso. Vuelve a intentarlo.");
+      if (mounted.current) setError("No se pudo marcar el aviso. Vuelva a intentarlo.");
     } finally {
       if (mounted.current) setBusy(false);
     }
@@ -113,7 +113,7 @@ export function NotificationBell() {
             </Link>
             {!item.read && <button type="button" disabled={busy} onClick={() => void mark(item.id)} className="press mt-1 min-h-11 text-sm font-medium text-accent-ink disabled:opacity-50">Marcar como leído</button>}
           </li>)}
-          {data.items.length === 0 && <li className="p-4 text-sm text-muted">{loaded ? "No tienes avisos." : "Cargando avisos…"}</li>}
+          {data.items.length === 0 && <li className="p-4 text-sm text-muted">{loaded ? "No tiene avisos." : "Cargando avisos…"}</li>}
         </ul>
       </section>}
     </div>

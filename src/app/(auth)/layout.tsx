@@ -19,7 +19,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         </div>
         <div aria-hidden className="auth-ed-stage hidden lg:flex items-end h-[min(780px,calc(100svh-80px))] p-12">
           <p className="brand-display text-[clamp(56px,5.6vw,92px)]">
-            Tus clientes reservan solos
+            Sus clientes reservan solos
           </p>
         </div>
       </div>

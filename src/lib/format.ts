@@ -65,7 +65,7 @@ export function slugify(text: string) {
  */
 export function parseWhatsApp(raw: unknown, countryCode: string): { phone: string } | { error: string } {
   const value = typeof raw === "string" ? raw.trim() : "";
-  if (!value) return { error: "Escribe el WhatsApp donde recibirá los avisos de reservas." };
+  if (!value) return { error: "Escriba el WhatsApp donde recibirá los avisos de reservas." };
   const phone = normalizePhone(value, countryCode);
   return phone ? { phone } : { error: "Número no válido." };
 }

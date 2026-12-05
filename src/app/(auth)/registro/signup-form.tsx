@@ -55,14 +55,14 @@ export function SignupForm({ defaultShopName }: { defaultShopName?: string }) {
       </Field>
       <Field label="Tipo de negocio" error={e.businessType}>
         <select name="businessType" required defaultValue="" className={inputClass} aria-invalid={!!e.businessType}>
-          <option value="" disabled>Elige una opción</option>
+          <option value="" disabled>Elija una opción</option>
           {BUSINESS_TYPES.map(({ value }) => <option key={value} value={value}>{businessTypeLabel(value)}</option>)}
         </select>
       </Field>
-      <Field label="Tu nombre" error={e.name}>
+      <Field label="Su nombre" error={e.name}>
         <input name="name" required autoComplete="name" className={inputClass} aria-invalid={!!e.name} />
       </Field>
-      <Field label="Tu WhatsApp" hint="Aquí te avisaremos de cada reserva nueva." error={e.phone}>
+      <Field label="Su WhatsApp" hint="Aquí le avisaremos de cada reserva nueva." error={e.phone}>
         <input
           name="phone"
           type="tel"

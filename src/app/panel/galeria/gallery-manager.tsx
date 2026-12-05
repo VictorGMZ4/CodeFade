@@ -24,7 +24,7 @@ export function GalleryManager({ photos, max, canAdd = true }: { photos: Photo[]
         const result = await action();
         if ("error" in result) setError(result.error);
       } catch (error) {
-        setError(isShrinkImageError(error) ? error.message : "No se pudo guardar la foto. Inténtalo de nuevo.");
+        setError(isShrinkImageError(error) ? error.message : "No se pudo guardar la foto. Inténtelo de nuevo.");
       } finally {
         setBusy(null);
         if (input.current) input.current.value = "";
@@ -105,8 +105,8 @@ export function GalleryManager({ photos, max, canAdd = true }: { photos: Photo[]
           </li>
         ))}
       </ul>
-      {canAdd && full && <p className="text-sm text-muted mt-4">La galería está llena. Borra alguna foto para añadir otra.</p>}
-      {canAdd && photos.length === 0 && <p className="text-muted mt-4">Aún no hay fotos. Las que subas aparecerán en tu página de reservas.</p>}
+      {canAdd && full && <p className="text-sm text-muted mt-4">La galería está llena. Borre alguna foto para añadir otra.</p>}
+      {canAdd && photos.length === 0 && <p className="text-muted mt-4">Aún no hay fotos. Las que suba aparecerán en su página de reservas.</p>}
     </>
   );
 }

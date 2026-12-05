@@ -39,7 +39,7 @@ function actions(context, db = {}, file = "panel", extra = {}) {
 }
 
 const staff = { shop: { id: "shop", countryCode: "57", plan: "PRO", trialEndsAt: null, paidUntil: new Date("2999-01-01") }, user: { id: "staff" }, role: "STAFF", isOwner: false, barberId: "mine" };
-const denied = "No tienes permiso para esta acción.";
+const denied = "No tiene permiso para esta acción.";
 
 function formData(values) {
   const form = new FormData();
@@ -54,14 +54,14 @@ for (const businessType of ["INVALIDO", "", undefined]) {
   test(`Registro rechaza tipo de negocio ${String(businessType)}`, async () => {
     const api = authActions(null, { user: { findUnique: async () => ({ id: "existing" }) } });
     const result = await api.signup(undefined, formData({ ...registration, ...(businessType === undefined ? {} : { businessType }) }));
-    assert.equal(result.errors.businessType?.[0], "Elige el tipo de negocio.");
+    assert.equal(result.errors.businessType?.[0], "Elija el tipo de negocio.");
   });
 
   test(`Ajustes rechaza tipo de negocio ${String(businessType)} sin guardar`, async () => {
     let writes = 0;
     const api = actions({ ...staff, isOwner: true, shop: { id: "shop", slug: "mi-negocio" } }, { shop: { update: async () => { writes++; } } });
     const result = await api.saveSettings(undefined, formData({ ...settings, ...(businessType === undefined ? {} : { businessType }) }));
-    assert.equal(result.errors?.businessType?.[0], "Elige el tipo de negocio.");
+    assert.equal(result.errors?.businessType?.[0], "Elija el tipo de negocio.");
     assert.equal(writes, 0);
   });
 }
@@ -137,7 +137,7 @@ test("STAFF solo actualiza su WhatsApp y su horario aunque envíe nombre y estad
   assert.deepEqual(Object.keys(profile), ["phone"]);
   assert.equal(profile.phone, "+573001234567");
   form.set("phone", "");
-  assert.equal((await api.updateBarber(undefined, form)).errors.phone[0], "Escribe el WhatsApp donde recibirá los avisos de reservas.");
+  assert.equal((await api.updateBarber(undefined, form)).errors.phone[0], "Escriba el WhatsApp donde recibirá los avisos de reservas.");
   assert.equal(hours[0].barberId, "mine");
   assert.equal(hours[0].startMin, 540);
   assert.equal(hours[0].endMin, 720);
@@ -289,7 +289,7 @@ test("El plan limita los profesionales activos al crear o reactivar", async () =
     $transaction: async (ops) => Promise.all(ops),
   };
   const api = actions(owner, db);
-  const limit = "Tu plan Básico permite 1 profesional activo. Cambia de plan en «Mi plan» para añadir más.";
+  const limit = "Su plan Básico permite 1 profesional activo. Cambie de plan en «Mi plan» para añadir más.";
   assert.equal((await api.createBarber(undefined, formData({ name: "Luis", phone: "3001234567" }))).error, limit);
   assert.equal(created, 0);
   assert.equal((await api.updateBarber(undefined, formData({ id: "b2", name: "Luis", phone: "3001234567", active: "on" }))).error, limit);

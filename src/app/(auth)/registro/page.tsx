@@ -8,16 +8,16 @@ export const metadata: Metadata = { title: "Crear cuenta" };
 export default function SignupPage(props: PageProps<"/registro">) {
   return (
     <>
-      <h1 className="brand-display brand-display-md">Abre tu agenda online</h1>
+      <h1 className="brand-display brand-display-md">Abra su agenda online</h1>
       <p className="text-[17px] text-muted mt-2 mb-8">
-        En unos minutos tendrás un enlace para que tus clientes reserven solos.
+        En unos minutos tendrá un enlace para que sus clientes reserven solos.
       </p>
       {/* El nombre puede venir escrito desde la portada (?barberia=) */}
       <Suspense fallback={<SignupForm />}>
         <PrefilledSignup {...props} />
       </Suspense>
       <p className="text-[15px] text-muted mt-6">
-        ¿Ya tienes cuenta?{" "}
+        ¿Ya tiene cuenta?{" "}
         <Link href="/ingresar" className="font-semibold text-accent-ink underline underline-offset-4">
           Ingresa
         </Link>

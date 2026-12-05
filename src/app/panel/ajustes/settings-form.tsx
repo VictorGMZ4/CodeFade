@@ -66,7 +66,7 @@ export function SettingsForm({ shop, base }: { shop: Shop; base: string }) {
       </Field>
       <Field label="Tipo de negocio" error={e.businessType}>
         <select {...bind("businessType")} required className={inputClass} aria-invalid={!!e.businessType}>
-          <option value="" disabled>Elige una opción</option>
+          <option value="" disabled>Elija una opción</option>
           {BUSINESS_TYPES.map(({ value }) => <option key={value} value={value}>{businessTypeLabel(value)}</option>)}
         </select>
       </Field>

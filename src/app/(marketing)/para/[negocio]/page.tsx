@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<"/para/[negocio]">)
 }
 
 const COMMON = [
-  "Tus clientes reservan sin crear cuenta ni descargar nada.",
+  "Sus clientes reservan sin crear cuenta ni descargar nada.",
   "Recordatorios por WhatsApp sin cobros extra por mensaje.",
   "Precio claro en pesos, sin comisiones por reserva.",
   "Listo en minutos: el registro ya trae un horario de ejemplo.",
@@ -62,7 +62,7 @@ async function BusinessPageContent({ params }: PageProps<"/para/[negocio]">) {
 
       <section aria-labelledby="resuelve" className="lp-band-light">
         <div className="lp-wrap">
-          <h2 id="resuelve" className="lp-display lp-display-md">Hecho para tu día a día</h2>
+          <h2 id="resuelve" className="lp-display lp-display-md">Hecho para su día a día</h2>
           <ul className="lp-cards">
             {business.wins.map((w, i) => (
               <li key={w.title} className="lp-card">

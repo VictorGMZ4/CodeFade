@@ -9,7 +9,7 @@ import type { FormResult } from "./panel";
 
 export async function saveCustomerNote(_state: FormResult, formData: FormData): Promise<FormResult> {
   const context = await requireShop();
-  if (!context.isOwner && !context.barberId) return { error: "No tienes permiso para esta acción." };
+  if (!context.isOwner && !context.barberId) return { error: "No tiene permiso para esta acción." };
   const id = formData.get("id");
   const notes = formData.get("notes");
   if (typeof id !== "string" || !id) return { error: "Cliente no encontrado." };
@@ -19,7 +19,7 @@ export async function saveCustomerNote(_state: FormResult, formData: FormData): 
   if (blocked) return { error: blocked };
   // El permiso forma parte de la escritura, también si cambia el vínculo entre peticiones.
   const { count } = await db.customer.updateMany({ where: { ...customerWhere(context), id }, data: { notes: notes || null } });
-  if (!count) return { error: "No tienes permiso para esta acción." };
+  if (!count) return { error: "No tiene permiso para esta acción." };
   revalidatePath(`/panel/clientes/${id}`);
   return { ok: true };
 }

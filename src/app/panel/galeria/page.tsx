@@ -22,7 +22,7 @@ export default function GalleryPage() {
 
 async function GalleryContent() {
   const { shop, isOwner, barberId } = await requireShop();
-  if (!isOwner && !barberId) return <Notice>Tu cuenta no está vinculada a ningún profesional. Pídeselo al dueño.</Notice>;
+  if (!isOwner && !barberId) return <Notice>Su cuenta no está vinculada a ningún profesional. Pídaselo al dueño.</Notice>;
   const photos = await getShopGallery(shop.id);
   // Sin galería en el plan: las fotos que ya había se ven y se pueden borrar, pero no se suben nuevas.
   const blocked = featureError(featureShop(shop), "gallery");
@@ -31,7 +31,7 @@ async function GalleryContent() {
     <>
       <PageTitle
         title="Galería"
-        description={`Fotos de tus trabajos y del local en tu página de reservas. ${photos.length} de ${GALLERY_MAX}.`}
+        description={`Fotos de sus trabajos y del local en su página de reservas. ${photos.length} de ${GALLERY_MAX}.`}
       />
       {blocked && <div className="mb-4"><PlanUpsell message={blocked} /></div>}
       <GalleryManager

@@ -16,7 +16,7 @@ async function readyRegistration() {
   try {
     return await Promise.race([
       navigator.serviceWorker.ready,
-      new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("La app aún no está lista. Inténtalo de nuevo.")), 8_000); }),
+      new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("La app aún no está lista. Inténtelo de nuevo.")), 8_000); }),
     ]);
   } finally {
     clearTimeout(timer);
@@ -59,7 +59,7 @@ export function PushToggle() {
           if (!result.ok) setError(result.error);
         }
       } catch {
-        if (!disposed) setError("No se pudo consultar el estado de los avisos. Inténtalo de nuevo.");
+        if (!disposed) setError("No se pudo consultar el estado de los avisos. Inténtelo de nuevo.");
       } finally {
         if (!disposed) setBusy(false);
       }
@@ -95,7 +95,7 @@ export function PushToggle() {
         setActive(true);
       }
     } catch {
-      setError("No se pudo cambiar el estado de los avisos. Inténtalo de nuevo.");
+      setError("No se pudo cambiar el estado de los avisos. Inténtelo de nuevo.");
     } finally {
       setBusy(false);
     }
@@ -116,8 +116,8 @@ export function PushToggle() {
           {active ? "Desactivar" : "Activar"}
         </button>
       </div>
-      {installIOS && <p className="mt-2 text-xs text-muted">En iPhone, primero instala la app (Compartir → Agregar a inicio)</p>}
-      {blocked && <p className="mt-2 text-xs text-muted">Permite las notificaciones en la configuración del navegador.</p>}
+      {installIOS && <p className="mt-2 text-xs text-muted">En iPhone, primero instale la app (Compartir → Agregar a inicio)</p>}
+      {blocked && <p className="mt-2 text-xs text-muted">Permita las notificaciones en la configuración del navegador.</p>}
       {!publicKey && <p className="mt-2 text-xs text-muted">Los avisos no están disponibles por ahora.</p>}
       {error && <p role="alert" className="mt-2 text-xs text-danger">{error}</p>}
     </div>

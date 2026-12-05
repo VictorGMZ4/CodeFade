@@ -149,7 +149,7 @@ export function renewPaidUntil(shop: { plan: PlanId; paidUntil: Date | null }, p
 export function barberLimitError(status: BillingStatus, plan: PlanId, activeBarbers: number) {
   if (status.maxBarbers === null || activeBarbers < status.maxBarbers) return null;
   const limit = status.maxBarbers === 1 ? "1 profesional activo" : `${status.maxBarbers} profesionales activos`;
-  return `Tu plan ${PLANS[plan].name} permite ${limit}. Cambia de plan en «Mi plan» para añadir más.`;
+  return `Su plan ${PLANS[plan].name} permite ${limit}. Cambie de plan en «Mi plan» para añadir más.`;
 }
 
 /** Huella del estado de cobro: cambia con cada pago, prórroga o pausa. */

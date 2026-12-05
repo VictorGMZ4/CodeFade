@@ -61,11 +61,11 @@ async function PlanNotice() {
   const days = status.daysLeft === 1 ? "1 día" : `${status.daysLeft} días`;
   let text: string | null = null;
   if (status.state === "EXPIRED") {
-    text = isOwner ? "Tu plan no está activo: tu página no recibe reservas nuevas." : "El negocio no está recibiendo reservas en línea. Avisa al dueño.";
+    text = isOwner ? "Su plan no está activo: su página no recibe reservas nuevas." : "El negocio no está recibiendo reservas en línea. Avise al dueño.";
   } else if (isOwner && status.state === "TRIAL") {
-    text = `Prueba gratis: te quedan ${days}.`;
+    text = `Prueba gratis: le quedan ${days}.`;
   } else if (isOwner && status.state === "ACTIVE" && status.daysLeft <= NOTICE_DAYS) {
-    text = `Tu plan vence en ${days}.`;
+    text = `Su plan vence en ${days}.`;
   }
   if (!text) return null;
   const expired = status.state === "EXPIRED";

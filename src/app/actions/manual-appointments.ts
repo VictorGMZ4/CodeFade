@@ -14,15 +14,15 @@ import { addDaysToDay, isValidDay, localDay } from "@/lib/time";
 import type { FormResult } from "./panel";
 
 const options = { ignoreLeadTime: true, windowDays: 60 };
-const occupied = "Ese horario se acaba de ocupar. Elige otro.";
+const occupied = "Ese horario se acaba de ocupar. Elija otro.";
 const selectionSchema = z.object({
-  barberId: z.string().min(1, "Elige un profesional."),
-  serviceId: z.string().min(1, "Elige un servicio."),
-  day: z.string().refine((day) => isValidDay(day) && new Date(day).toISOString().slice(0, 10) === day, "Elige un día válido."),
+  barberId: z.string().min(1, "Elija un profesional."),
+  serviceId: z.string().min(1, "Elija un servicio."),
+  day: z.string().refine((day) => isValidDay(day) && new Date(day).toISOString().slice(0, 10) === day, "Elija un día válido."),
 });
 const appointmentSchema = selectionSchema.extend({
-  start: z.iso.datetime({ error: "Elige una hora." }),
-  name: z.string().trim().min(2, "Escribe entre 2 y 60 caracteres.").max(60, "Escribe entre 2 y 60 caracteres."),
+  start: z.iso.datetime({ error: "Elija una hora." }),
+  name: z.string().trim().min(2, "Escriba entre 2 y 60 caracteres.").max(60, "Escriba entre 2 y 60 caracteres."),
   phone: z.string().trim().max(50, "Número no válido."),
   notes: z.string().trim().max(200, "Máximo 200 caracteres."),
 });
@@ -31,10 +31,10 @@ const appointmentSchema = selectionSchema.extend({
 async function selection(input: z.infer<typeof selectionSchema>) {
   const context = await requireShop();
   const { shop, isOwner, barberId } = context;
-  if (!isOwner && (!barberId || input.barberId !== barberId)) return { error: "No tienes permiso para esta acción." } as const;
+  if (!isOwner && (!barberId || input.barberId !== barberId)) return { error: "No tiene permiso para esta acción." } as const;
   const today = localDay(new Date(), shop.timezone);
   if (input.day < today || input.day > addDaysToDay(today, 60, shop.timezone)) {
-    return { errors: { day: ["Elige un día entre hoy y los próximos 60 días."] } };
+    return { errors: { day: ["Elija un día entre hoy y los próximos 60 días."] } };
   }
   const barber = await db.barber.findFirst({ where: { id: input.barberId, shopId: shop.id, active: true } });
   if (!barber) return { errors: { barberId: ["El profesional ya no está disponible."] } };
@@ -46,7 +46,7 @@ async function selection(input: z.infer<typeof selectionSchema>) {
 
 export async function getManualSlots(input: { barberId: string; serviceId: string; day: string }): Promise<{ slots: Slot[]; error?: string }> {
   const parsed = selectionSchema.safeParse(input);
-  if (!parsed.success) return { slots: [], error: "Revisa el profesional, servicio y día." };
+  if (!parsed.success) return { slots: [], error: "Revise el profesional, servicio y día." };
   const result = await selection(parsed.data);
   if (!result.context) return { slots: [], error: result.error ?? Object.values(result.errors ?? {}).flat()[0] };
   return { slots: result.slots };
@@ -62,7 +62,7 @@ export async function createManualAppointment(_state: FormResult, formData: Form
   const phone = data.phone ? normalizePhone(data.phone, shop.countryCode) : null;
   if (data.phone && !phone) return { errors: { phone: ["Número no válido."] } };
   const startsAt = new Date(data.start);
-  if (localDay(startsAt, shop.timezone) !== data.day) return { errors: { start: ["Elige una hora del día seleccionado."] } };
+  if (localDay(startsAt, shop.timezone) !== data.day) return { errors: { start: ["Elija una hora del día seleccionado."] } };
   if (!slots.some((slot) => slot.start === startsAt.toISOString() && slot.barberIds.includes(data.barberId))) return { error: occupied };
 
   let appointment;

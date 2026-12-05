@@ -53,6 +53,6 @@ test("featureError explica qué plan hace falta y es null si está incluido", ()
 });
 
 test("featureError concuerda en número con cada función", () => {
-  assert.equal(featureError(active("BASICO"), "gallery"), "La galería de trabajos está en el plan Equipo o superior. Cambia de plan en «Mi plan».");
-  assert.equal(featureError(active("BASICO"), "customerNotes"), "Las notas de clientes están en el plan Equipo o superior. Cambia de plan en «Mi plan».");
+  assert.equal(featureError(active("BASICO"), "gallery"), "La galería de trabajos está en el plan Equipo o superior. Cambie de plan en «Mi plan».");
+  assert.equal(featureError(active("BASICO"), "customerNotes"), "Las notas de clientes están en el plan Equipo o superior. Cambie de plan en «Mi plan».");
 });

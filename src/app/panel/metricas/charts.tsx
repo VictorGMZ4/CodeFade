@@ -42,7 +42,7 @@ export function MetricsChart({ title, rows, series, horizontal = false, empty = 
   const width = horizontal ? 320 : Math.max(320, rows.length * 48 + 48);
   const height = horizontal ? Math.max(120, rows.length * 84 + 24) : 238;
   const plot = width - 48;
-  const summary = empty ? "Sin citas en este periodo." : `${rows.length} ${horizontal ? "elementos" : "intervalos"}. ${series.map((s, i) => `${s.label}: ${exact(rows.reduce((sum, row) => sum + row.values[i], 0))}`).join(". ")}. Consulta la tabla para ver cada valor.`;
+  const summary = empty ? "Sin citas en este periodo." : `${rows.length} ${horizontal ? "elementos" : "intervalos"}. ${series.map((s, i) => `${s.label}: ${exact(rows.reduce((sum, row) => sum + row.values[i], 0))}`).join(". ")}. Consulte la tabla para ver cada valor.`;
   return <Card className="viz-root min-w-0 p-4 sm:p-5">
     <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
       <h2 id={`${id}-title`} className="font-display text-lg">{title}</h2>
@@ -50,7 +50,7 @@ export function MetricsChart({ title, rows, series, horizontal = false, empty = 
     </div>
     {series.length >= 2 && <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted mb-3">{series.map(s => <li key={s.label} className="flex items-center gap-2"><span aria-hidden="true" className="size-3 rounded-sm" style={{ background: `var(--series-${s.color})` }} />{s.label}</li>)}</ul>}
     {empty ? <p className="py-10 text-center text-muted">Sin citas en este periodo.</p> : <>
-      {!horizontal && width > 320 && <p className="text-sm text-muted mb-2">Desliza para ver todos los intervalos.</p>}
+      {!horizontal && width > 320 && <p className="text-sm text-muted mb-2">Deslice para ver todos los intervalos.</p>}
       <div role="region" className="overflow-x-auto" tabIndex={width > 320 ? 0 : undefined} aria-label={width > 320 ? "Gráfico desplazable" : "Gráfico"}>
         <svg role="group" aria-labelledby={`${id}-title ${id}-desc`} viewBox={`0 0 ${width} ${height}`} width="100%" style={{ minWidth: width > 320 ? width : undefined, maxWidth: width, display: "block", margin: "auto" }}>
           <desc id={`${id}-desc`}>{summary}</desc>
@@ -73,7 +73,7 @@ export function MetricsChart({ title, rows, series, horizontal = false, empty = 
           })}
         </svg>
       </div>
-      <p role="status" className="min-h-12 mt-2 text-sm text-ink rounded-lg bg-raised p-2">{selected !== null && rows[selected] ? describe(rows[selected]) : "Toca una barra o enfócala con el teclado para ver su valor exacto."}</p>
+      <p role="status" className="min-h-12 mt-2 text-sm text-ink rounded-lg bg-raised p-2">{selected !== null && rows[selected] ? describe(rows[selected]) : "Toque una barra o enfóquela con el teclado para ver su valor exacto."}</p>
     </>}
     <div id={`${id}-table`} hidden={!table} className="overflow-x-auto mt-4">
       <table className="w-full text-sm text-ink text-left"><caption className="text-muted text-left mb-2">{title}</caption><thead><tr className="border-b border-line"><th scope="col" className="p-2">{horizontal ? "Nombre" : "Intervalo"}</th>{series.map(s => <th key={s.label} scope="col" className="p-2">{s.label}</th>)}{rows.some(r => r.detail) && <th scope="col" className="p-2">Ingresos realizados</th>}</tr></thead><tbody>{rows.map((r, i) => <tr key={i} className="border-b border-line"><th scope="row" className="p-2 font-medium">{r.label}</th>{r.values.map((v, j) => <td className="p-2 tabular-nums" key={j}>{exact(v)}</td>)}{r.detail && <td className="p-2">{r.detail}</td>}</tr>)}</tbody></table>

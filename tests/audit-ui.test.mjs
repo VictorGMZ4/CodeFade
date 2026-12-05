@@ -68,7 +68,7 @@ test("Ausencia guardada restaura todo el día", async () => {
 });
 
 test("Enlace inválido bloquea los campos y permite pedir otro", async () => {
-  const h = harness({ resetPassword: async () => ({ message: "Este enlace ya no es válido. Pide uno nuevo.", invalidToken: true }) }, { token: "token" }, "src/app/(auth)/restablecer/[token]/reset-form.tsx", "ResetForm");
+  const h = harness({ resetPassword: async () => ({ message: "Este enlace ya no es válido. Pida uno nuevo.", invalidToken: true }) }, { token: "token" }, "src/app/(auth)/restablecer/[token]/reset-form.tsx", "ResetForm");
   h.render().props.onSubmit({ preventDefault() {}, currentTarget: { values: {} } });
   await Promise.all(h.jobs);
   const tree = h.render();

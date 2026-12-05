@@ -74,11 +74,11 @@ export function InstallBanner() {
     <aside aria-label="Instalar la app" className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl bg-field text-field-ink p-4">
       <Image src="/icons/icon-192.png" alt="" width={44} height={44} className="rounded-xl shrink-0" />
       <div className="flex-1 min-w-[12rem]">
-        <p className="font-semibold">Instala la app en tu celular</p>
+        <p className="font-semibold">Instale la app en su celular</p>
         <p className="text-sm text-field-muted">
           {mode === "ios"
-            ? "En Safari toca Compartir y luego «Agregar a inicio». Así recibes los avisos de cada reserva."
-            : "Ábrela desde tu pantalla de inicio, a pantalla completa, y recibe los avisos de cada reserva."}
+            ? "En Safari toque Compartir y luego «Agregar a inicio». Así recibe los avisos de cada reserva."
+            : "Ábrala desde su pantalla de inicio, a pantalla completa, y reciba los avisos de cada reserva."}
         </p>
       </div>
       <div className="flex items-center gap-2">

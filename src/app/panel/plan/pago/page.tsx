@@ -46,7 +46,7 @@ async function PaymentResult({ searchParams }: PageProps<"/panel/plan/pago">) {
     <>
       <PageTitle title="Pago" />
       {!payment ? (
-        <Notice tone="error">No encontramos este pago. Si te cobraron, escríbenos y lo revisamos.</Notice>
+        <Notice tone="error">No encontramos este pago. Si le cobraron, escríbanos y lo revisamos.</Notice>
       ) : payment.status === "APPROVED" ? (
         <div className="brand-night p-6 sm:p-8 grid gap-3">
           <p className="brand-display brand-display-md brand-volt-text">¡Pago aprobado!</p>
@@ -58,11 +58,11 @@ async function PaymentResult({ searchParams }: PageProps<"/panel/plan/pago">) {
         </div>
       ) : payment.status === "PENDING" ? (
         <Notice>
-          Tu pago está en proceso. Algunos medios, como PSE, tardan unos minutos: el plan se activa solo en cuanto se
-          apruebe. Puedes volver a esta página más tarde.
+          Su pago está en proceso. Algunos medios, como PSE, tardan unos minutos: el plan se activa solo en cuanto se
+          apruebe. Puede volver a esta página más tarde.
         </Notice>
       ) : (
-        <Notice tone="error">El pago no se aprobó y no se hizo ningún cobro. Puedes intentarlo de nuevo con otro medio de pago.</Notice>
+        <Notice tone="error">El pago no se aprobó y no se hizo ningún cobro. Puede intentarlo de nuevo con otro medio de pago.</Notice>
       )}
       <Link href="/panel/plan" className={buttonClass("secondary", "mt-6")}>Volver a Mi plan</Link>
     </>

@@ -13,7 +13,7 @@ export function WhatsAppForm({ countryCode }: { countryCode: string }) {
         startTransition(() => action(data));
       }} className="grid gap-4">
       {state?.error && <Notice tone="error">{state.error}</Notice>}
-      <Field label="Tu WhatsApp" hint={`Si no empieza por +, se usará el prefijo +${countryCode}.`} error={state?.errors?.phone}>
+      <Field label="Su WhatsApp" hint={`Si no empieza por +, se usará el prefijo +${countryCode}.`} error={state?.errors?.phone}>
         <input
           name="phone"
           type="tel"

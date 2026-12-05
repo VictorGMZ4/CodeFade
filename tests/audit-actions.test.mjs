@@ -52,7 +52,7 @@ function auth(db = {}, extra = {}) {
     "@/lib/auth": { getUser: async () => ({ id: "user" }) }, "@/lib/db": { db },
     "@/lib/notify": { sendPasswordReset() {} },
     "@/lib/session": { createSession() {}, deleteSession() {} },
-    "@/lib/rate-limit": { clientIp: async () => "ip", consume: async () => ({ limited: false, id: "hit" }), release() {}, RATE_LIMIT_MESSAGE: "limitado" },
+    "@/lib/rate-limit": { clientIp: async () => "ip", consume: async () => ({ limited: false, id: "hit" }), release() {}, PANEL_RATE_LIMIT_MESSAGE: "limitado" },
     "next/navigation": { redirect }, "bcryptjs": { hash: async () => "hash", compare: async () => false }, ...extra,
   });
 }
@@ -169,7 +169,7 @@ test("Ingreso limita correo+IP a 5, correo a 30 e IP a 20 y libera los tres al a
 
 test("Cambiar y restablecer contraseña aplican su límite antes de bcrypt", async () => {
   const calls = [];
-  const api = auth({}, { "@/lib/rate-limit": { clientIp: async () => "ip", consume: async (...args) => { calls.push(args); return { limited: true, id: "hit" }; }, RATE_LIMIT_MESSAGE: "limitado" }, "bcryptjs": { compare() { assert.fail("No debe comparar"); }, hash() { assert.fail("No debe cifrar"); } } });
+  const api = auth({}, { "@/lib/rate-limit": { clientIp: async () => "ip", consume: async (...args) => { calls.push(args); return { limited: true, id: "hit" }; }, PANEL_RATE_LIMIT_MESSAGE: "limitado" }, "bcryptjs": { compare() { assert.fail("No debe comparar"); }, hash() { assert.fail("No debe cifrar"); } } });
   assert.equal((await api.changePassword(undefined, password())).message, "limitado");
   assert.equal((await api.resetPassword("valid-token-123456", undefined, password())).message, "limitado");
   assert.ok(calls.some(([key, limit, window]) => key.includes("user") && limit === 5 && window === 900000));
@@ -189,7 +189,7 @@ test("Cinco fallos de una IP no bloquean otra; se mantienen los topes por correo
           return { limited: count > limit, id: key };
         },
         release: async (...keys) => { for (const key of keys) counts.set(key, counts.get(key) - 1); },
-        RATE_LIMIT_MESSAGE: "limitado",
+        PANEL_RATE_LIMIT_MESSAGE: "limitado",
       },
     });
     return async (email, address) => {
@@ -224,7 +224,7 @@ test("Las solicitudes ya limitadas no bloquean a quien ingresa desde otra IP", a
         return { id, limited: [...hits.values()].filter((value) => value === key).length > limit };
       },
       release: async (...ids) => { for (const id of ids) hits.delete(id); },
-      RATE_LIMIT_MESSAGE: "limitado",
+      PANEL_RATE_LIMIT_MESSAGE: "limitado",
     },
   });
   for (let i = 0; i < 30; i++) {

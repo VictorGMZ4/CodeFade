@@ -7,12 +7,12 @@ import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { ImageError, processImage } from "@/lib/images";
 import { savePublicImage, deletePublicImage } from "@/lib/storage";
-import { consume, RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
+import { consume, PANEL_RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
 import { featureError, featureShop } from "@/lib/plan-features";
 
 export type PhotoResult = { ok: true } | { error: string };
-const denied = "No tienes permiso para esta acción.";
-const galleryFull = "La galería ya tiene 12 fotos. Borra alguna para añadir otra.";
+const denied = "No tiene permiso para esta acción.";
+const galleryFull = "La galería ya tiene 12 fotos. Borre alguna para añadir otra.";
 
 function refresh(slug: string) {
   revalidatePath("/panel", "layout");
@@ -30,9 +30,9 @@ async function locked<T>(shopId: string, change: (tx: Prisma.TransactionClient) 
 
 async function upload(formData: FormData, shopId: string, kind: "logo" | "cover" | "avatar" | "gallery", type: string) {
   const file = formData.get("photo");
-  if (!(file instanceof File)) throw new ImageError("Selecciona una foto.");
+  if (!(file instanceof File)) throw new ImageError("Seleccione una foto.");
   // Procesar y subir cuesta CPU y almacenamiento: como mucho 30 fotos por hora y negocio.
-  if ((await consume(`photos:shop:${shopId}`, 30, 60 * 60 * 1000)).limited) throw new ImageError(RATE_LIMIT_MESSAGE);
+  if ((await consume(`photos:shop:${shopId}`, 30, 60 * 60 * 1000)).limited) throw new ImageError(PANEL_RATE_LIMIT_MESSAGE);
   const data = await processImage(file, kind);
   return savePublicImage(`shops/${shopId}/${type}-${randomUUID()}.webp`, data, "image/webp");
 }
@@ -40,7 +40,7 @@ async function upload(formData: FormData, shopId: string, kind: "logo" | "cover"
 function failure(error: unknown): PhotoResult {
   if (error instanceof ImageError) return { error: error.message };
   console.error("No se pudo guardar el cambio de foto.", error);
-  return { error: "No se pudo guardar la foto. Inténtalo de nuevo." };
+  return { error: "No se pudo guardar la foto. Inténtelo de nuevo." };
 }
 
 async function changeShopPhoto(kind: "logo" | "cover", formData?: FormData): Promise<PhotoResult> {

@@ -16,17 +16,17 @@ const INCLUDED = [
   "Reservas online ilimitadas, sin comisión por reserva.",
   "Recordatorios por WhatsApp (y por correo si el cliente lo deja), sin cobro por mensaje.",
   "Agenda del día y clientes con historial.",
-  "Tu enlace de reservas con tu logo y tu portada.",
+  "Su enlace de reservas con su logo y su portada.",
   `${TRIAL_DAYS} días de prueba con todas las funciones, en cualquier plan.`,
 ];
 
 const FAQ: [string, string][] = [
-  [`¿Qué pasa cuando terminan los ${TRIAL_DAYS} días gratis?`, "Tu página deja de recibir reservas nuevas hasta que actives un plan. Las citas ya hechas se respetan y no se borra nada de tu negocio."],
-  ["¿Cómo pago?", "Desde «Mi plan» en tu panel, con tarjeta, PSE, Nequi o botón Bancolombia a través de Wompi. El plan se activa solo en cuanto se aprueba el pago."],
-  ["¿Hay permanencia o cobros automáticos?", "No. Pagas los meses que elijas (1, 3, 6 o 12) y antes de vencer te avisamos para renovar. Si no renuevas, no se te cobra nada."],
-  ["¿Puedo cambiar de plan?", "Sí. Si te quedan días pagados, se convierten por su valor al plan nuevo: no pierdes dinero al subir ni al bajar de plan."],
+  [`¿Qué pasa cuando terminan los ${TRIAL_DAYS} días gratis?`, "Su página deja de recibir reservas nuevas hasta que active un plan. Las citas ya hechas se respetan y no se borra nada de su negocio."],
+  ["¿Cómo pago?", "Desde «Mi plan» en su panel, con tarjeta, PSE, Nequi o botón Bancolombia a través de Wompi. El plan se activa solo en cuanto se aprueba el pago."],
+  ["¿Hay permanencia o cobros automáticos?", "No. Usted paga los meses que elija (1, 3, 6 o 12) y antes de vencer le avisamos para renovar. Si no renueva, no se le cobra nada."],
+  ["¿Puedo cambiar de plan?", "Sí. Si le quedan días pagados, se convierten por su valor al plan nuevo: no pierde dinero al subir ni al bajar de plan."],
   ["¿Cobran comisión por reserva o por mensaje?", "No. El precio del plan incluye todas las reservas y todos los recordatorios."],
-  ["¿Necesito tarjeta para la prueba gratis?", "No. Creas tu negocio con tu correo y empiezas a recibir reservas al momento."],
+  ["¿Necesito tarjeta para la prueba gratis?", "No. Cree su negocio con su correo y empiece a recibir reservas al momento."],
 ];
 
 const teamText = (max: number | null) => (max === null ? "Profesionales sin límite" : max === 1 ? "1 profesional" : `Hasta ${max} profesionales`);
@@ -37,7 +37,7 @@ export default function PricingPage() {
       <section className="lp-wrap lp-page-hero">
         <p className="lp-eyebrow"><span className="lp-eyebrow-icon"><MarketingIcon name="tag" size={18} /></span>{TRIAL_DAYS} días gratis, sin tarjeta</p>
         <h1 className="lp-display lp-display-xl">Precios claros, en pesos</h1>
-        <p className="lp-lead">Elige el plan según tu equipo y lo que necesitas. Sin comisiones ni cobros por mensaje.</p>
+        <p className="lp-lead">Elija el plan según su equipo y lo que necesita. Sin comisiones ni cobros por mensaje.</p>
 
         <MonthsScope className="lp-plans-scope">
           <ul className="lp-plans">

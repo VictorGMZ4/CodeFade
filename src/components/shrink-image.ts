@@ -6,7 +6,7 @@ export const FALLBACK_JPEG_QUALITY = 0.7;
 
 const MAX_FALLBACK_BYTES = 4 * 1024 * 1024;
 const TOO_LARGE = "La foto pesa más de 25 MB.";
-const PREPARATION_FAILED = "No se pudo preparar la foto. Prueba con otra en JPG o PNG.";
+const PREPARATION_FAILED = "No se pudo preparar la foto. Pruebe con otra en JPG o PNG.";
 
 /** Error con un mensaje apto para mostrar a la persona. */
 export class ShrinkImageError extends Error {}

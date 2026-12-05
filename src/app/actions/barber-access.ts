@@ -22,7 +22,7 @@ function refreshAccess(id: string) {
 
 export async function createBarberAccount(_s: FormResult, formData: FormData): Promise<FormResult> {
   const { shop, isOwner } = await requireShop();
-  if (!isOwner) return { error: "No tienes permiso para esta acción." };
+  if (!isOwner) return { error: "No tiene permiso para esta acción." };
   const blocked = featureError(featureShop(shop), "staffAccess");
   if (blocked) return { error: blocked };
   const id = String(formData.get("id") ?? "");
@@ -47,7 +47,7 @@ export async function createBarberAccount(_s: FormResult, formData: FormData): P
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === "P2002") return { errors: { email: ["Ya existe una cuenta con este correo."] } };
-      if (error.code === "P2025") return { error: "El acceso ha cambiado. Actualiza la página." };
+      if (error.code === "P2025") return { error: "El acceso ha cambiado. Actualice la página." };
     }
     throw error;
   }
@@ -57,15 +57,15 @@ export async function createBarberAccount(_s: FormResult, formData: FormData): P
 
 export async function linkOwnerAccount(_s: FormResult, formData: FormData): Promise<FormResult> {
   const { shop, user, isOwner } = await requireShop();
-  if (!isOwner) return { error: "No tienes permiso para esta acción." };
+  if (!isOwner) return { error: "No tiene permiso para esta acción." };
   const id = String(formData.get("id") ?? "");
   // userId es único globalmente, también cuando el dueño administra varias barberías.
-  if (await db.barber.findUnique({ where: { userId: user.id } })) return { error: "Tu cuenta ya está vinculada a un profesional." };
+  if (await db.barber.findUnique({ where: { userId: user.id } })) return { error: "Su cuenta ya está vinculada a un profesional." };
   try {
     const { count } = await db.barber.updateMany({ where: { id, shopId: shop.id, userId: null }, data: { userId: user.id } });
     if (!count) return { error: "Profesional no encontrado o con acceso ya asignado." };
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return { error: "Tu cuenta ya está vinculada a un profesional." };
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return { error: "Su cuenta ya está vinculada a un profesional." };
     throw error;
   }
   refreshAccess(id);
@@ -74,14 +74,14 @@ export async function linkOwnerAccount(_s: FormResult, formData: FormData): Prom
 
 export async function removeBarberAccess(_s: FormResult, formData: FormData): Promise<FormResult> {
   const { shop, isOwner } = await requireShop();
-  if (!isOwner) return { error: "No tienes permiso para esta acción." };
+  if (!isOwner) return { error: "No tiene permiso para esta acción." };
   const id = String(formData.get("id") ?? "");
   const result = await db.$transaction(async (tx) => {
     const barber = await tx.barber.findFirst({ where: { id, shopId: shop.id } });
     if (!barber) return { error: "Profesional no encontrado." };
     if (!barber.userId) return { ok: true };
     const { count } = await tx.barber.updateMany({ where: { id, shopId: shop.id, userId: barber.userId }, data: { userId: null } });
-    if (!count) return { error: "El acceso ha cambiado. Actualiza la página." };
+    if (!count) return { error: "El acceso ha cambiado. Actualice la página." };
     await tx.membership.deleteMany({ where: { userId: barber.userId, shopId: shop.id, role: "STAFF" } });
     return { ok: true };
   });

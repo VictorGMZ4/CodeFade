@@ -5,7 +5,7 @@ import { PageTitle } from "@/components/ui";
 import { requireShop } from "@/lib/auth";
 import { WhatsAppForm } from "./whatsapp-form";
 
-export const metadata: Metadata = { title: "Tu WhatsApp" };
+export const metadata: Metadata = { title: "Su WhatsApp" };
 
 export default function CompleteWhatsAppPage() {
   return (
@@ -23,8 +23,8 @@ async function Content() {
   return (
     <>
       <PageTitle
-        title="Añade tu WhatsApp"
-        description="Ahí te avisaremos de cada reserva nueva y de cada cancelación. Solo lo ve el negocio."
+        title="Añada su WhatsApp"
+        description="Ahí le avisaremos de cada reserva nueva y de cada cancelación. Solo lo ve el negocio."
       />
       <WhatsAppForm countryCode={shop.countryCode} />
     </>

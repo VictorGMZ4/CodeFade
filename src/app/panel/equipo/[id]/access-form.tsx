@@ -22,7 +22,7 @@ export function AccessForm({ barberId, account, isSelf, canLinkSelf, createBlock
     <p className="text-sm break-all">{account.email}</p>
     <form onSubmit={(event) => {
       event.preventDefault();
-      if (!confirm(isSelf ? "¿Desvincular tu cuenta de este profesional?" : "¿Quitar a este profesional el acceso al panel?")) return;
+      if (!confirm(isSelf ? "¿Desvincular su cuenta de este profesional?" : "¿Quitar a este profesional el acceso al panel?")) return;
       const data = new FormData(event.currentTarget);
       startTransition(() => remove(data));
     }} className="grid gap-3 justify-items-start">
@@ -46,7 +46,7 @@ export function AccessForm({ barberId, account, isSelf, canLinkSelf, createBlock
       <Field label="Contraseña temporal" hint="Mínimo 8 caracteres." error={created?.errors?.password}>
         <input name="password" type="password" required minLength={8} maxLength={100} autoComplete="new-password" className={inputClass} aria-invalid={!!created?.errors?.password} />
       </Field>
-      <p className="text-sm text-muted">Pásale estos datos al profesional; tendrá que cambiar la contraseña al entrar.</p>
+      <p className="text-sm text-muted">Pásele estos datos al profesional; tendrá que cambiar la contraseña al entrar.</p>
       <Button type="submit" disabled={creating || linking}>{creating ? "Creando…" : "Crear cuenta"}</Button>
     </form>}
     {canLinkSelf && <form onSubmit={(ev) => {

@@ -12,7 +12,7 @@ export default function SinConexion() {
         <p className="text-muted mb-3">Sin conexión</p>
         <h1 className="brand-display brand-display-md mb-4">No hay internet</h1>
         <p className="text-muted mb-6">
-          Revisa tu señal o el wifi. Tu agenda está guardada en línea: en cuanto vuelva la conexión, la página se
+          Revise su señal o el wifi. Su agenda está guardada en línea: en cuanto vuelva la conexión, la página se
           abrirá sola con los datos al día.
         </p>
         <RetryWhenOnline />

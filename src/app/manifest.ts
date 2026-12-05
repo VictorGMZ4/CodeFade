@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/panel",
     name: "AppTuServicio",
     short_name: "AppTuServicio",
-    description: "La agenda de tu negocio: citas, clientes y avisos de cada reserva.",
+    description: "La agenda de su negocio: citas, clientes y avisos de cada reserva.",
     lang: "es-CO",
     dir: "ltr",
     start_url: "/panel",

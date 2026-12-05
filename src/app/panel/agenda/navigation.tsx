@@ -70,7 +70,7 @@ export function WhatsAppNotice({ names }: { names: readonly string[] }) {
       <Notice>
         {names.length === 1 ? `${names[0]} no tiene` : `${names.join(", ")} no tienen`} WhatsApp y no
         recibirá{names.length === 1 ? "" : "n"} avisos de sus reservas.{" "}
-        <Link href="/panel/equipo" className="font-semibold underline underline-offset-4">Añádelo en Equipo</Link>
+        <Link href="/panel/equipo" className="font-semibold underline underline-offset-4">Añádalo en Equipo</Link>
       </Notice>
     </div>
   );

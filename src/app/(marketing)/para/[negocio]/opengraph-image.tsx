@@ -1,7 +1,7 @@
 import { BUSINESSES, businessBySlug } from "../../../_marketing/businesses";
 import { SHARE_SIZE, SHARE_TYPE, shareImage } from "../../../_og/share-image";
 
-export const alt = "AppTuServicio: agenda online para tu tipo de negocio.";
+export const alt = "AppTuServicio: agenda online para su tipo de negocio.";
 export const size = SHARE_SIZE;
 export const contentType = SHARE_TYPE;
 

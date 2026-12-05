@@ -54,14 +54,14 @@ export function PageFaq({ items }: { items: [string, string][] }) {
   );
 }
 
-/** Cierre como el de la portada: «Empieza hoy» gigante con las esferas de vidrio. */
+/** Cierre como el de la portada: «Empiece hoy» gigante con las esferas de vidrio. */
 export function StartCta() {
   return (
     <section className="ed-end" data-glass-stage="end" aria-labelledby="empieza">
       <div className="ed-end-main ed-wrap">
-        <p className="ed-kicker">Tu turno</p>
+        <p className="ed-kicker">Su turno</p>
         <h2 id="empieza" className="ed-mega ed-end-title">
-          <span data-glass-line>Empieza</span>
+          <span data-glass-line>Empiece</span>
           <span data-glass-line>hoy</span>
         </h2>
         <Link href="/registro" className="ed-pill">Crear mi negocio gratis</Link>

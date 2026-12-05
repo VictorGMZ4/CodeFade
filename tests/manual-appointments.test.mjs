@@ -93,7 +93,7 @@ test("Un fallo del aviso no impide guardar", async () => {
 });
 for (const options of [{ slots: false }, { overlap: true }]) test(`Hueco ocupado devuelve error general ${JSON.stringify(options)}`, async () => {
   const h = setup(options);
-  assert.equal((await h.api.createManualAppointment(undefined, h.form)).error, "Ese horario se acaba de ocupar. Elige otro.");
+  assert.equal((await h.api.createManualAppointment(undefined, h.form)).error, "Ese horario se acaba de ocupar. Elija otro.");
   assert.equal(h.calls.notices.length, 0);
 });
 test("Rechaza barbero inactivo o ajeno y STAFF sin vínculo", async () => {

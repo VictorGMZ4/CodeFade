@@ -8,7 +8,7 @@ import type { Preview } from "./features";
 export function BookingPreview({ business }: { business: Business }) {
   return (
     <div className="lp-ui" aria-hidden>
-      <p className="lp-ui-title">Tu negocio · {business.name}</p>
+      <p className="lp-ui-title">Su negocio · {business.name}</p>
       <p className="lp-ui-note" style={{ marginBottom: 8 }}>Elige un servicio</p>
       <ul className="lp-ui-rows">
         {business.services.map((s, i) => (
@@ -46,13 +46,13 @@ const PREVIEWS: Record<Preview, () => React.ReactNode> = {
   ),
   link: () => (
     <>
-      <p className="lp-ui-title">Tu enlace de reservas</p>
-      <p className="lp-ui-link">apptuservicio.vercel.app/b/tu-negocio</p>
+      <p className="lp-ui-title">Su enlace de reservas</p>
+      <p className="lp-ui-link">apptuservicio.vercel.app/b/su-negocio</p>
       <div className="lp-ui-chips">
         <span className="lp-ui-chip" data-active>Copiar enlace</span>
         <span className="lp-ui-chip">Compartir en WhatsApp</span>
       </div>
-      <p className="lp-ui-note" style={{ marginTop: 12 }}>Ponlo en tu bio de Instagram, en tu estado de WhatsApp o en Google.</p>
+      <p className="lp-ui-note" style={{ marginTop: 12 }}>Póngalo en su biografía de Instagram, en su estado de WhatsApp o en Google.</p>
     </>
   ),
   gallery: () => (

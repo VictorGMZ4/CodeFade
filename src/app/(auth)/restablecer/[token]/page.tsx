@@ -18,11 +18,11 @@ async function ResetContent({ params }: Props) {
   const tokenHash = createHash("sha256").update(token).digest("hex");
   const reset = await db.passwordResetToken.findUnique({ where: { tokenHash } });
   if (!reset || reset.usedAt || reset.expiresAt <= new Date()) return <>
-    <Notice tone="error">Este enlace ya no es válido. Pide uno nuevo.</Notice>
+    <Notice tone="error">Este enlace ya no es válido. Pida uno nuevo.</Notice>
     <Link href="/recuperar" className="inline-block mt-6 text-accent-ink underline underline-offset-4">Pedir un enlace nuevo</Link>
   </>;
   return <>
-    <h1 className="brand-display brand-display-md mb-6">Crea una contraseña nueva</h1>
+    <h1 className="brand-display brand-display-md mb-6">Cree una contraseña nueva</h1>
     <ResetForm token={token} />
   </>;
 }

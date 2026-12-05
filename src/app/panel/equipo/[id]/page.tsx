@@ -51,7 +51,7 @@ async function BarberPageContent({ params }: PageProps<"/panel/equipo/[id]">) {
       <Card className="p-5 mb-6">
         <PhotoPicker
           label="Foto"
-          hint="La ven tus clientes al elegir con quién reservar. Se recorta en círculo."
+          hint="La ven sus clientes al elegir con quién reservar. Se recorta en círculo."
           url={barber.photoUrl}
           fallback={barber.name.slice(0, 1).toUpperCase()}
           shape="round"

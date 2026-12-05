@@ -24,7 +24,7 @@ export function resolvePeriod(params: MetricsParams, timezone: string, now = new
   } else if (period === "rango") {
     from = params.desde ?? ""; to = params.hasta ?? "";
     for (const day of [from, to]) {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < "1900-01-01" || day > "9998-12-31" || Number.isNaN(Date.parse(day)) || new Date(day).toISOString().slice(0, 10) !== day) throw new Error("Introduce fechas válidas para el rango.");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < "1900-01-01" || day > "9998-12-31" || Number.isNaN(Date.parse(day)) || new Date(day).toISOString().slice(0, 10) !== day) throw new Error("Introduzca fechas válidas para el rango.");
     }
     if (from > to) throw new Error("La fecha desde no puede ser posterior a hasta.");
   }
@@ -75,7 +75,7 @@ type Summary = { reservations: number; online: number; manual: number; completed
 type Daily = { day: string; completed: number; booked: number; noShow: number };
 export async function getMetrics(context: Context, params: MetricsParams, period: ReturnType<typeof resolvePeriod>) {
   const barberId = metricsBarber(context, params.barbero);
-  if (barberId === "") throw new Error("Tu cuenta no está vinculada a ningún profesional. Pídeselo al dueño.");
+  if (barberId === "") throw new Error("Su cuenta no está vinculada a ningún profesional. Pídaselo al dueño.");
   const scope = Prisma.sql`a."shopId" = ${context.shop.id} ${barberId === null ? Prisma.empty : Prisma.sql`AND a."barberId" = ${barberId}`}`;
   // El mismo filtro para la subconsulta de visitas anteriores (alias p).
   const priorScope = Prisma.sql`p."shopId" = ${context.shop.id} ${barberId === null ? Prisma.empty : Prisma.sql`AND p."barberId" = ${barberId}`}`;

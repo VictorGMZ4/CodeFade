@@ -26,14 +26,14 @@ const IdSchema = z.string().min(1).max(64);
 // ── Servicios ──────────────────────────────────────────────────────────────
 
 const ServiceSchema = z.object({
-  name: z.string().trim().min(2, { error: "Escribe un nombre." }).max(60),
+  name: z.string().trim().min(2, { error: "Escriba un nombre." }).max(60),
   durationMin: z.coerce.number().int().min(5, { error: "Mínimo 5 minutos." }).max(MAX_SERVICE_MINUTES),
   price: z.string().trim(),
 });
 
 export async function saveService(_s: FormResult, formData: FormData): Promise<FormResult> {
   const { shop, isOwner } = await requireShop();
-  if (!isOwner) return { error: "No tienes permiso para esta acción." };
+  if (!isOwner) return { error: "No tiene permiso para esta acción." };
   const parsed = ServiceSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors };
   const priceCents = parsePrice(parsed.data.price);
@@ -55,7 +55,7 @@ export async function saveService(_s: FormResult, formData: FormData): Promise<F
 export async function setServiceActive(id: string, active: boolean) {
   if (!z.object({ id: IdSchema, active: z.boolean() }).safeParse({ id, active }).success) return { error: "Datos no válidos." };
   const { shop, isOwner } = await requireShop();
-  if (!isOwner) return { error: "No tienes permiso para esta acción." };
+  if (!isOwner) return { error: "No tiene permiso para esta acción." };
   await db.service.updateMany({ where: { id, shopId: shop.id }, data: { active } });
   revalidatePath("/panel/servicios");
 }
@@ -66,9 +66,9 @@ const activeBarbers = (shopId: string) => db.barber.count({ where: { shopId, act
 
 export async function createBarber(_s: FormResult, formData: FormData): Promise<FormResult> {
   const { shop, isOwner } = await requireShop();
-  if (!isOwner) return { error: "No tienes permiso para esta acción." };
+  if (!isOwner) return { error: "No tiene permiso para esta acción." };
   const name = z.string().trim().min(2).max(60).safeParse(formData.get("name"));
-  if (!name.success) return { errors: { name: ["Escribe un nombre."] } };
+  if (!name.success) return { errors: { name: ["Escriba un nombre."] } };
 
   const whatsapp = parseWhatsApp(formData.get("phone"), shop.countryCode);
   if ("error" in whatsapp) return { errors: { phone: [whatsapp.error] } };
@@ -100,7 +100,7 @@ export async function createBarber(_s: FormResult, formData: FormData): Promise<
 export async function updateBarber(_s: FormResult, formData: FormData): Promise<FormResult> {
   const { shop, isOwner, barberId } = await requireShop();
   const id = String(formData.get("id") ?? "");
-  if (!isOwner && (!barberId || id !== barberId)) return { error: "No tienes permiso para esta acción." };
+  if (!isOwner && (!barberId || id !== barberId)) return { error: "No tiene permiso para esta acción." };
   const barber = await db.barber.findFirst({ where: { id, shopId: shop.id } });
   if (!barber) return { error: "Profesional no encontrado." };
 
@@ -111,7 +111,7 @@ export async function updateBarber(_s: FormResult, formData: FormData): Promise<
   let profile: { phone: string; name?: string; active?: boolean } = { phone: whatsapp.phone };
   if (isOwner) {
     const name = z.string().trim().min(2).max(60).safeParse(formData.get("name"));
-    if (!name.success) return { errors: { name: ["Escribe un nombre."] } };
+    if (!name.success) return { errors: { name: ["Escriba un nombre."] } };
     profile = { ...profile, name: name.data, active: formData.get("active") === "on" };
     // Reactivar a alguien cuenta para el límite del plan.
     if (profile.active && !barber.active) {
@@ -131,7 +131,7 @@ export async function updateBarber(_s: FormResult, formData: FormData): Promise<
       .filter((r) => r.startMin !== null || r.endMin !== null);
     for (const r of ranges) {
       if (r.startMin === null || r.endMin === null || r.endMin <= r.startMin) {
-        return { error: "Revisa las horas: la hora de fin debe ser posterior a la de inicio." };
+        return { error: "Revise las horas: la hora de fin debe ser posterior a la de inicio." };
       }
     }
     const sorted = ranges.sort((a, b) => a.startMin! - b.startMin!);
@@ -154,7 +154,7 @@ export async function updateBarber(_s: FormResult, formData: FormData): Promise<
 export async function addTimeOff(_s: FormResult, formData: FormData): Promise<FormResult> {
   const { shop, isOwner, barberId: ownBarberId } = await requireShop();
   const barberId = String(formData.get("barberId") ?? "");
-  if (!isOwner && (!ownBarberId || barberId !== ownBarberId)) return { error: "No tienes permiso para esta acción." };
+  if (!isOwner && (!ownBarberId || barberId !== ownBarberId)) return { error: "No tiene permiso para esta acción." };
   const barber = await db.barber.findFirst({ where: { id: barberId, shopId: shop.id } });
   if (!barber) return { error: "Profesional no encontrado." };
 
@@ -164,11 +164,11 @@ export async function addTimeOff(_s: FormResult, formData: FormData): Promise<Fo
   const fromMin = allDay ? 0 : hhmmToMinutes(String(formData.get("fromTime") ?? ""));
   const toMin = allDay ? 24 * 60 : hhmmToMinutes(String(formData.get("toTime") ?? ""));
   if (![fromDay, toDay].every((day) => isValidDay(day) && new Date(day).toISOString().slice(0, 10) === day) || fromMin === null || toMin === null) {
-    return { error: "Completa las fechas y horas." };
+    return { error: "Complete las fechas y horas." };
   }
   const startsAt = localToUtc(fromDay, fromMin, shop.timezone);
   const endsAt = localToUtc(toDay, toMin, shop.timezone);
-  if (Number.isNaN(startsAt.getTime()) || Number.isNaN(endsAt.getTime())) return { error: "Completa las fechas y horas." };
+  if (Number.isNaN(startsAt.getTime()) || Number.isNaN(endsAt.getTime())) return { error: "Complete las fechas y horas." };
   if (endsAt <= startsAt) return { error: "El fin debe ser posterior al inicio." };
   if (endsAt.getTime() - startsAt.getTime() > MAX_TIME_OFF_DAYS * 24 * 60 * 60 * 1000) return { error: `La ausencia no puede superar ${MAX_TIME_OFF_DAYS} días.` };
 
@@ -183,7 +183,7 @@ export async function deleteTimeOff(id: string) {
   const { shop, isOwner, barberId } = await requireShop();
   const item = await db.timeOff.findFirst({ where: { id, barber: { shopId: shop.id } } });
   if (!item) return;
-  if (!isOwner && (!barberId || item.barberId !== barberId)) return { error: "No tienes permiso para esta acción." };
+  if (!isOwner && (!barberId || item.barberId !== barberId)) return { error: "No tiene permiso para esta acción." };
   await db.timeOff.delete({ where: { id } });
   revalidatePath(`/panel/equipo/${item.barberId}`);
 }
@@ -195,12 +195,12 @@ const STATUSES = ["BOOKED", "COMPLETED", "CANCELLED", "NO_SHOW"] as const;
 export async function setAppointmentStatus(id: string, status: (typeof STATUSES)[number]) {
   if (!z.object({ id: IdSchema, status: z.enum(STATUSES) }).safeParse({ id, status }).success) return { error: "Datos no válidos." };
   const { shop, isOwner, barberId } = await requireShop();
-  if (!isOwner && !barberId) return { error: "No tienes permiso para esta acción." };
+  if (!isOwner && !barberId) return { error: "No tiene permiso para esta acción." };
   const permission = { id, shopId: shop.id, ...(!isOwner ? { barberId: barberId! } : {}) };
   const appointment = await db.appointment.findFirst({
     where: permission, select: { status: true, startsAt: true },
   });
-  if (!appointment) return { error: "No tienes permiso para esta acción." };
+  if (!appointment) return { error: "No tiene permiso para esta acción." };
   const now = new Date();
   const current = appointment.status;
   if (status === "COMPLETED" || status === "NO_SHOW") {
@@ -218,7 +218,7 @@ export async function setAppointmentStatus(id: string, status: (typeof STATUSES)
         ...permission, status: current,
       }, data: { status },
     });
-    if (!count) return { error: "La cita cambió. Recarga la agenda e inténtalo de nuevo." };
+    if (!count) return { error: "La cita cambió. Recargue la agenda e inténtelo de nuevo." };
   } catch (error) {
     if (!isOverlapError(error)) throw error;
     // Reactivar una cita cancelada puede chocar con otra que ocupó su hueco.
@@ -231,8 +231,8 @@ export async function setAppointmentStatus(id: string, status: (typeof STATUSES)
 // ── Ajustes ────────────────────────────────────────────────────────────────
 
 const SettingsSchema = z.object({
-  businessType: z.enum(BUSINESS_TYPES.map((type) => type.value), { error: "Elige el tipo de negocio." }),
-  name: z.string().trim().min(2, { error: "Escribe un nombre." }).max(60),
+  businessType: z.enum(BUSINESS_TYPES.map((type) => type.value), { error: "Elija el tipo de negocio." }),
+  name: z.string().trim().min(2, { error: "Escriba un nombre." }).max(60),
   slug: z
     .string()
     .trim()
@@ -251,15 +251,15 @@ const SettingsSchema = z.object({
 function ruleField(rule: BookingRule, message: string) {
   const { min, max } = BOOKING_RULES[rule];
   return z.coerce
-    .number({ error: "Escribe un número." })
-    .int({ error: "Usa un número entero." })
+    .number({ error: "Escriba un número." })
+    .int({ error: "Use un número entero." })
     .min(min, { error: message })
     .max(max, { error: message });
 }
 
 export async function saveSettings(_s: FormResult, formData: FormData): Promise<FormResult> {
   const { shop, isOwner } = await requireShop();
-  if (!isOwner) return { error: "No tienes permiso para esta acción." };
+  if (!isOwner) return { error: "No tiene permiso para esta acción." };
   const parsed = SettingsSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors };
   const data = parsed.data;
@@ -289,7 +289,7 @@ export async function saveSettings(_s: FormResult, formData: FormData): Promise<
 /** El profesional completa su propio WhatsApp (pantalla obligatoria al entrar). */
 export async function saveMyWhatsApp(_s: FormResult, formData: FormData): Promise<FormResult> {
   const { shop, barberId } = await requireShop();
-  if (!barberId) return { error: "Tu cuenta no está vinculada a ningún profesional." };
+  if (!barberId) return { error: "Su cuenta no está vinculada a ningún profesional." };
   const whatsapp = parseWhatsApp(formData.get("phone"), shop.countryCode);
   if ("error" in whatsapp) return { errors: { phone: [whatsapp.error] } };
   await db.barber.update({ where: { id: barberId, shopId: shop.id }, data: { phone: whatsapp.phone } });

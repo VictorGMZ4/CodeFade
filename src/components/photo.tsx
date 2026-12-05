@@ -66,7 +66,7 @@ export function PhotoPicker({
         const result = await action();
         if ("error" in result) setError(result.error);
       } catch (error) {
-        setError(isShrinkImageError(error) ? error.message : "No se pudo guardar la foto. Inténtalo de nuevo.");
+        setError(isShrinkImageError(error) ? error.message : "No se pudo guardar la foto. Inténtelo de nuevo.");
       } finally {
         replacePreview(null);
         if (input.current) input.current.value = "";

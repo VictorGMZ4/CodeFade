@@ -29,12 +29,12 @@ async function ServicesPageContent({ searchParams }: PageProps<"/panel/servicios
 
   return (
     <>
-      <PageTitle title="Servicios" description="Lo que tus clientes pueden reservar." />
+      <PageTitle title="Servicios" description="Lo que sus clientes pueden reservar." />
 
       {bienvenida && services.length === 0 && (
         <div className="mb-6">
           <Notice>
-            ¡Listo! Ya creamos tu negocio con un horario de lunes a sábado. Empieza añadiendo tus servicios con su
+            ¡Listo! Ya creamos su negocio con un horario de lunes a sábado. Empiece añadiendo sus servicios con su
             duración y precio.
           </Notice>
         </div>
@@ -42,7 +42,7 @@ async function ServicesPageContent({ searchParams }: PageProps<"/panel/servicios
 
       <div className="grid gap-6 md:grid-cols-[1fr_340px] md:items-start">
         <Card className="divide-y divide-line">
-          {services.length === 0 && <p className="p-5 text-muted">Aún no tienes servicios.</p>}
+          {services.length === 0 && <p className="p-5 text-muted">Aún no tiene servicios.</p>}
           {services.map((s) => (
             <details key={s.id} className="group">
               <summary className="flex items-center gap-4 p-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden">

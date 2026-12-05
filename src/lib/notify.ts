@@ -186,7 +186,7 @@ export async function sendPasswordReset({ to, name, url }: { to: string; name: s
   const key = process.env.RESEND_API_KEY;
   if (!key) {
     if (!simulate) throw new Error("Correo sin configurar: no se pudo enviar la recuperación.");
-    console.info(`[recuperación:email] ${to}: Hola ${name}, crea una contraseña nueva: ${url}`);
+    console.info(`[recuperación:email] ${to}: Hola ${name}, cree una contraseña nueva: ${url}`);
     return;
   }
   const res = await fetch("https://api.resend.com/emails", {
@@ -194,8 +194,8 @@ export async function sendPasswordReset({ to, name, url }: { to: string; name: s
     signal: AbortSignal.timeout(10_000),
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: process.env.EMAIL_FROM, to, subject: "Crea una contraseña nueva · AppTuServicio",
-      html: `<div style="font-family:system-ui,sans-serif;max-width:480px;margin:auto"><p>Hola ${escapeHtml(name)},</p><p><a href="${escapeHtml(url)}">Crear una contraseña nueva</a></p><p>Este enlace caduca en una hora y solo se puede usar una vez. Si no lo solicitaste, ignora este correo.</p></div>`,
+      from: process.env.EMAIL_FROM, to, subject: "Cree una contraseña nueva · AppTuServicio",
+      html: `<div style="font-family:system-ui,sans-serif;max-width:480px;margin:auto"><p>Hola ${escapeHtml(name)},</p><p><a href="${escapeHtml(url)}">Crear una contraseña nueva</a></p><p>Este enlace caduca en una hora y solo se puede usar una vez. Si no lo solicitó, ignore este correo.</p></div>`,
     }),
   });
   if (!res.ok) throw new Error(`Resend rechazó el correo de recuperación (${res.status}).`);

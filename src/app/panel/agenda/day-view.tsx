@@ -43,11 +43,11 @@ function EmptyDay({ isOwner, serviceCount, slug }: { isOwner: boolean; serviceCo
       <p className="font-medium">No hay citas este día</p>
       {isOwner && serviceCount === 0 ? (
         <p className="mt-1 text-muted">
-          Primero <Link href="/panel/servicios" className="font-semibold text-accent-ink underline underline-offset-4">añade tus servicios</Link>{" "}
+          Primero <Link href="/panel/servicios" className="font-semibold text-accent-ink underline underline-offset-4">añada sus servicios</Link>{" "}
           para que los clientes puedan reservar.
         </p>
       ) : <>
-        <p className="mt-1 mb-4 text-muted">Comparte tu enlace para que los clientes reserven solos.</p>
+        <p className="mt-1 mb-4 text-muted">Comparta su enlace para que los clientes reserven solos.</p>
         <CopyLink url={`${process.env.APP_URL ?? ""}/b/${slug}`} />
       </>}
     </Card>

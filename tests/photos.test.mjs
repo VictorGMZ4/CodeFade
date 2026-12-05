@@ -18,7 +18,7 @@ function loadModule(file, mocks = {}, globals = {}) {
 }
 const staff = { shop: { id: "shop", slug: "negocio", plan: "PRO", trialEndsAt: null, paidUntil: new Date("2999-01-01") }, isOwner: false, barberId: "mine" };
 const owner = { ...staff, isOwner: true, barberId: null };
-const denied = "No tienes permiso para esta acción.";
+const denied = "No tiene permiso para esta acción.";
 function form(barberId = "mine", photo = new File(["photo"], "photo.png")) {
   const data = new FormData(); data.set("barberId", barberId); data.set("photo", photo); return data;
 }
@@ -53,7 +53,7 @@ function harness(context = owner, count = 0) {
     "@/lib/auth": { requireShop: async () => context }, "@/lib/db": { db },
     "next/cache": { revalidatePath: (...args) => paths.push(args) },
     "@/lib/images": { ...images, processImage: async () => Buffer.from("webp") },
-    "@/lib/rate-limit": { consume: async () => ({ limited: false, id: "hit" }), RATE_LIMIT_MESSAGE: "Demasiados intentos." },
+    "@/lib/rate-limit": { consume: async () => ({ limited: false, id: "hit" }), PANEL_RATE_LIMIT_MESSAGE: "Demasiados intentos." },
     "@/lib/storage": {
       savePublicImage: async (key) => { events.push("save"); return `/uploads/${key}`; },
       deletePublicImage: async (url) => { events.push(`remove:${url}`); },
@@ -108,7 +108,7 @@ test("Galería guarda autor y limita a 12 incluso con subidas concurrentes", asy
   const { api, rows, events } = harness(owner, 11);
   const results = await Promise.all([api.addGalleryPhoto(form()), api.addGalleryPhoto(form())]);
   assert.equal(results.filter((r) => r.ok).length, 1);
-  assert.equal(results.find((r) => r.error).error, "La galería ya tiene 12 fotos. Borra alguna para añadir otra.");
+  assert.equal(results.find((r) => r.error).error, "La galería ya tiene 12 fotos. Borre alguna para añadir otra.");
   assert.equal(rows.length, 1);
   assert.equal(events.filter((e) => e.startsWith("remove:/uploads/")).length, 1);
 });
@@ -179,9 +179,9 @@ test("processImage convierte PNG real, ignora MIME y produce las dimensiones req
 });
 test("processImage rechaza vacío, más de 8 MB y formatos no permitidos aunque declaren MIME PNG", async () => {
   const { processImage, ImageError } = loadModule("src/lib/images.ts");
-  await assert.rejects(processImage(new File([Buffer.alloc(0)], "photo.png"), "logo"), (e) => e instanceof ImageError && e.message === "Selecciona una foto.");
+  await assert.rejects(processImage(new File([Buffer.alloc(0)], "photo.png"), "logo"), (e) => e instanceof ImageError && e.message === "Seleccione una foto.");
   await assert.rejects(processImage(new File([Buffer.alloc(8 * 1024 * 1024 + 1)], "photo.png"), "logo"), (e) => e instanceof ImageError && e.message === "La foto pesa más de 8 MB.");
-  await assert.rejects(processImage(new File(['<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>'], "photo.png", { type: "image/png" }), "logo"), (e) => e instanceof ImageError && e.message === "Sube una foto JPG, PNG o WebP.");
+  await assert.rejects(processImage(new File(['<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>'], "photo.png", { type: "image/png" }), "logo"), (e) => e instanceof ImageError && e.message === "Suba una foto JPG, PNG o WebP.");
   await assert.rejects(processImage(new File(["broken"], "photo.png"), "logo"), /No se pudo procesar la foto/);
 });
 

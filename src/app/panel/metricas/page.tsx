@@ -20,7 +20,7 @@ export default function MetricsPage(props: Props) {
 }
 async function MetricsContent({ searchParams }: Props) {
   const context = await requireShop();
-  if (!context.isOwner && !context.barberId) return <Notice>Tu cuenta no está vinculada a ningún profesional. Pídeselo al dueño.</Notice>;
+  if (!context.isOwner && !context.barberId) return <Notice>Su cuenta no está vinculada a ningún profesional. Pídaselo al dueño.</Notice>;
   // Las métricas dependen del plan: Equipo ve hoy y esta semana; Pro, todo (mes,
   // rango, filtro por profesional, ingresos por profesional y comparación).
   const plan = featureShop(context.shop);
@@ -36,9 +36,9 @@ async function MetricsContent({ searchParams }: Props) {
   const barbers = context.isOwner && full ? await db.barber.findMany({ where: { shopId: context.shop.id }, select: { id: true, name: true, active: true }, orderBy: { name: "asc" } }) : [];
   let error: string | undefined;
   let period: ReturnType<typeof resolvePeriod> | undefined;
-  try { period = resolvePeriod(params, context.shop.timezone); } catch (e) { error = e instanceof Error ? e.message : "Revisa las fechas del rango."; }
+  try { period = resolvePeriod(params, context.shop.timezone); } catch (e) { error = e instanceof Error ? e.message : "Revise las fechas del rango."; }
   const selected = metricsBarber(context, params.barbero);
-  if (context.isOwner && selected && !barbers.some(b => b.id === selected)) error = "El profesional seleccionado no pertenece a tu equipo.";
+  if (context.isOwner && selected && !barbers.some(b => b.id === selected)) error = "El profesional seleccionado no pertenece a su equipo.";
   const activePeriod = period?.period ?? "rango";
   const href = (value: string) => `/panel/metricas?${new URLSearchParams({ periodo: value, ...(selected && context.isOwner ? { barbero: selected } : {}), ...(value === "rango" ? { desde: params.desde || period?.from || "", hasta: params.hasta || period?.to || "" } : {}) })}`;
   const filters = <form action="/panel/metricas" method="get" className="mb-6 grid gap-4">

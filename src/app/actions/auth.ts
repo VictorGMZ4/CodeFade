@@ -1,7 +1,7 @@
 "use server";
 
 import { createHash, randomBytes } from "node:crypto";
-import { clientIp, consume, release, RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
+import { clientIp, consume, release, PANEL_RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
 import { sendPasswordReset } from "@/lib/notify";
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
@@ -18,10 +18,10 @@ import { RESERVED_SLUGS } from "@/lib/reserved-slugs";
 export type AuthState = { errors?: Record<string, string[] | undefined>; message?: string; invalidToken?: boolean } | undefined;
 
 const SignupSchema = z.object({
-  businessType: z.enum(BUSINESS_TYPES.map((type) => type.value), { error: "Elige el tipo de negocio." }),
-  shopName: z.string().trim().min(2, { error: "Escribe el nombre del negocio." }).max(60),
-  privacy: z.literal("on", { error: "Acepta el aviso de privacidad para crear la cuenta." }),
-  name: z.string().trim().min(2, { error: "Escribe tu nombre." }).max(60),
+  businessType: z.enum(BUSINESS_TYPES.map((type) => type.value), { error: "Elija el tipo de negocio." }),
+  shopName: z.string().trim().min(2, { error: "Escriba el nombre del negocio." }).max(60),
+  privacy: z.literal("on", { error: "Acepte el aviso de privacidad para crear la cuenta." }),
+  name: z.string().trim().min(2, { error: "Escriba su nombre." }).max(60),
   email: z.email({ error: "Correo no válido." }).trim().toLowerCase(),
   password: z.string().min(8, { error: "Mínimo 8 caracteres." }).max(100),
   timezone: z.string().min(3),
@@ -47,7 +47,7 @@ export async function signup(_state: AuthState, formData: FormData): Promise<Aut
   const whatsapp = parseWhatsApp(formData.get("phone"), data.countryCode);
   if ("error" in whatsapp) return { errors: { phone: [whatsapp.error] } };
 
-  if ((await consume(`signup:ip:${await clientIp()}`, 5, 60 * 60 * 1000)).limited) return { message: RATE_LIMIT_MESSAGE };
+  if ((await consume(`signup:ip:${await clientIp()}`, 5, 60 * 60 * 1000)).limited) return { message: PANEL_RATE_LIMIT_MESSAGE };
 
   const exists = isAdminEmail(data.email) || (await db.user.findUnique({ where: { email: data.email } }));
   if (exists) return { errors: { email: ["Ya existe una cuenta con este correo."] } };
@@ -100,7 +100,7 @@ async function uniqueSlug(name: string) {
 
 const LoginSchema = z.object({
   email: z.email({ error: "Correo no válido." }).trim().toLowerCase(),
-  password: z.string().min(1, { error: "Escribe tu contraseña." }),
+  password: z.string().min(1, { error: "Escriba su contraseña." }),
 });
 
 // Hash ficticio para que un correo inexistente tarde lo mismo que uno real.
@@ -124,7 +124,7 @@ export async function login(_state: AuthState, formData: FormData): Promise<Auth
     // Una solicitud rechazada antes de comparar no cuenta como otro fallo.
     // Así, insistir desde una IP bloqueada no agota los intentos del correo.
     await release(...attempts.map((a) => a.id));
-    return { message: RATE_LIMIT_MESSAGE };
+    return { message: PANEL_RATE_LIMIT_MESSAGE };
   }
 
   const user = await db.user.findUnique({ where: { email: parsed.data.email } });
@@ -149,7 +149,7 @@ export async function changePassword(_state: AuthState, formData: FormData): Pro
   const parsed = PasswordSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors };
     const attempt = await consume(`password:user:${user.id}`, 5, 15 * 60 * 1000);
-    if (attempt.limited) return { message: RATE_LIMIT_MESSAGE };
+    if (attempt.limited) return { message: PANEL_RATE_LIMIT_MESSAGE };
   // Quien solo tiene la sesión abierta no puede cambiarla sin la contraseña
   // actual. Excepción: el primer cambio obligatorio de la contraseña temporal.
   if (!user.mustChangePassword) {
@@ -180,8 +180,8 @@ export async function logout() {
   redirect("/ingresar");
 }
 
-const RESET_SENT = "Si el correo está registrado, te enviamos un enlace para crear una contraseña nueva. Revisa también la carpeta de spam.";
-const RESET_INVALID = "Este enlace ya no es válido. Pide uno nuevo.";
+const RESET_SENT = "Si el correo está registrado, le enviamos un enlace para crear una contraseña nueva. Revise también la carpeta de spam.";
+const RESET_INVALID = "Este enlace ya no es válido. Pida uno nuevo.";
 
 export async function requestPasswordReset(_state: AuthState, formData: FormData): Promise<AuthState> {
   const parsed = z.string().trim().toLowerCase().pipe(z.email()).safeParse(formData.get("email"));
@@ -219,7 +219,7 @@ export async function resetPassword(token: string, _state: AuthState, formData: 
   const parsed = PasswordSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors };
   const attempt = await consume(`reset-password:ip:${await clientIp()}`, 10, 60 * 60 * 1000);
-  if (attempt.limited) return { message: RATE_LIMIT_MESSAGE };
+  if (attempt.limited) return { message: PANEL_RATE_LIMIT_MESSAGE };
   const tokenHash = createHash("sha256").update(token).digest("hex");
   const reset = await db.passwordResetToken.findUnique({ where: { tokenHash } });
   if (!reset || reset.usedAt || reset.expiresAt <= new Date()) return { message: RESET_INVALID, invalidToken: true };

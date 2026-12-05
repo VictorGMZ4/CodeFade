@@ -30,9 +30,9 @@ async function SimulatedCheckout({ searchParams }: PageProps<"/panel/plan/simula
 
   return (
     <>
-      <PageTitle title="Pago simulado" description="Solo en tu computador: así se ve el resultado sin llaves de Wompi." />
+      <PageTitle title="Pago simulado" description="Solo en su computador: así se ve el resultado sin llaves de Wompi." />
       <div className="brand-card p-6 sm:p-8 grid gap-4">
-        <Notice>Esto reemplaza al checkout de Wompi mientras no tengas llaves. En producción no existe.</Notice>
+        <Notice>Esto reemplaza al checkout de Wompi mientras no tenga llaves. En producción no existe.</Notice>
         <p className="text-[17px]">
           Plan {PLANS[payment.plan].name} · {payment.months === 1 ? "1 mes" : `${payment.months} meses`} ·{" "}
           <strong className="tabular-nums">{formatPrice(payment.amountCents, "COP")}</strong>

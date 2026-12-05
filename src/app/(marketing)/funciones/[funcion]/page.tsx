@@ -14,7 +14,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/funciones/[funcion]">): Promise<Metadata> {
   const feature = featureBySlug((await params).funcion);
   if (!feature) return {};
-  return { title: `${feature.name} para tu negocio`, description: feature.intro };
+  return { title: `${feature.name} para su negocio`, description: feature.intro };
 }
 
 // El contenido depende de la URL: va dentro de Suspense para que la cabecera

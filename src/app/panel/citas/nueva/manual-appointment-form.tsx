@@ -25,7 +25,7 @@ export function ManualAppointmentForm({ barbers, services, isOwner, day, today, 
     getManualSlots(selection).then((result) => {
       if (current) setAvailability({ key, slots: result.slots.map((slot) => slot.start), error: result.error });
     }).catch(() => {
-      if (current) setAvailability({ key, slots: [], error: "No se pudieron cargar las horas. Vuelve a intentarlo." });
+      if (current) setAvailability({ key, slots: [], error: "No se pudieron cargar las horas. Vuelva a intentarlo." });
     });
     // Una respuesta antigua nunca reemplaza los huecos de la selección actual.
     return () => { current = false; };

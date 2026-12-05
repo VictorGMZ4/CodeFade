@@ -32,7 +32,7 @@ export function CopyLink({ url }: { url: string }) {
       setCopied(true);
       timer.current = setTimeout(() => setCopied(false), 1800);
     } catch (failure) {
-      if (!(failure instanceof Error && failure.name === "AbortError")) setError("No se pudo compartir. Selecciona y copia el enlace manualmente.");
+      if (!(failure instanceof Error && failure.name === "AbortError")) setError("No se pudo compartir. Seleccione y copie el enlace manualmente.");
     }
   };
 

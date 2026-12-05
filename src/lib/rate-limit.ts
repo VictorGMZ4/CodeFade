@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { db } from "@/lib/db";
 
 export const RATE_LIMIT_MESSAGE = "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.";
+export const PANEL_RATE_LIMIT_MESSAGE = "Demasiados intentos. Espere unos minutos e inténtelo de nuevo.";
 
 /**
  * IP del visitante. En Vercel `x-forwarded-for` la fija la plataforma (no se

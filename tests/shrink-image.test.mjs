@@ -81,7 +81,7 @@ for (const options of [{ decodeFails: true }, { encodeFails: true }, { encodeFai
     const h = imageHarness(options);
     const small = fileOfSize(4 * 1024 * 1024);
     assert.equal(await h.shrinkImage(small), small);
-    await assert.rejects(h.shrinkImage(fileOfSize(4 * 1024 * 1024 + 1)), { message: "No se pudo preparar la foto. Prueba con otra en JPG o PNG." });
+    await assert.rejects(h.shrinkImage(fileOfSize(4 * 1024 * 1024 + 1)), { message: "No se pudo preparar la foto. Pruebe con otra en JPG o PNG." });
     assert.equal(h.closed(), !options.decodeFails);
   });
 }
@@ -100,7 +100,7 @@ test("si la foto reducida pasa de 4 MB se codifica otra vez con menos calidad", 
   assert.equal(result.size, 1000);
   assert.deepEqual(h.events.filter(e => e[0] === "encode").map(e => e[4]), [0.88, 0.7]);
   const heavy = imageHarness({ sizes: [big, big] });
-  await assert.rejects(heavy.shrinkImage(fileOfSize(4 * 1024 * 1024 + 1)), { message: "No se pudo preparar la foto. Prueba con otra en JPG o PNG." });
+  await assert.rejects(heavy.shrinkImage(fileOfSize(4 * 1024 * 1024 + 1)), { message: "No se pudo preparar la foto. Pruebe con otra en JPG o PNG." });
 });
 
 function nodes(tree) {
@@ -168,7 +168,7 @@ for (const gallery of [false, true]) {
     assert.equal(nodes(h.render()).find(n => n.props?.type === "file").props.disabled, false);
   });
 
-  for (const message of ["La foto pesa más de 25 MB.", "No se pudo preparar la foto. Prueba con otra en JPG o PNG.", "network failure"]) {
+  for (const message of ["La foto pesa más de 25 MB.", "No se pudo preparar la foto. Pruebe con otra en JPG o PNG.", "network failure"]) {
     test(`${gallery ? "GalleryManager" : "PhotoPicker"} muestra error seguro y limpia estado: ${message}`, async () => {
       const network = message === "network failure";
       const h = uiHarness(gallery, async file => {
@@ -178,7 +178,7 @@ for (const gallery of [false, true]) {
       h.input.props.onChange({ target: { files: [fileOfSize(100)] } });
       await Promise.all(h.jobs);
       const tree = h.render();
-      assert.equal(nodes(tree).find(n => n.props?.role === "alert").props.children, network ? "No se pudo guardar la foto. Inténtalo de nuevo." : message);
+      assert.equal(nodes(tree).find(n => n.props?.role === "alert").props.children, network ? "No se pudo guardar la foto. Inténtelo de nuevo." : message);
       assert.equal(h.element.value, "");
       assert.equal(nodes(tree).find(n => n.props?.type === "file").props.disabled, false);
       assert.ok(!nodes(tree).some(n => n.props?.children === "Subiendo…"));

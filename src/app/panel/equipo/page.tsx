@@ -68,7 +68,7 @@ async function TeamPageContent() {
         </Card>
         <Card className="p-5">
           <h2 className="font-medium mb-1">Añadir profesional</h2>
-          <p className="text-sm text-muted mb-4">Empieza con el mismo horario que el primero; luego puedes cambiarlo.</p>
+          <p className="text-sm text-muted mb-4">Empieza con el mismo horario que el primero; luego puede cambiarlo.</p>
           <NewBarberForm />
         </Card>
       </div>

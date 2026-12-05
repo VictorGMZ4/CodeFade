@@ -50,5 +50,5 @@ export function minPlanFor(feature: PlanFeature): PlanId {
 /** Mensaje para quien no tiene la función; null si la tiene. */
 export function featureError(shop: FeatureShop, feature: PlanFeature): string | null {
   if (hasFeature(shop, feature)) return null;
-  return `${FEATURE_LABELS[feature]} en el plan ${PLANS[minPlanFor(feature)].name} o superior. Cambia de plan en «Mi plan».`;
+  return `${FEATURE_LABELS[feature]} en el plan ${PLANS[minPlanFor(feature)].name} o superior. Cambie de plan en «Mi plan».`;
 }

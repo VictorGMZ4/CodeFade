@@ -21,7 +21,7 @@ const forms = [
 ];
 
 // Comprobamos el contrato del envío sin montar un servidor ni usar acciones reales.
-function render(file, name, props, state = { error: "Revisa los datos.", message: "Revisa los datos." }, redirect = false) {
+function render(file, name, props, state = { error: "Revise los datos.", message: "Revise los datos." }, redirect = false) {
   const calls = [], effects = [], refs = [];
   let transitioning = false;
   const react = {

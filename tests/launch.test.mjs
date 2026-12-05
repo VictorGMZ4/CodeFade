@@ -14,7 +14,8 @@ function loadModule(file, mocks = {}) {
 }
 const form = values => { const f = new FormData(); for (const [k, v] of Object.entries(values)) f.set(k, v); return f; };
 const limited = "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.";
-const generic = "Si el correo está registrado, te enviamos un enlace para crear una contraseña nueva. Revisa también la carpeta de spam.";
+const panelLimited = "Demasiados intentos. Espere unos minutos e inténtelo de nuevo.";
+const generic = "Si el correo está registrado, le enviamos un enlace para crear una contraseña nueva. Revise también la carpeta de spam.";
 function harness({ missing = false, valid = false, blocked = "", trialEndsAt = new Date(Date.now() + 86400000) } = {}) {
   const hits = [], checks = [], tokens = [], sent = [], updates = [], comparisons = [];
   const user = { id: "u1", email: "ana@test.com", name: "Ana", passwordHash: "stored", mustChangePassword: true };
@@ -37,7 +38,7 @@ function harness({ missing = false, valid = false, blocked = "", trialEndsAt = n
     "@/lib/format": { slugify: x => x, normalizePhone: x => x, parseWhatsApp: loadModule("src/lib/format.ts").parseWhatsApp },
     "@/lib/business-types": loadModule("src/lib/business-types.ts"),
     "@/lib/reserved-slugs": loadModule("src/lib/reserved-slugs.ts"),
-    "@/lib/rate-limit": { RATE_LIMIT_MESSAGE: limited, clientIp: async () => "ip", consume: async (key, limit, window) => { checks.push([key, limit, window]); hits.push(key); return { limited: key === blocked, id: key }; }, release: async (...ids) => { for (const id of ids) hits.splice(hits.indexOf(id), 1); } },
+    "@/lib/rate-limit": { RATE_LIMIT_MESSAGE: limited, PANEL_RATE_LIMIT_MESSAGE: panelLimited, clientIp: async () => "ip", consume: async (key, limit, window) => { checks.push([key, limit, window]); hits.push(key); return { limited: key === blocked, id: key }; }, release: async (...ids) => { for (const id of ids) hits.splice(hits.indexOf(id), 1); } },
     "@/lib/notify": { sendPasswordReset: async data => sent.push(data) },
     "next/navigation": { redirect: path => { throw new Error(`REDIRECT:${path}`); } },
     "bcryptjs": { compare: async (password, hash) => { comparisons.push(hash); return valid; }, hash: require("bcryptjs").hash },
@@ -47,7 +48,7 @@ function harness({ missing = false, valid = false, blocked = "", trialEndsAt = n
 }
 const loginForm = () => form({ email: "ana@test.com", password: "incorrecta" });
 for (const blocked of ["login:email-ip:ana@test.com:ip", "login:email:ana@test.com", "login:ip:ip"]) test(`Login bloquea ${blocked} antes de comparar`, async () => {
-  const h = harness({ blocked }); assert.equal((await h.api.login(undefined, loginForm())).message, limited); assert.equal(h.comparisons.length, 0); assert.deepEqual(h.hits, []);
+  const h = harness({ blocked }); assert.equal((await h.api.login(undefined, loginForm())).message, panelLimited); assert.equal(h.comparisons.length, 0); assert.deepEqual(h.hits, []);
 });
 test("Login solo cuenta fallos y usa hash ficticio para cuentas inexistentes", async () => {
   for (const missing of [false, true]) { const h = harness({ missing }); await h.api.login(undefined, loginForm()); assert.deepEqual(h.hits, ["login:email-ip:ana@test.com:ip", "login:email:ana@test.com", "login:ip:ip"]); assert.equal(h.comparisons.length, 1); if (missing) assert.notEqual(h.comparisons[0], "stored"); assert.deepEqual(h.checks, [["login:email-ip:ana@test.com:ip", 5, 900000], ["login:email:ana@test.com", 30, 900000], ["login:ip:ip", 20, 900000]]); }
@@ -55,7 +56,7 @@ test("Login solo cuenta fallos y usa hash ficticio para cuentas inexistentes", a
 });
 test("Registro limita los envíos válidos por IP", async () => {
   const values = { businessType: "SPA", shopName: "Spa", name: "Ana", email: "ana@test.com", password: "password123", timezone: "America/Bogota", currency: "COP", countryCode: "57", privacy: "on", phone: "3001234567" };
-  const h = harness({ blocked: "signup:ip:ip" }); assert.equal((await h.api.signup(undefined, form(values))).message, limited); assert.deepEqual(h.checks[0], ["signup:ip:ip", 5, 3600000]); assert.deepEqual(h.hits, ["signup:ip:ip"]);
+  const h = harness({ blocked: "signup:ip:ip" }); assert.equal((await h.api.signup(undefined, form(values))).message, panelLimited); assert.deepEqual(h.checks[0], ["signup:ip:ip", 5, 3600000]); assert.deepEqual(h.hits, ["signup:ip:ip"]);
   const allowed = harness(); await allowed.api.signup(undefined, form(values)); assert.deepEqual(allowed.hits, ["signup:ip:ip"]);
 });
 test("Reservas cuentan cada envío validado y bloquean por IP", async () => {
@@ -91,7 +92,7 @@ test("Restablecer rechaza enlaces ausentes, caducados, usados y contraseñas inv
   const h = harness(); await h.api.requestPasswordReset(undefined, form({ email: "ana@test.com" })); const token = h.sent[0].url.split("/").at(-1);
   for (const [password, confirmation] of [["short", "short"], ["x".repeat(101), "x".repeat(101)], ["valida123", "distinta123"]]) assert.ok((await h.api.resetPassword(token, undefined, form({ password, confirmation }))).errors);
   h.tokens[0].expiresAt = new Date(0);
-  for (const value of [token, "inexistente"]) assert.equal((await h.api.resetPassword(value, undefined, form({ password: "nueva1234", confirmation: "nueva1234" }))).message, "Este enlace ya no es válido. Pide uno nuevo.");
+  for (const value of [token, "inexistente"]) assert.equal((await h.api.resetPassword(value, undefined, form({ password: "nueva1234", confirmation: "nueva1234" }))).message, "Este enlace ya no es válido. Pida uno nuevo.");
   assert.equal(h.updates.length, 0);
 });
 
@@ -144,13 +145,13 @@ test("Reservar y registrarse exigen aceptar el aviso de privacidad", async () =>
   const booking = await h.booking.book("shop", undefined, form({ serviceId: "s", start: "2026-12-01T12:00:00Z", name: "Ana", phone: "3001234567" }));
   assert.equal(booking.errors?.privacy?.[0], "Acepta el aviso de privacidad para reservar.");
   const signup = await h.api.signup(undefined, form({ businessType: "SPA", shopName: "Spa", name: "Ana", email: "ana@test.com", password: "password123", timezone: "America/Bogota", currency: "COP", countryCode: "57" }));
-  assert.equal(signup.errors?.privacy?.[0], "Acepta el aviso de privacidad para crear la cuenta.");
+  assert.equal(signup.errors?.privacy?.[0], "Acepte el aviso de privacidad para crear la cuenta.");
 });
 
 test("Registro exige el WhatsApp del dueño", async () => {
   const h = harness();
   const values = { businessType: "SPA", shopName: "Spa", name: "Ana", email: "ana@test.com", password: "password123", timezone: "America/Bogota", currency: "COP", countryCode: "57", privacy: "on" };
-  assert.equal((await h.api.signup(undefined, form(values))).errors?.phone?.[0], "Escribe el WhatsApp donde recibirá los avisos de reservas.");
+  assert.equal((await h.api.signup(undefined, form(values))).errors?.phone?.[0], "Escriba el WhatsApp donde recibirá los avisos de reservas.");
   assert.equal((await h.api.signup(undefined, form({ ...values, phone: "12" }))).errors?.phone?.[0], "Número no válido.");
 });
 
