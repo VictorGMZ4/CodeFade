@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { readSession } from "@/lib/session";
 import { isAdminEmail } from "@/lib/admin";
+import { featureShop, hasFeature } from "@/lib/plan-features";
 
 /** Usuario autenticado o null. Se memoiza por petición. */
 export const getUser = cache(async () => {
@@ -26,13 +27,18 @@ export const requireShop = cache(async () => {
   if (!user) redirect("/ingresar");
   if (user.mustChangePassword) redirect("/cambiar-contrasena");
 
-  // Una sola consulta: el negocio y, si lo hay, el profesional vinculado al usuario.
-  const membership = await db.membership.findFirst({
+  // Cargar cada negocio con el profesional vinculado al usuario, si lo hay.
+  const memberships = await db.membership.findMany({
     where: { userId: user.id },
     include: { shop: { include: { barbers: { where: { userId: user.id }, select: { id: true, phone: true, active: true }, take: 1 } } } },
     orderBy: { shop: { createdAt: "asc" } },
   });
-  if (!membership) redirect("/registro");
+  if (!memberships.length) redirect("/registro");
+
+  const membership = memberships.find(({ role, shop }) =>
+    role === "OWNER" || hasFeature(featureShop(shop), "staffAccess")
+  );
+  if (!membership) redirect("/acceso-pausado");
 
   const { barbers, ...shop } = membership.shop;
   const barber = barbers[0] ?? null;

@@ -90,6 +90,26 @@ test("El aviso se guarda sin cuenta vinculada y el fallo de WhatsApp queda conte
   await assert.doesNotReject(callback);
 });
 
+test("El profesional STAFF en pausa no recibe datos del cliente por push ni WhatsApp", async () => {
+  let callback;
+  const sent = [];
+  const api = load("src/lib/barber-notifications.ts", {
+    "server-only": {}, "next/server": { after: fn => { callback = fn; } },
+    "@/lib/notify": { sendBarberNotice: async () => { sent.push("WhatsApp"); } },
+    "@/lib/push": { sendPushToUser: async () => { sent.push("push"); } },
+    "@/lib/db": { db: {
+      notification: { create: async () => {} },
+      barber: { findUnique: async () => ({ userId: "prof", phone: "+573001234567" }) },
+      membership: { findUnique: async ({ where }) =>
+        ({ role: where.userId_shopId.userId === "prof" && where.userId_shopId.shopId === shop.id ? "STAFF" : "OWNER" }) },
+      appointment: { findUnique: async () => ({ shop: { ...shop, plan: "BASICO" }, customer: { name: "Laura" }, service: { name: "Corte" }, startsAt: new Date() }) },
+    } },
+  });
+  await api.notifyBarber({ id: "cita", shopId: shop.id, barberId: "barbero" }, "NEW_BOOKING");
+  await callback();
+  assert.deepEqual(sent, []);
+});
+
 for (const phone of [null, "+573001234567"]) {
   test(`El push llega al profesional aunque WhatsApp falle o no exista: phone=${phone ?? "ninguno"}`, async () => {
     let callback;

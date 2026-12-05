@@ -86,7 +86,7 @@ test("Todos los agregados SQL parametrizan barbería y barbero STAFF; sin víncu
   const m = load("src/lib/metrics.ts", db);
   const period = m.resolvePeriod({ periodo: "hoy" }, zone, new Date("2026-11-05T12:00Z"));
   const staff = { shop: { id: "shop", timezone: zone }, isOwner: false, barberId: "mine" };
-  await m.getMetrics(staff, { barbero: "other' OR true --" }, period);
+  await m.getMetrics(staff, { barbero: "other' OR true --" }, period, { full: true });
   assert.equal(queries.length, 6);
   for (const q of queries) {
     assert.match(q.text, /a\."shopId" = \$\d+/);
@@ -94,6 +94,32 @@ test("Todos los agregados SQL parametrizan barbería y barbero STAFF; sin víncu
     assert.ok(q.values.includes("shop")); assert.ok(q.values.includes("mine"));
     assert.ok(!q.values.includes("other' OR true --"));
   }
-  await assert.rejects(m.getMetrics({ ...staff, barberId: null }, {}, period), /no está vinculada/);
+  await assert.rejects(m.getMetrics({ ...staff, barberId: null }, {}, period, { full: true }), /no está vinculada/);
   assert.equal(queries.length, 6);
+});
+
+test("Equipo consulta solo el periodo actual y omite los ingresos por profesional", async () => {
+  const consultas = [];
+  let inicioAusencias;
+  const db = {
+    barber: { findMany: async () => [{ id: "a", name: "Ana", active: true, workingHours: [] }] },
+    timeOff: { findMany: async ({ where }) => { inicioAusencias = where.endsAt.gt; return []; } },
+    $queryRaw: async consulta => {
+      consultas.push(consulta);
+      return consulta.text.includes('"newCustomers"') ? [{ minutes: 0 }] : [];
+    },
+  };
+  const m = load("src/lib/metrics.ts", db);
+  const periodo = m.resolvePeriod({ periodo: "hoy" }, zone, new Date("2026-11-05T12:00Z"));
+  const contexto = { shop: { id: "shop", timezone: zone }, isOwner: true, barberId: null };
+  const datos = await m.getMetrics(contexto, {}, periodo, { full: false });
+  assert.equal(consultas.length, 4);
+  for (const consulta of consultas) {
+    assert.ok(consulta.values.includes(periodo.start));
+    assert.ok(!consulta.values.includes(periodo.previous.start));
+    assert.doesNotMatch(consulta.text, /GROUP BY a\."barberId"/);
+  }
+  assert.equal(inicioAusencias, periodo.start);
+  assert.equal(datos.previous, null);
+  assert.equal(datos.revenue.length, 0);
 });

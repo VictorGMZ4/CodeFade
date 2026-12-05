@@ -73,7 +73,7 @@ async function all<T extends readonly unknown[]>(tasks: { [K in keyof T]: () => 
 }
 type Summary = { reservations: number; online: number; manual: number; completed: number; booked: number; noShow: number; cancelled: number; total: number; revenue: number; expected: number; minutes: number; customers: number; newCustomers: number };
 type Daily = { day: string; completed: number; booked: number; noShow: number };
-export async function getMetrics(context: Context, params: MetricsParams, period: ReturnType<typeof resolvePeriod>) {
+export async function getMetrics(context: Context, params: MetricsParams, period: ReturnType<typeof resolvePeriod>, { full }: { full: boolean }) {
   const barberId = metricsBarber(context, params.barbero);
   if (barberId === "") throw new Error("Su cuenta no está vinculada a ningún profesional. Pídaselo al dueño.");
   const scope = Prisma.sql`a."shopId" = ${context.shop.id} ${barberId === null ? Prisma.empty : Prisma.sql`AND a."barberId" = ${barberId}`}`;
@@ -82,7 +82,7 @@ export async function getMetrics(context: Context, params: MetricsParams, period
   const selected = { shopId: context.shop.id, ...(barberId === null ? {} : { id: barberId }) };
   const [barbers, off] = await all([
     () => db.barber.findMany({ where: selected, select: { id: true, name: true, active: true, workingHours: true }, orderBy: { name: "asc" } }),
-    () => db.timeOff.findMany({ where: { barber: { ...selected, active: true }, startsAt: { lt: period.end }, endsAt: { gt: period.previous.start } }, select: { barberId: true, startsAt: true, endsAt: true } }),
+    () => db.timeOff.findMany({ where: { barber: { ...selected, active: true }, startsAt: { lt: period.end }, endsAt: { gt: full ? period.previous.start : period.start } }, select: { barberId: true, startsAt: true, endsAt: true } }),
   ] as const);
   const hours = barbers.filter(b => b.active).flatMap(b => b.workingHours);
   async function summarize(range: ReturnType<typeof dateRange>) {
@@ -110,7 +110,10 @@ export async function getMetrics(context: Context, params: MetricsParams, period
     const available = workingMinutes(range.from, range.to, context.shop.timezone, hours, off);
     return { ...row, available, occupancy: occupancy(row.minutes, available) };
   }
-  const [current, previous] = await all([() => summarize(period), () => summarize(period.previous)] as const);
+  const [current, previous] = await all([
+    () => summarize(period),
+    async () => full ? summarize(period.previous) : null,
+  ] as const);
   const inPeriod = Prisma.sql`${scope} AND a."startsAt" >= ${period.start} AND a."startsAt" < ${period.end}`;
   // Prisma guarda timestamp sin zona en UTC; primero lo interpretamos como UTC.
   const localStart = Prisma.sql`(a."startsAt" AT TIME ZONE 'UTC' AT TIME ZONE ${context.shop.timezone})`;
@@ -135,12 +138,14 @@ export async function getMetrics(context: Context, params: MetricsParams, period
     SELECT EXTRACT(HOUR FROM ${localStart})::int AS hour, COUNT(*)::int AS count
     FROM "Appointment" a WHERE ${inPeriod} AND a.status <> 'CANCELLED' GROUP BY 1 ORDER BY 1
   `);
-  const [daily, revenue, services, hourly] = await all([dailyQuery, revenueQuery, servicesQuery, hourlyQuery] as const);
+  const [daily, revenue, services, hourly] = await all([
+    dailyQuery, async () => full ? revenueQuery() : null, servicesQuery, hourlyQuery,
+  ] as const);
   const buckets = new Map(daily.map(row => [row.day, row]));
   for (let day = period.from; day <= period.to; day = addDaysToDay(day, 1, context.shop.timezone)) {
     const key = bucketDay(day, period.days, context.shop.timezone);
     if (!buckets.has(key)) buckets.set(key, { day: key, completed: 0, booked: 0, noShow: 0 });
   }
   return { current, previous, daily: [...buckets.values()].sort((a, b) => a.day.localeCompare(b.day)),
-    revenue: barbers.map(b => ({ id: b.id, name: b.name, revenue: revenue.find(r => r.id === b.id)?.revenue ?? 0 })).sort((a, b) => b.revenue - a.revenue), services, hourly };
+    revenue: revenue === null ? [] : barbers.map(b => ({ id: b.id, name: b.name, revenue: revenue.find(r => r.id === b.id)?.revenue ?? 0 })).sort((a, b) => b.revenue - a.revenue), services, hourly };
 }

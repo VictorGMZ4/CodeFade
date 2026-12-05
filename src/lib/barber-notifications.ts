@@ -35,6 +35,14 @@ export async function notifyBarber(
         if (!data || data.shop.isDemo) return;
         const barber = await db.barber.findUnique({ where: { id: barberId } });
         if (!barber) return;
+        const plan = featureShop(data.shop);
+        if (barber.userId && !hasFeature(plan, "staffAccess")) {
+          const membership = await db.membership.findUnique({
+            where: { userId_shopId: { userId: barber.userId, shopId: appointment.shopId } },
+            select: { role: true },
+          });
+          if (membership?.role === "STAFF") return;
+        }
         const notice = {
           type, customerName: data.customer.name, serviceName: data.service.name,
           startsAt: noticeStartsAt ?? data.startsAt, previousStartsAt: options.previousStartsAt,
@@ -42,8 +50,8 @@ export async function notifyBarber(
         };
         await Promise.all([
           (async () => {
-            // El WhatsApp al profesional depende del plan; el aviso del panel y el push no.
-            if (!barber.phone || !hasFeature(featureShop(data.shop), "staffWhatsApp")) return;
+            // El envío por WhatsApp requiere además que el plan incluya ese canal.
+            if (!barber.phone || !hasFeature(plan, "staffWhatsApp")) return;
             try {
               await sendBarberNotice({ ...notice, barberName: barber.name, barberPhone: barber.phone });
             } catch {

@@ -52,20 +52,21 @@ async function MetricsContent({ searchParams }: Props) {
     {!full && <PlanUpsell message={featureError(plan, "metricsFull") ?? ""} />}
   </form>;
   if (error || !period) return <><PageTitle title="Métricas del negocio" />{filters}<Notice tone="error">{error}</Notice></>;
-  const data = await getMetrics(context, params, period);
-  const c = data.current, p = data.previous;
+  const data = await getMetrics(context, params, period, { full });
+  const c = data.current;
   const money = (n: number) => formatPrice(n, context.shop.currency);
   // La comparación con el periodo anterior es parte de las métricas completas.
-  const compare = (now: number | null, before: number | null) => (full ? comparison(now, before) : undefined);
+  const comparar = (campo: "reservations" | "revenue" | "occupancy" | "newCustomers") =>
+    data.previous ? comparison(c[campo], data.previous[campo]) : undefined;
   const cards = [
-    { label: "Reservas", value: c.reservations, detail: `${c.online} online · ${count(c.manual, "manual", "manuales")}`, change: compare(c.reservations, p.reservations) },
-    { label: "Ingresos realizados", value: money(c.revenue), detail: count(c.completed, "cita atendida", "citas atendidas"), change: compare(c.revenue, p.revenue) },
+    { label: "Reservas", value: c.reservations, detail: `${c.online} online · ${count(c.manual, "manual", "manuales")}`, change: comparar("reservations") },
+    { label: "Ingresos realizados", value: money(c.revenue), detail: count(c.completed, "cita atendida", "citas atendidas"), change: comparar("revenue") },
     { label: "Ingresos previstos", value: money(c.expected), detail: count(c.booked, "cita pendiente", "citas pendientes") },
     { label: "Ticket promedio", value: c.completed ? money(Math.round(c.revenue / c.completed)) : "—", detail: "Por cita atendida" },
     { label: "No vino", value: c.noShow, detail: `${percentage(c.noShow, c.completed + c.noShow)} de atendidas + no vino` },
     { label: "Cancelaciones", value: c.cancelled, detail: `${percentage(c.cancelled, c.total)} de todas las citas` },
-    { label: "Ocupación", value: c.occupancy === null ? "—" : `${Math.round(c.occupancy)}%`, detail: `${Math.round(c.minutes)} min de citas / ${Math.round(c.available)} min de trabajo`, change: compare(c.occupancy, p.occupancy) },
-    { label: "Clientes nuevos", value: c.newCustomers, detail: count(c.customers - c.newCustomers, "recurrente", "recurrentes"), change: compare(c.newCustomers, p.newCustomers) },
+    { label: "Ocupación", value: c.occupancy === null ? "—" : `${Math.round(c.occupancy)}%`, detail: `${Math.round(c.minutes)} min de citas / ${Math.round(c.available)} min de trabajo`, change: comparar("occupancy") },
+    { label: "Clientes nuevos", value: c.newCustomers, detail: count(c.customers - c.newCustomers, "recurrente", "recurrentes"), change: comparar("newCustomers") },
   ];
   return <>
     <PageTitle title="Métricas del negocio" description={`Fechas en ${context.shop.timezone}`} />

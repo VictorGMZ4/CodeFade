@@ -1,8 +1,21 @@
 import type { PlanId } from "@/lib/billing";
 
-// Lo que incluye cada plan, para la página de precios y la portada. Debe
-// coincidir con src/lib/plan-features.ts (qué se bloquea de verdad en la app):
-// si cambias una, cambia la otra.
+import { PLAN_FEATURE_IDS, PLAN_FEATURES, type PlanFeature } from "@/lib/plan-features";
+
+export const FEATURE_LINES: Record<PlanFeature, string[]> = {
+  customerNotes: ["Notas por cliente"],
+  gallery: ["Galería de trabajos"],
+  staffAccess: ["Acceso propio para cada profesional"],
+  staffWhatsApp: ["Aviso por WhatsApp de cada reserva al profesional"],
+  metrics: ["Métricas de hoy y de la semana"],
+  metricsFull: ["Métricas completas: mes, fechas y por profesional", "Comparación con el periodo anterior"],
+};
+
+function lineasAdicionales(plan: PlanId, anterior: PlanId): string[] {
+  return PLAN_FEATURE_IDS
+    .filter(funcion => PLAN_FEATURES[plan].includes(funcion) && !PLAN_FEATURES[anterior].includes(funcion))
+    .flatMap(funcion => FEATURE_LINES[funcion]);
+}
 
 export type PlanContent = {
   /** Para quién es el plan. */
@@ -26,20 +39,11 @@ export const PLAN_CONTENT: Record<PlanId, PlanContent> = {
   EQUIPO: {
     audience: "Para negocios con equipo",
     base: "Todo lo de Básico, más:",
-    includes: [
-      "Notas por cliente",
-      "Galería de trabajos",
-      "Acceso propio para cada profesional",
-      "Aviso por WhatsApp de cada reserva al profesional",
-      "Métricas de hoy y de la semana",
-    ],
+    includes: lineasAdicionales("EQUIPO", "BASICO"),
   },
   PRO: {
     audience: "Para negocios que crecen",
     base: "Todo lo de Equipo, más:",
-    includes: [
-      "Métricas completas: mes, fechas y por profesional",
-      "Comparación con el periodo anterior",
-    ],
+    includes: lineasAdicionales("PRO", "EQUIPO"),
   },
 };

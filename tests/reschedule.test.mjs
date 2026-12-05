@@ -223,7 +223,7 @@ test("Cada aviso muestra la hora que tenía al crearse, aunque la cita cambie de
   assert.equal(items[0].appointmentTime, "10:00");
 });
 
-test("En Básico pagado no se envía WhatsApp al profesional, pero sí el aviso del panel y el push", async () => {
+test("En Básico pagado el dueño conserva el aviso del panel y el push", async () => {
   let callback, saved, whatsapp = 0, pushed = 0;
   const basicoShop = { ...shop, plan: "BASICO", paidUntil: new Date("2999-01-01") };
   const api = load("src/lib/barber-notifications.ts", {
@@ -233,6 +233,7 @@ test("En Básico pagado no se envía WhatsApp al profesional, pero sí el aviso 
     "@/lib/db": { db: {
       notification: { create: async ({ data }) => { saved = data; } },
       barber: { findUnique: async () => ({ name: "Camilo", phone: "+573001234567", userId: "user" }) },
+      membership: { findUnique: async () => ({ role: "OWNER" }) },
       appointment: { findUnique: async () => ({ ...appointment, shop: basicoShop, customer: { name: "Ana" }, service: { name: "Corte" } }) },
     } },
   });

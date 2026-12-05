@@ -121,24 +121,74 @@ test("Precio admite el máximo Int de Postgres y comunica su desbordamiento", as
   assert.equal((await panel().saveService(undefined, form({ name: "Corte", durationMin: "30", price: "21474836,48" }))).errors.price[0], "Precio demasiado alto.");
 });
 
-test("El profesional inactivo pierde el vínculo, el dueño lo conserva", async () => {
-  for (const role of ["STAFF", "OWNER"]) {
-    const api = load("src/lib/auth.ts", {
+function sesionConMembresias(...memberships) {
+  return load("src/lib/auth.ts", {
       "server-only": {}, "react": { cache: (fn) => fn }, "next/navigation": { redirect },
       "@/lib/session": { readSession: async () => ({ userId: "user", version: 1 }) },
       "@/lib/db": { db: {
         user: { findUnique: async () => ({ id: "user", sessionVersion: 1 }) },
-        membership: { findFirst: async () => ({ role, shopId: "shop", shop: { ...owner.shop, barbers: [{ id: "barber", phone: "", active: false }] } }) },
+        membership: { findMany: async ({ where, orderBy }) => {
+          assert.equal(where.userId, "user");
+          assert.equal(orderBy.shop.createdAt, "asc");
+          return memberships;
+        } },
       } },
-    });
+  });
+}
+
+function sesionDeNegocio(role, shop) {
+  return sesionConMembresias({ role, shop });
+}
+
+const vigente = new Date("2999-01-01");
+const negocioBasico = { ...owner.shop, plan: "BASICO", paidUntil: vigente, trialEndsAt: null, barbers: [] };
+
+test("El panel abre el primer negocio accesible y usa el profesional de ese negocio", async () => {
+  const paused = { role: "STAFF", shop: negocioBasico };
+  const owner = { role: "OWNER", shop: { ...negocioBasico, id: "propio" } };
+  const staff = { role: "STAFF", shop: { ...negocioBasico, id: "equipo", plan: "EQUIPO", barbers: [{ id: "prof", active: true }] } };
+  for (const [first, second] of [[staff, owner], [owner, staff]]) {
+    const context = await sesionConMembresias(paused, first, second).requireShop();
+    assert.equal(context.shop.id, first.shop.id);
+    assert.equal(context.role, first.role);
+    assert.equal(context.barberId, first === staff ? "prof" : null);
+  }
+});
+
+test("Sin membresías el panel redirige al registro", async () => {
+  await assert.rejects(sesionConMembresias().requireShop(), { message: "REDIRECT:/registro" });
+});
+
+test("El profesional inactivo pierde el vínculo, el dueño lo conserva", async () => {
+  for (const role of ["STAFF", "OWNER"]) {
+    const api = sesionDeNegocio(role, { ...negocioBasico, plan: "EQUIPO", barbers: [{ id: "barber", phone: "", active: false }] });
     assert.equal((await api.requireShop()).barberId, role === "OWNER" ? "barber" : null);
   }
+});
+
+test("STAFF en Básico pagado o vencido queda en pausa y recupera acceso al subir a Equipo", async () => {
+  for (const paidUntil of [vigente, new Date(0)]) {
+    const negocio = { ...negocioBasico, paidUntil };
+    const api = sesionDeNegocio("STAFF", negocio);
+    await assert.rejects(api.requireShop(), { message: "REDIRECT:/acceso-pausado" });
+    negocio.plan = "EQUIPO";
+    negocio.paidUntil = vigente;
+    assert.equal((await api.requireShop()).role, "STAFF");
+  }
+});
+
+test("STAFF puede entrar durante la prueba o en demo y OWNER conserva su acceso en Básico", async () => {
+  for (const estado of [{ trialEndsAt: vigente }, { isDemo: true }]) {
+    const api = sesionDeNegocio("STAFF", { ...negocioBasico, paidUntil: null, ...estado });
+    assert.equal((await api.requireShop()).role, "STAFF");
+  }
+  assert.equal((await sesionDeNegocio("OWNER", negocioBasico).requireOwner()).isOwner, true);
 });
 
 const settings = { businessType: "BARBERIA", name: "Negocio", slug: "negocio", slotMinutes: "15", leadTimeMinutes: "60", bookingWindowDays: "15", reminderHours: "24" };
 const registration = { businessType: "BARBERIA", shopName: "Demo", name: "Ana", email: "ana@example.com", password: "personal123", timezone: "America/Bogota", currency: "COP", countryCode: "57", privacy: "on", phone: "3001234567" };
 test("Los enlaces reservados se rechazan en ajustes y reciben sufijo al registrar", async () => {
-  for (const slug of ["demo", "privacidad", "recuperar", "restablecer", "completar-whatsapp", "cambiar-contrasena"]) {
+  for (const slug of ["demo", "privacidad", "recuperar", "restablecer", "completar-whatsapp", "cambiar-contrasena", "acceso-pausado"]) {
     assert.ok((await panel().saveSettings(undefined, form({ ...settings, slug }))).errors.slug);
     let saved;
     const api = auth({ shop: { findUnique: async () => null }, user: { findUnique: async () => null, create: async ({ data }) => { saved = data.memberships.create.shop.create.slug; return { id: "user" }; } } });
