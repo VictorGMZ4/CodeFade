@@ -95,6 +95,9 @@ model Shop {
   address           String?
   // Imágenes públicas del negocio, procesadas a WebP.
   logoUrl           String?
+  hoursReviewedAt   DateTime?
+  linkSharedAt      DateTime?
+  guideDismissedAt  DateTime?
   coverUrl          String?
   photos            ShopPhoto[]
   // Cada cuántos minutos se ofrece un turno (15 → 9:00, 9:15, 9:30...)

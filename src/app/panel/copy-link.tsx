@@ -7,7 +7,7 @@ const subscribe = () => () => {};
 const getOrigin = () => window.location.origin;
 const getServerOrigin = () => "";
 
-export function CopyLink({ url }: { url: string }) {
+export function CopyLink({ url, onSharedAction }: { url: string; onSharedAction?: () => Promise<void> }) {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -26,13 +26,19 @@ export function CopyLink({ url }: { url: string }) {
     try {
       if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
         await navigator.share({ url: full });
-        return;
+      } else {
+        await navigator.clipboard.writeText(full);
+        setCopied(true);
+        timer.current = setTimeout(() => setCopied(false), 1800);
       }
-      await navigator.clipboard.writeText(full);
-      setCopied(true);
-      timer.current = setTimeout(() => setCopied(false), 1800);
     } catch (failure) {
       if (!(failure instanceof Error && failure.name === "AbortError")) setError("No se pudo compartir. Seleccione y copie el enlace manualmente.");
+      return;
+    }
+    try {
+      await onSharedAction?.();
+    } catch {
+      setError("Se compartió el enlace. Compártalo de nuevo para guardar el avance de la guía.");
     }
   };
 

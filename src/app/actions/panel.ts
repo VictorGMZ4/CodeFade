@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import * as z from "zod";
-import { requireShop } from "@/lib/auth";
+import { requireOwner, requireShop } from "@/lib/auth";
 import { db, isOverlapError } from "@/lib/db";
 import { barberLimitError, billingStatus } from "@/lib/billing";
 import { BUSINESS_TYPES } from "@/lib/business-types";
@@ -22,6 +22,18 @@ const MAX_TIME_OFF_DAYS = 366;
 
 export type FormResult = { ok?: boolean; error?: string; errors?: Record<string, string[] | undefined> } | undefined;
 const IdSchema = z.string().min(1).max(64);
+
+export async function markLinkShared() {
+  const { shop } = await requireOwner();
+  await db.shop.updateMany({ where: { id: shop.id, linkSharedAt: null }, data: { linkSharedAt: new Date() } });
+  // Sin revalidar: así el botón conserva «¡Copiado!»; el paso se ve hecho en la siguiente carga.
+}
+
+export async function dismissGuide() {
+  const { shop } = await requireOwner();
+  await db.shop.updateMany({ where: { id: shop.id, guideDismissedAt: null }, data: { guideDismissedAt: new Date() } });
+  revalidatePath("/panel");
+}
 
 // ── Servicios ──────────────────────────────────────────────────────────────
 
@@ -145,7 +157,11 @@ export async function updateBarber(_s: FormResult, formData: FormData): Promise<
     db.barber.update({ where: { id, shopId: shop.id }, data: profile }),
     db.workingHours.deleteMany({ where: { barberId: id } }),
     db.workingHours.createMany({ data: hours.map((h) => ({ ...h, barberId: id })) }),
+    ...(isOwner && !shop.hoursReviewedAt && hours.length > 0 ? [
+      db.shop.updateMany({ where: { id: shop.id, hoursReviewedAt: null }, data: { hoursReviewedAt: new Date() } }),
+    ] : []),
   ]);
+  if (isOwner) revalidatePath("/panel");
   revalidatePath("/panel/equipo");
   revalidatePath(`/panel/equipo/${id}`);
   return { ok: true };

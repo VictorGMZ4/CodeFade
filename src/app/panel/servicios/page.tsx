@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/skeleton";
 import { setServiceActive } from "@/app/actions/panel";
@@ -31,11 +32,11 @@ async function ServicesPageContent({ searchParams }: PageProps<"/panel/servicios
     <>
       <PageTitle title="Servicios" description="Lo que sus clientes pueden reservar." />
 
-      {bienvenida && services.length === 0 && (
+      {bienvenida && services.length === 0 && shop.guideDismissedAt === null && (
         <div className="mb-6">
           <Notice>
-            ¡Listo! Ya creamos su negocio con un horario de lunes a sábado. Empiece añadiendo sus servicios con su
-            duración y precio.
+            Añada su primer servicio aquí. Puede continuar con los demás pasos en la{" "}
+            <Link href="/panel" className="underline">guía de la agenda</Link>.
           </Notice>
         </div>
       )}

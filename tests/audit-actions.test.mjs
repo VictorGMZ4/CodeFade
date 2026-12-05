@@ -26,6 +26,45 @@ function panel(db = {}, extra = {}) {
   });
 }
 function form(values) { const result = new FormData(); for (const [key, value] of Object.entries(values)) result.set(key, value); return result; }
+
+test("Solo el dueño puede registrar el enlace u ocultar la guía de su negocio", async () => {
+  for (const [action, field] of [["markLinkShared", "linkSharedAt"], ["dismissGuide", "guideDismissedAt"]]) {
+    let writes = 0;
+    const paths = [];
+    const db = { shop: { updateMany: async ({ where, data }) => {
+      assert.equal(where.id, owner.shop.id);
+      assert.equal(where[field], null);
+      assert.ok(data[field] instanceof Date);
+      writes++;
+    } } };
+    const run = (requireOwner) => panel(db, {
+      "@/lib/auth": { requireOwner }, "next/cache": { revalidatePath: path => paths.push(path) },
+    })[action]();
+    await assert.rejects(run(async () => redirect("/panel")), /REDIRECT/);
+    await run(async () => owner);
+    assert.equal(writes, 1);
+    // Al copiar no se recarga la agenda, para no borrar la confirmación «¡Copiado!».
+    assert.deepEqual(paths, action === "dismissGuide" ? ["/panel"] : []);
+  }
+});
+
+test("Guardar el horario registra la revisión en la misma transacción solo para el dueño y con alguna franja", async () => {
+  for (const [isOwner, withHours] of [[false, true], [true, true], [true, false]]) {
+    const db = {
+      barber: { findFirst: async ({ where }) => where.shopId === owner.shop.id && { active: true }, update: () => "perfil" },
+      workingHours: { deleteMany: () => "borrar", createMany: () => "horario" },
+      shop: { updateMany: ({ where, data }) => {
+        assert.equal(where.id, owner.shop.id);
+        assert.equal(where.hoursReviewedAt, null);
+        assert.ok(data.hoursReviewedAt instanceof Date);
+        return "revisión";
+      } },
+      $transaction: async ops => assert.deepEqual(Array.from(ops), isOwner && withHours ? ["perfil", "borrar", "horario", "revisión"] : ["perfil", "borrar", "horario"]),
+    };
+    const api = panel(db, { "@/lib/auth": { requireShop: async () => ({ ...owner, isOwner }) } });
+    assert.equal((await api.updateBarber(undefined, form({ id: "barber", name: "Ana", phone: "3001234567", ...(withHours ? { "on-1": "on", "start-1": "09:00", "end-1": "18:00" } : {}) }))).ok, true);
+  }
+});
 const password = () => form({ password: "personal123", confirmation: "personal123", current: "actual123" });
 test("Cambiar y restablecer liberan intentos solo al guardar", async () => {
   for (const operation of ["changePassword", "resetPassword"]) {

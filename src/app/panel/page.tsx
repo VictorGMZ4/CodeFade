@@ -4,6 +4,9 @@ import { PageSkeleton } from "@/components/skeleton";
 import { Notice } from "@/components/ui";
 import { requireShop } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { featureShop } from "@/lib/plan-features";
+import { onboarding } from "@/lib/onboarding";
+import { OnboardingGuide } from "./onboarding-guide";
 import { isValidDay, localDay } from "@/lib/time";
 import { countByDay, parseView, type CalendarProps } from "./agenda/calendar";
 import { getAgendaData, type AgendaData } from "./agenda/data";
@@ -28,14 +31,29 @@ async function AgendaPageContent({ searchParams }: PageProps<"/panel">) {
   const day = typeof params.dia === "string" && isValidDay(params.dia) ? params.dia : today;
   const view = parseView(params.vista);
   const barberFilter = isOwner ? (typeof params.barbero === "string" ? params.barbero : null) : barberId;
-  const [barbers, data, serviceCount] = await Promise.all([
+  const checkGuide = isOwner && shop.guideDismissedAt === null;
+  const [barbers, data, serviceCount, onlineBooking] = await Promise.all([
     isOwner ? db.barber.findMany({ where: { shopId: shop.id, active: true }, orderBy: { createdAt: "asc" } }) : Promise.resolve([]),
     getAgendaData(shop.id, barberFilter, day, view, tz),
-    view === "dia" ? db.service.count({ where: { shopId: shop.id, active: true } }) : Promise.resolve(0),
+    view === "dia" || checkGuide ? db.service.count({ where: { shopId: shop.id, active: true } }) : 0,
+    checkGuide && !shop.linkSharedAt
+      ? db.appointment.findFirst({ where: { shopId: shop.id, source: "ONLINE" }, select: { id: true } })
+      : null,
   ]);
+  const hoursBarber = barberId ?? barbers[0]?.id;
+  const guide = checkGuide && onboarding({
+    ...shop, features: featureShop(shop), serviceCount, barberCount: barbers.length,
+    hoursHref: hoursBarber ? `/panel/equipo/${hoursBarber}` : "/panel/equipo",
+    hasOnlineBooking: onlineBooking !== null,
+  });
+  // Al completar todo, la guía queda cerrada para siempre y deja de consultar en cada carga.
+  if (guide && !guide.visible) {
+    await db.shop.updateMany({ where: { id: shop.id, guideDismissedAt: null }, data: { guideDismissedAt: new Date() } });
+  }
   const calendar = { day, today, tz, barberFilter };
   return (
     <>
+      {guide && guide.visible && <OnboardingGuide guide={guide} url={`${process.env.APP_URL ?? ""}/b/${shop.slug}`} />}
       {isOwner && <WhatsAppNotice names={barbers.filter(b => !b.phone).map(b => b.name)} />}
       <AgendaHeader {...calendar} view={view} />
       {view === "dia" && <DayStrip {...calendar} />}
