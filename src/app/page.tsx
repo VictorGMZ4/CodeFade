@@ -66,7 +66,12 @@ function Closing() {
   );
 }
 
-export default function Home() {
+async function AccountDeletedNotice({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
+  if ((await searchParams).cuenta !== "borrada") return null;
+  return <p role="status" className="ed-wrap py-3">Su cuenta fue borrada.</p>;
+}
+
+export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <div className={`ed ${edFont.variable} ${edTitle.variable}`}>
       <Suspense>
@@ -75,6 +80,7 @@ export default function Home() {
       <SmoothScroll />
       <EditorialHeader />
       <main>
+        <Suspense fallback={null}><AccountDeletedNotice searchParams={searchParams} /></Suspense>
         <Hero />
         <EditorialSections />
         <Closing />

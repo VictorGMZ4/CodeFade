@@ -11,6 +11,7 @@ import { requireShop } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatDayShort, formatTime, localDay } from "@/lib/time";
 import { AccessForm } from "./access-form";
+import { DeleteAccountForm } from "../../delete-account-form";
 import { featureError, featureShop } from "@/lib/plan-features";
 import { BarberForm } from "./barber-form";
 import { TimeOffForm } from "./time-off-form";
@@ -108,6 +109,10 @@ async function BarberPageContent({ params }: PageProps<"/panel/equipo/[id]">) {
       {isOwner && <Card className="p-5 mt-6">
         <h2 className="font-medium mb-4">Acceso al panel</h2>
         <AccessForm key={barber.userId ?? "sin-acceso"} barberId={barber.id} account={barber.user} isSelf={barber.userId === user.id} canLinkSelf={!barberId} createBlocked={featureError(featureShop(shop), "staffAccess")} />
+      </Card>}
+      {!isOwner && id === barberId && <Card className="p-5 mt-6">
+        <h2 className="font-medium mb-4">Su cuenta</h2>
+        <DeleteAccountForm isOwner={false} shopName={shop.name} />
       </Card>}
     </>
   );

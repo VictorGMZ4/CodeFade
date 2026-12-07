@@ -3,9 +3,10 @@ import { Suspense } from "react";
 import { removeShopCover, removeShopLogo, saveShopCover, saveShopLogo } from "@/app/actions/photos";
 import { PhotoPicker } from "@/components/photo";
 import { PageSkeleton } from "@/components/skeleton";
-import { Card, PageTitle } from "@/components/ui";
+import { buttonClass, Card, PageTitle } from "@/components/ui";
 import { requireOwner } from "@/lib/auth";
 import { CopyLink } from "../copy-link";
+import { DeleteAccountForm } from "../delete-account-form";
 import { SettingsForm } from "./settings-form";
 
 export const metadata: Metadata = { title: "Ajustes" };
@@ -66,6 +67,12 @@ async function SettingsPageContent() {
           }}
           base={base}
         />
+      </Card>
+      <Card className="p-5 mt-6 grid justify-items-start gap-4">
+        <h2 className="font-medium">Sus datos</h2>
+        <p className="text-sm text-muted">Clientes, citas, servicios, equipo y pagos en archivos que se abren en Excel.</p>
+        <a href="/panel/exportar" download className={buttonClass("secondary")}>Descargar mis datos (ZIP)</a>
+        <DeleteAccountForm isOwner shopName={shop.name} />
       </Card>
     </>
   );

@@ -5,12 +5,15 @@ import { logout } from "@/app/actions/auth";
 import { Bar } from "@/components/skeleton";
 import { requireShop } from "@/lib/auth";
 import { billingStatus } from "@/lib/billing";
+import { whatsappLink } from "@/lib/notify";
 import { InstallBanner } from "./install-banner";
 import { PanelNav } from "./nav";
 import { NotificationBell } from "./notification-bell";
 
 // El marco es estático; el nombre y la navegación se resuelven con la sesión.
 export default function PanelLayout({ children }: LayoutProps<"/panel">) {
+  const support = process.env.SUPPORT_WHATSAPP;
+  const headerLink = "press text-sm text-field-muted hover:text-field-ink rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand";
   return (
     <div className="flex-1 flex flex-col">
       <header className="sticky top-0 z-20 bg-field text-field-ink pt-[env(safe-area-inset-top)]">
@@ -25,8 +28,9 @@ export default function PanelLayout({ children }: LayoutProps<"/panel">) {
           </div>
           <div className="ml-auto md:ml-0 flex items-center gap-2">
             <Suspense fallback={null}><SessionNotices /></Suspense>
+            {support && <a href={whatsappLink(support, "Hola, necesito ayuda con AppTuServicio.")} target="_blank" rel="noopener noreferrer" className={headerLink}>Ayuda</a>}
             <form action={logout}>
-              <button className="press text-sm text-field-muted hover:text-field-ink rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand">Salir</button>
+              <button className={headerLink}>Salir</button>
             </form>
           </div>
         </div>
