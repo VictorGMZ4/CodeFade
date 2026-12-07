@@ -126,6 +126,21 @@ const PREVIEWS: Record<Preview, () => React.ReactNode> = {
       <div className="lp-preview-bars">{[40, 62, 55, 80, 70, 92, 48].map((h, i) => <span key={i} style={{ height: `${h}%` }} />)}</div>
     </>
   ),
+  return: () => (
+    <>
+      <p className="lp-ui-title">Corte de cabello</p>
+      <dl className="lp-ui-dl"><dt>Invitar a volver</dt><dd>28 días después de la visita</dd></dl>
+    </>
+  ),
+  privacy: () => (
+    <>
+      <p className="lp-ui-title">Ajustes del negocio</p>
+      <ul className="lp-ui-rows">
+        <Row left="Descargar mis datos" note="Clientes, citas, servicios, equipo y pagos" right="Excel" />
+        <Row left="Borrar mi cuenta" note="Confirmación con contraseña" right="" />
+      </ul>
+    </>
+  ),
   notice: () => (
     <>
       <p className="lp-ui-title">Avisos</p>

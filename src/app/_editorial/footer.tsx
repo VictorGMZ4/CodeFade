@@ -7,7 +7,7 @@ import { FEATURES } from "../_marketing/features";
 
 const COMPANY_LINKS = [
   { href: "/precios", label: "Precios" },
-  { href: "#preguntas", label: "Preguntas" },
+  { href: "/precios#preguntas", label: "Preguntas" },
   { href: "/b/demo", label: "Reserva de ejemplo" },
   { href: "/ingresar", label: "Ingresar" },
   { href: "/registro", label: "Crear mi negocio" },

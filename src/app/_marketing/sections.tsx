@@ -15,24 +15,30 @@ export function Points({ items }: { items: string[] }) {
   );
 }
 
+export function FeatureList({ features }: { features: typeof FEATURES }) {
+  return (
+    <ul className="lp-feature-links">
+      {features.map((f) => (
+        <li key={f.slug}>
+          <Link href={`/funciones/${f.slug}`} className="lp-feature-link ai-trigger">
+            <span className="lp-mega-icon"><MarketingIcon name={f.icon} mode="hover" /></span>
+            <span className="grid">
+              <span className="lp-mega-name">{f.name}</span>
+              <span className="lp-mega-note">{f.summary}</span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function FeatureLinks({ exclude, title = "Todo lo que incluye" }: { exclude?: string; title?: string }) {
   return (
     <section aria-labelledby="funciones-incluidas" className="lp-band-light">
       <div className="lp-wrap">
         <h2 id="funciones-incluidas" className="lp-display lp-display-md">{title}</h2>
-        <ul className="lp-feature-links">
-          {FEATURES.filter((f) => f.slug !== exclude).map((f) => (
-            <li key={f.slug}>
-              <Link href={`/funciones/${f.slug}`} className="lp-feature-link ai-trigger">
-                <span className="lp-mega-icon"><MarketingIcon name={f.icon} mode="hover" /></span>
-                <span className="grid">
-                  <span className="lp-mega-name">{f.name}</span>
-                  <span className="lp-mega-note">{f.summary}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <FeatureList features={FEATURES.filter(f => f.slug !== exclude)} />
       </div>
     </section>
   );
@@ -40,7 +46,7 @@ export function FeatureLinks({ exclude, title = "Todo lo que incluye" }: { exclu
 
 export function PageFaq({ items }: { items: [string, string][] }) {
   return (
-    <section aria-labelledby="preguntas-pagina" className="lp-wrap lp-section lp-faq">
+    <section id="preguntas" aria-labelledby="preguntas-pagina" className="lp-wrap lp-section lp-faq">
       <h2 id="preguntas-pagina" className="lp-display lp-display-md lp-faq-head">Preguntas frecuentes</h2>
       <div className="lp-faq-list">
         {items.map(([q, a]) => (

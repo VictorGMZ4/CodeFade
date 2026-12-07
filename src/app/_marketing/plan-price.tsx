@@ -18,7 +18,7 @@ export function PlanPriceSet({ plan }: { plan: PlanId }) {
               {price.percent > 0 && <s aria-label={`antes ${cop.format(price.regularPerMonth)}`}>{cop.format(price.regularPerMonth)}</s>}
             </p>
             <p className="mp-price-note">
-              {months === 1 ? "Pago mes a mes" : `Total ${cop.format(price.total)} por ${months} meses · ahorras ${cop.format(price.saving)}`}
+              {months === 1 ? "Pago mes a mes" : `Total ${cop.format(price.total)} por ${months} meses · ahorra ${cop.format(price.saving)}`}
             </p>
           </div>
         );

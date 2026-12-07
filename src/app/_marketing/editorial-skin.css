@@ -77,3 +77,11 @@
 /* El cierre «Empieza hoy» usa las clases de la portada (.ed-end, editorial.css):
    dentro de .lp sus textos vuelven a la letra y el tamaño de la portada. */
 .lp-ed .ed-end { font-family: var(--font-ed); font-size: 15px; }
+
+.lp-comparison { margin-top: 28px; overflow-x: auto; border: 1px solid var(--ed-line); border-radius: 16px; }
+.lp-comparison table { width: 100%; min-width: 36rem; border-spacing: 0; }
+.lp-comparison th, .lp-comparison td { padding: 12px 16px; border-bottom: 1px solid var(--ed-line); text-align: center; }
+.lp-comparison th:first-child { position: sticky; left: 0; width: 46%; background: var(--ed-paper); text-align: left; }
+.lp-comparison th[scope="row"] { font-weight: 500; }
+.lp-comparison thead th { background: var(--ed-paper-2); }
+#preguntas { scroll-margin-top: 90px; }

@@ -1,6 +1,6 @@
-/* Funciones en cuatro grupos (features.tsx): lista a la izquierda o arriba y
+/* Funciones en tres grupos (features.tsx): lista a la izquierda o arriba y
    una mini pantalla de la app sobre una bandeja celeste. */
-.ed-fx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.ed-fx-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
 .ed-fx-card {
   display: grid; grid-template-rows: auto 1fr; gap: 28px; padding: clamp(24px, 2.6vw, 36px);
   border: 1px solid var(--ed-line); border-radius: 22px; background: var(--ed-surface);
@@ -10,7 +10,7 @@
 .ed-fx-text { display: grid; gap: 12px; }
 .ed-fx-number { color: var(--ed-accent-ink); font-size: 12px; font-variant-numeric: tabular-nums; }
 .ed-fx-title { margin: 0; font-size: clamp(22px, 2vw, 30px); font-weight: 500; line-height: 1.1; letter-spacing: -0.015em; }
-.ed-fx-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; margin: 6px 0 0; padding: 0; list-style: none; color: var(--ed-muted); font-size: 14px; line-height: 1.45; }
+.ed-fx-list { display: grid; gap: 8px 24px; margin: 6px 0 0; padding: 0; list-style: none; color: var(--ed-muted); font-size: 14px; line-height: 1.45; }
 .ed-fx-list li { position: relative; padding-left: 22px; }
 /* Visto celeste delante de cada función */
 .ed-fx-list li::before {
@@ -68,18 +68,7 @@
 .ed-fx-agenda-row [data-kind="libre"] { border: 1px dashed var(--ed-line); color: var(--ed-muted); }
 .ed-fx-agenda-row [data-kind="pausa"] { background: var(--ed-paper-2); color: var(--ed-muted); }
 
-/* 03 · Cliente */
-.ed-fx-client-head { display: flex; align-items: center; gap: 10px; }
-.ed-fx-client-head p { margin: 0; }
-.ed-fx-client-head strong { display: block; font-size: 13px; }
-.ed-fx-client-head span { color: var(--ed-muted); font-size: 11px; }
-.ed-fx-avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--ed-accent); font-size: 11px; font-weight: 600; }
-.ed-fx-note { margin: 12px 0; padding: 8px 10px; border-radius: 8px; background: var(--ed-paper); color: var(--ed-ink); font-size: 11px; }
-.ed-fx-history { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.ed-fx-history li { display: flex; gap: 10px; padding-top: 6px; border-top: 1px solid var(--ed-line); }
-.ed-fx-history span { width: 42px; color: var(--ed-muted); font-variant-numeric: tabular-nums; }
-
-/* 04 · Métricas */
+/* 03 · Métricas */
 .ed-fx-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .ed-fx-kpis p { display: grid; gap: 2px; margin: 0; padding: 10px; border-radius: 10px; background: var(--ed-paper); }
 .ed-fx-kpis span { color: var(--ed-muted); font-size: 11px; }
@@ -95,11 +84,6 @@
 .ed-fx-card[data-fx="in"] .ed-fx-booking .ed-fx-cta { animation: ed-fx-press 420ms var(--ed-ease) 1300ms backwards; }
 .ed-fx-card[data-fx="in"] .ed-fx-toast { animation: ed-fx-drop 620ms var(--ed-ease) 300ms backwards; }
 .ed-fx-card[data-fx="in"] .ed-fx-agenda [data-new] { animation: ed-fx-pop 520ms var(--ed-ease) 950ms backwards; }
-.ed-fx-card[data-fx="in"] .ed-fx-note { animation: ed-fx-type 1300ms steps(36, end) 400ms backwards; }
-.ed-fx-card[data-fx="in"] .ed-fx-history li { animation: ed-fx-rise 480ms var(--ed-ease) backwards; }
-.ed-fx-card[data-fx="in"] .ed-fx-history li:nth-child(1) { animation-delay: 1700ms; }
-.ed-fx-card[data-fx="in"] .ed-fx-history li:nth-child(2) { animation-delay: 1820ms; }
-.ed-fx-card[data-fx="in"] .ed-fx-stack .ed-fx-screen + .ed-fx-toast { animation-delay: 2200ms; }
 .ed-fx-card[data-fx="in"] .ed-fx-kpis p { animation: ed-fx-rise 520ms var(--ed-ease) 250ms backwards; }
 .ed-fx-card[data-fx="in"] .ed-fx-kpis p + p { animation-delay: 380ms; }
 .ed-fx-card[data-fx="in"] .ed-fx-bars span { transform-origin: bottom; animation: ed-fx-grow 760ms var(--ed-ease) backwards; animation-delay: calc(450ms + var(--i, 0) * 80ms); }
@@ -108,7 +92,6 @@
 @keyframes ed-fx-press { 50% { transform: scale(0.95); } }
 @keyframes ed-fx-drop { from { opacity: 0; transform: translateY(-14px) scale(0.97); } }
 @keyframes ed-fx-pop { from { opacity: 0; transform: scale(0.88); } }
-@keyframes ed-fx-type { from { clip-path: inset(0 100% 0 0); } }
 @keyframes ed-fx-rise { from { opacity: 0; transform: translateY(8px); } }
 @keyframes ed-fx-grow { from { transform: scaleY(0); } }
 
@@ -116,6 +99,5 @@
   .ed-fx-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 480px) {
-  .ed-fx-list { grid-template-columns: minmax(0, 1fr); }
   .ed-fx-tray { min-height: 0; }
 }

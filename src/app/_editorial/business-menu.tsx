@@ -1,7 +1,8 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { Suspense, useEffect, useId, useRef, useState, type ReactNode, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { BUSINESSES } from "../_marketing/businesses";
 import { MarketingIcon } from "../_marketing/icons";
 
@@ -17,7 +18,16 @@ const GROUPS = [
 /** Espera antes de cerrar al sacar el mouse, para poder llegar al panel. */
 const CLOSE_DELAY_MS = 160;
 
-export function BusinessMenu() {
+// Igual que el menú del celular: sin la ruta todavía, se muestra sin la clave.
+export function HeaderDropdown({ children, label }: { children?: ReactNode; label: string }) {
+  return <Suspense fallback={<Dropdown label={label}>{children}</Dropdown>}><KeyedDropdown label={label}>{children}</KeyedDropdown></Suspense>;
+}
+
+function KeyedDropdown({ children, label }: { children?: ReactNode; label: string }) {
+  return <Dropdown key={usePathname()} label={label}>{children}</Dropdown>;
+}
+
+function Dropdown({ children, label }: { children?: ReactNode; label: string }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -77,26 +87,27 @@ export function BusinessMenu() {
     <div
       ref={root}
       className="ed-biz"
-      onPointerEnter={onEnter}
-      onPointerLeave={onLeave}
+      onPointerEnter={children ? undefined : onEnter}
+      onPointerLeave={children ? undefined : onLeave}
       onBlur={(e) => { if (open && !root.current?.contains(e.relatedTarget as Node | null)) setOpen(false); }}
     >
       <button ref={button} type="button" className="ed-biz-button" aria-expanded={open} aria-controls={panelId} onClick={toggle}>
-        Negocios
+        {label}
         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="ed-biz-chevron">
           <path d="m6 9 6 6 6-6" />
         </svg>
       </button>
       {/* tabIndex -1: un clic en una zona vacía del panel le deja el foco al panel
           (no al body), así el cierre por pérdida de foco no se dispara. */}
-      <div id={panelId} className="ed-biz-panel" hidden={!open} tabIndex={-1}>
-        {GROUPS.map((group) => (
+      <div id={panelId} className={`ed-biz-panel${children ? " ed-feature-panel" : ""}`} hidden={!open} tabIndex={-1}
+        onClick={e => { if ((e.target as Element).closest("a")) close(); }}>
+        {children ?? GROUPS.map((group) => (
           <div key={group.title} className="ed-biz-group">
             <p className="ed-biz-head">{group.title}</p>
             <ul>
               {BUSINESSES.filter((b) => group.slugs.includes(b.slug)).map((b) => (
                 <li key={b.slug}>
-                  <Link href={`/para/${b.slug}`} className="ed-biz-item ai-trigger" onClick={close}>
+                  <Link href={`/para/${b.slug}`} className="ed-biz-item ai-trigger">
                     <span className="ed-biz-icon"><MarketingIcon name={b.icon} size={20} mode="hover" /></span>
                     {b.name}
                   </Link>

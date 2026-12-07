@@ -98,6 +98,11 @@ body:has(.ed) { background: #eef6fc; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(11, 27, 52, 0.08), 0 30px 60px -30px rgba(11, 27, 52, 0.45);
   animation: ed-menu-in 240ms var(--ed-ease) both;
 }
+/* El panel empieza ~12px a la derecha del margen: se resta para que no se salga. */
+.ed-feature-panel { grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(840px, calc(100vw - 2 * var(--ed-gutter) - 24px)); max-height: 75dvh; overflow-y: auto; }
+@media (max-width: 960px) { .ed-feature-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ed-menu-all { grid-column: 1 / -1; border-top: 1px solid var(--ed-line); }
+.ed-menu .ed-biz-item { display: flex; gap: 10px; align-items: center; }
 .ed-biz-panel[hidden] { display: none; }
 .ed-biz-panel:focus { outline: none; }
 .ed-biz-head { margin: 0 0 8px; color: var(--ed-muted); font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
@@ -158,8 +163,7 @@ body:has(.ed) { background: #eef6fc; }
 .ed-menu-group[open] summary::after { transform: rotate(45deg); }
 .ed-menu-group ul { padding: 0 0 10px 14px; }
 .ed-bar-side .ed-menu-group a:not(.ed-pill) { min-height: 42px; font-size: 15px; color: var(--ed-muted); }
-.ed-menu-sub p { margin: 8px 0 0 14px; color: var(--ed-accent-ink); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
-.ed-menu-sub p span { color: var(--ed-muted); letter-spacing: 0; text-transform: none; }
+.ed-menu .ed-menu-sub p { margin: 8px 0 0 14px; color: var(--ed-accent-ink); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
 .ed-menu-cta { width: 100%; margin-top: 14px; }
 
 /* Insignia: una pastilla celeste que cuelga del centro de la barra */

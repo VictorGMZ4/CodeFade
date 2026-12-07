@@ -90,48 +90,17 @@
 .ed-step-number { padding-top: 7px; font-size: 11px; font-variant-numeric: tabular-nums; }
 .ed-step-title { max-width: 20ch; margin: 0; font-size: clamp(28px, 3.4vw, 52px); font-weight: 500; line-height: 1; letter-spacing: -.035em; text-transform: uppercase; }
 .ed-step-copy { max-width: 32ch; margin: 4px 0 0; color: var(--ed-muted); font-size: 13px; line-height: 1.6; }
-/* Beneficios: título centrado y las funciones en cuatro grupos (features.css). */
+/* Beneficios: título centrado y las funciones en tres grupos (features.css). */
 .ed-benefits-head { display: grid; justify-items: center; gap: 24px; margin-bottom: clamp(40px, 6vw, 80px); text-align: center; }
 .ed-benefits-title { font-size: clamp(36px, 5vw, 84px); }
 .ed-benefits-copy { max-width: 46ch; margin: 0; color: var(--ed-muted); font-size: 15px; line-height: 1.6; }
-.ed-benefits-copy em { color: var(--ed-ink); }
 
-/* Precios: los tres planes en una fila, el del medio destacado. */
-.ed-pricing-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 32px; }
-.ed-pricing-lead { margin: 0; font-size: clamp(18px, 1.8vw, 24px); }
-.ed-pricing-lead em { color: var(--ed-muted); }
-.ed-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 32px 0 28px; padding: 0; list-style: none; }
-.ed-plan { display: grid; gap: 10px; padding: 28px; border: 1px solid var(--ed-line); border-radius: 18px; background: var(--ed-surface); }
-.ed-plan[data-featured] { border-color: var(--ed-accent); box-shadow: 0 0 0 1px var(--ed-accent), 0 24px 60px -30px rgba(111, 208, 255, 0.55); }
-.ed-plan-name { margin: 0; color: var(--ed-muted); font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
-.ed-pricing-scope { margin-top: 32px; }
-.ed-pricing-scope .ed-plans { margin-top: 0; }
-.ed-plan-team { margin: 0; font-size: 14px; font-weight: 500; }
-.ed-plan { align-content: start; }
-.ed-plan-audience { margin: -4px 0 4px; color: var(--ed-muted); font-size: 13px; }
-.ed-plan-base { margin: 6px 0 0; padding-top: 14px; border-top: 1px solid var(--ed-line); font-size: 13px; font-weight: 500; }
-/* Lo que incluye: lista con visto celeste, como las funciones. */
-.ed-plan-list { display: grid; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; color: var(--ed-muted); font-size: 14px; line-height: 1.4; }
-.ed-plan-list li { position: relative; padding-left: 22px; }
-.ed-plan-list li::before {
-  content: ""; position: absolute; left: 0; top: 0.2em; width: 14px; height: 14px; border-radius: 50%;
-  background: var(--ed-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4 7.2l2 2 4-4.4' fill='none' stroke='%23061018' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat;
-}
-.ed-pricing-link { display: inline-flex; gap: 8px; font-size: 14px; text-underline-offset: 4px; }
-.ed-pricing-link:hover { color: var(--ed-accent-ink); }
-
-.ed-faq-layout { display: grid; grid-template-columns: 1fr 2fr; gap: 48px; }
-.ed-faq-list { min-width: 0; border-bottom: 1px solid var(--ed-line); }
-.ed-faq-item { border-top: 1px solid var(--ed-line); }
-.ed-faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 76px; padding-block: 24px; list-style: none; cursor: pointer; font-size: clamp(18px, 1.8vw, 26px); font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
-.ed-faq-item summary::-webkit-details-marker { display: none; }
-.ed-faq-sign { flex: 0 0 24px; text-align: center; font-size: 30px; font-weight: 400; transition: transform 240ms var(--ed-ease); }
-.ed-faq-item[open] .ed-faq-sign { transform: rotate(45deg); }
-.ed-faq-item > p { max-width: 48ch; margin: 0; padding: 0 48px 28px 0; color: var(--ed-muted); font-size: 14px; line-height: 1.6; }
+.ed-all-features { margin-top: 24px; }
+.ed-price-strip { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-block: 24px; border-block: 1px solid var(--ed-line); }
+.ed-price-strip p { margin: 0; font-size: clamp(17px, 2vw, 24px); }
 
 @media (max-width: 900px) {
   .ed-step { grid-template-columns: 36px 2fr 1fr; gap: 20px; }
-  .ed-faq-layout { grid-template-columns: 1fr 3fr; gap: 24px; }
 }
 
 @media (max-width: 720px) {
@@ -141,7 +110,6 @@
 }
 
 @media (max-width: 600px) {
-  .ed-plans { grid-template-columns: minmax(0, 1fr); }
   .ed-gallery-track { gap: 22px; }
   .ed-gallery-drag { flex-basis: 38px; }
   .ed-gallery-item { --ed-card-width: 268px; --ed-card-height: 320px; }
@@ -161,7 +129,6 @@
   .ed-step { grid-template-columns: 28px minmax(0, 1fr); gap: 18px; padding-block: 28px 36px; }
   .ed-step-title { grid-column: 2; }
   .ed-step-copy { grid-column: 2; margin: 0; }
-  .ed-faq-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

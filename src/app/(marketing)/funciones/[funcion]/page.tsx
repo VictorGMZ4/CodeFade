@@ -68,7 +68,10 @@ async function FeaturePageContent({ params }: PageProps<"/funciones/[funcion]">)
       <section aria-labelledby="detalles" className="lp-wrap lp-section">
         <div className="lp-two">
           <h2 id="detalles" className="lp-display lp-display-md">Los detalles</h2>
-          <Points items={feature.points} />
+          <div>
+            <Points items={feature.points} />
+            {feature.preview === "privacy" && <Link className="lp-textlink" href="/privacidad">Leer el aviso de privacidad</Link>}
+          </div>
         </div>
       </section>
 

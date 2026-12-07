@@ -1,25 +1,33 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { BUSINESSES } from "../_marketing/businesses";
-import { FEATURES, GROUP_TEXT, type FeatureGroup } from "../_marketing/features";
 
 // Menú de la barra en el celular: un botón «Menú» abre un panel de vidrio que
 // baja desde la barra. Escape (devuelve el foco al botón), un toque fuera o
 // elegir un enlace lo cierran. En computador el botón no se muestra.
 
-const GROUPS: FeatureGroup[] = ["Atrae", "Organiza", "Fideliza"];
 const MAIN_LINKS = [
-  { href: "/#beneficios", label: "Funciones" },
   { href: "/precios", label: "Precios" },
-  { href: "/#preguntas", label: "Preguntas" },
+  { href: "/precios#preguntas", label: "Preguntas" },
   { href: "/ingresar", label: "Ingresar" },
 ];
 /** Ancho desde el que la barra ya muestra sus enlaces (igual que editorial.css). */
 const DESKTOP_QUERY = "(min-width: 721px)";
 
-export function MobileMenu() {
+// La ruta solo se conoce al pedir la página: mientras llega, el menú funciona
+// igual sin la clave que lo reinicia al navegar.
+export function MobileMenu({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<MobilePanel>{children}</MobilePanel>}><KeyedPanel>{children}</KeyedPanel></Suspense>;
+}
+
+function KeyedPanel({ children }: { children: ReactNode }) {
+  return <MobilePanel key={usePathname()}>{children}</MobilePanel>;
+}
+
+function MobilePanel({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -73,18 +81,9 @@ export function MobileMenu() {
             {BUSINESSES.map((b) => <li key={b.slug}><Link href={`/para/${b.slug}`} onClick={close}>{b.name}</Link></li>)}
           </ul>
         </details>
-        <details className="ed-menu-group">
-          <summary>Todas las funciones</summary>
-          {GROUPS.map((group) => (
-            <div key={group} className="ed-menu-sub">
-              <p>{group} <span>· {GROUP_TEXT[group]}</span></p>
-              <ul>
-                {FEATURES.filter((f) => f.group === group).map((f) => (
-                  <li key={f.slug}><Link href={`/funciones/${f.slug}`} onClick={close}>{f.name}</Link></li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <details className="ed-menu-group" onClick={e => { if ((e.target as Element).closest("a")) close(); }}>
+          <summary>Funciones</summary>
+          {children}
         </details>
         <Link href="/registro" className="ed-pill ed-menu-cta" onClick={close}>Crear mi negocio gratis</Link>
       </div>

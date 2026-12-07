@@ -50,3 +50,9 @@ test("Las líneas de servicios aceptan formatos sueltos y tienen valores por def
   assert.equal(parseServiceLine("Corte, 9999 min, 1").minutes, 30);
   assert.equal(formatTime(9 * 60 + 5), "9:05");
 });
+
+test("La portada resume el precio y enlaza los planes", () => {
+  const home = ["src/app/page.tsx", "src/app/_editorial/sections.tsx"].map(file => fs.readFileSync(file, "utf8")).join(" ");
+  assert.doesNotMatch(home, /<(Pricing|Questions|PageFaq|MonthsScope|PlanPriceSet)\b/);
+  assert.match(home, /href="\/precios"[^>]*>Ver planes/);
+});

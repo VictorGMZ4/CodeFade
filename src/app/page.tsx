@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getUser } from "@/lib/auth";
-import { TRIAL_DAYS } from "@/lib/billing";
+import { PLAN_IDS, PLANS, TRIAL_DAYS } from "@/lib/billing";
 import { edFont, edTitle } from "./_editorial/fonts";
 import { EditorialFooter } from "./_editorial/footer";
 import { GlassLayer } from "./_editorial/glass-layer";
@@ -50,6 +50,16 @@ function Hero() {
   );
 }
 
+function PriceStrip() {
+  const monthly = Math.min(...PLAN_IDS.map(id => PLANS[id].priceCop));
+  return (
+    <section className="ed-wrap ed-price-strip" aria-label="Planes">
+      <p>Desde ${monthly.toLocaleString("es-CO")} al mes · {TRIAL_DAYS} días gratis, sin tarjeta</p>
+      <Link className="ed-pill" href="/precios">Ver planes</Link>
+    </section>
+  );
+}
+
 function Closing() {
   return (
     <section className="ed-end" data-glass-stage="end" aria-labelledby="ed-empieza">
@@ -83,6 +93,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
         <Suspense fallback={null}><AccountDeletedNotice searchParams={searchParams} /></Suspense>
         <Hero />
         <EditorialSections />
+        <PriceStrip />
         <Closing />
       </main>
       <EditorialFooter />

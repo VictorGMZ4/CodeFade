@@ -1,26 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PLAN_IDS, PLANS, TRIAL_DAYS } from "@/lib/billing";
+import { MONTH_OPTIONS, PLAN_IDS, PLANS, TRIAL_DAYS, VOLUME_DISCOUNT } from "@/lib/billing";
 import { MarketingIcon } from "../../_marketing/icons";
 import { MonthsScope } from "../../_marketing/month-picker";
+import { COMPARISON_ROWS } from "../../_marketing/plan-comparison";
 import { PLAN_CONTENT } from "../../_marketing/plan-content";
 import { PlanPriceSet } from "../../_marketing/plan-price";
-import { FeatureLinks, PageFaq, Points, StartCta } from "../../_marketing/sections";
+import { PageFaq, Points, StartCta } from "../../_marketing/sections";
 
 export const metadata: Metadata = {
   title: "Precios",
   description: `Planes en pesos colombianos, sin comisiones ni cobros por mensaje. Prueba gratis de ${TRIAL_DAYS} días.`,
 };
 
-const INCLUDED = [
-  "Reservas online ilimitadas, sin comisión por reserva.",
-  "Recordatorios por WhatsApp (y por correo si el cliente lo deja), sin cobro por mensaje.",
-  "Agenda del día y clientes con historial.",
-  "Su enlace de reservas con su logo y su portada.",
-  `${TRIAL_DAYS} días de prueba con todas las funciones, en cualquier plan.`,
-];
-
 const FAQ: [string, string][] = [
+  ["¿Necesito instalar algo?", "Puede usar AppTuServicio desde el navegador de su celular o computador."],
+  ["¿Mis clientes deben crear una cuenta?", "No. Reservan con su nombre y su WhatsApp."],
+  ["¿Qué pasa si dos clientes eligen la misma hora?", "Al confirmar se verifica la disponibilidad. Solo uno puede reservar esa hora con el mismo profesional."],
+  ["¿Puedo tener varios profesionales?", "Sí. En Equipo y Pro, cada profesional tiene su horario y su agenda."],
+  ["¿Cómo llegan los recordatorios?", "Por WhatsApp y, si el cliente dejó su correo, también por email. Usted elige con cuánta anticipación se envían."],
+  ["¿Puedo descargar o borrar mis datos?", "Sí. En Ajustes puede descargar archivos que se abren en Excel. Para eliminar su cuenta y todos los datos del negocio, confirme con su contraseña."],
   [`¿Qué pasa cuando terminan los ${TRIAL_DAYS} días gratis?`, "Su página deja de recibir reservas nuevas hasta que active un plan. Las citas ya hechas se respetan y no se borra nada de su negocio."],
   ["¿Cómo pago?", "Desde «Mi plan» en su panel, con tarjeta, PSE, Nequi o botón Bancolombia a través de Wompi. El plan se activa solo en cuanto se aprueba el pago."],
   ["¿Hay permanencia o cobros automáticos?", "No. Usted paga los meses que elija (1, 3, 6 o 12) y antes de vencer le avisamos para renovar. Si no renueva, no se le cobra nada."],
@@ -62,14 +61,46 @@ export default function PricingPage() {
         </MonthsScope>
       </section>
 
-      <section aria-labelledby="incluye" className="lp-wrap lp-section">
-        <div className="lp-two">
-          <h2 id="incluye" className="lp-display lp-display-md">Todos los planes incluyen</h2>
-          <Points items={INCLUDED} />
+      <section aria-labelledby="adquirir" className="lp-wrap lp-section">
+        <h2 id="adquirir" className="lp-display lp-display-md">Cómo adquirir su plan</h2>
+        <ol className="lp-cards">
+          <li className="lp-card"><span className="lp-card-num">1</span><h3 className="lp-card-title">Cree su negocio gratis</h3><p>Regístrese con su correo, sin tarjeta.</p></li>
+          <li className="lp-card"><span className="lp-card-num">2</span><h3 className="lp-card-title">Pruebe todas las funciones</h3><p>Tiene {TRIAL_DAYS} días para recibir reservas y probar el panel con su equipo.</p></li>
+          <li className="lp-card"><span className="lp-card-num">3</span><h3 className="lp-card-title">Elija su plan y los meses</h3><p>En «Mi plan», pague en línea con Wompi mediante tarjeta, PSE, Nequi o botón Bancolombia. Su plan se activa al aprobarse el pago.</p></li>
+        </ol>
+        <p className="lp-lead">Descuentos por duración · {MONTH_OPTIONS.filter(m => VOLUME_DISCOUNT[m] > 0).map(m => `${m} meses −${VOLUME_DISCOUNT[m]} %`).join(" · ")}</p>
+      </section>
+
+      <section aria-labelledby="comparar" className="lp-wrap lp-section">
+        <h2 id="comparar" className="lp-display lp-display-md">Compare los planes</h2>
+        <div className="lp-comparison" role="region" aria-labelledby="comparar" tabIndex={0}>
+          <table>
+            <caption className="sr-only">Profesionales y funciones incluidos en cada plan</caption>
+            <thead><tr>
+              <th scope="col">Por plan</th>
+              {PLAN_IDS.map(id => <th scope="col" key={id}>{PLANS[id].name}</th>)}
+            </tr></thead>
+            <tbody>
+              <tr>
+                <th scope="row">Profesionales</th>
+                {PLAN_IDS.map(id => <td key={id}>{teamText(PLANS[id].maxBarbers)}</td>)}
+              </tr>
+              {COMPARISON_ROWS.map(row => (
+                <tr key={`${"feature" in row ? row.feature : "base"}-${row.label}`}>
+                  <th scope="row">{row.label}</th>
+                  {row.included.map((included, i) => (
+                    <td key={PLAN_IDS[i]}>
+                      <span aria-hidden="true">{included ? "✓" : "—"}</span>
+                      <span className="sr-only">{included ? "Incluido" : "No incluido"}</span>
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 
-      <FeatureLinks title="Conoce cada función" />
       <PageFaq items={FAQ} />
       <StartCta />
     </main>

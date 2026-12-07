@@ -3,8 +3,9 @@
 
 import type { IconName } from "./icons";
 
-export type FeatureGroup = "Atrae" | "Organiza" | "Fideliza";
-export type Preview = "booking" | "link" | "gallery" | "agenda" | "team" | "customers" | "reminder" | "reschedule" | "metrics" | "notice";
+const GROUP_TITLES = ["Reciba reservas", "Organice su negocio", "Haga crecer su negocio"] as const;
+type FeatureGroup = (typeof GROUP_TITLES)[number];
+export type Preview = "booking" | "link" | "gallery" | "agenda" | "team" | "customers" | "reminder" | "reschedule" | "metrics" | "notice" | "return" | "privacy";
 
 export type Feature = {
   slug: string;
@@ -20,17 +21,11 @@ export type Feature = {
   points: string[];
 };
 
-export const GROUP_TEXT: Record<FeatureGroup, string> = {
-  Atrae: "Que encuentren su negocio y reserven",
-  Organiza: "Su día y su equipo en orden",
-  Fideliza: "Que vuelvan y no fallen",
-};
-
 export const FEATURES: Feature[] = [
   {
     slug: "reservas-online",
     name: "Reservas online",
-    group: "Atrae",
+    group: "Reciba reservas",
     icon: "calendar-check",
     summary: "Sus clientes reservan solos, 24/7",
     title: "Reservas online sin chats",
@@ -51,7 +46,7 @@ export const FEATURES: Feature[] = [
   {
     slug: "enlace-de-reservas",
     name: "Su enlace de reservas",
-    group: "Atrae",
+    group: "Reciba reservas",
     icon: "link",
     summary: "Para Instagram, WhatsApp y Google",
     title: "Un enlace para todas sus redes",
@@ -68,89 +63,9 @@ export const FEATURES: Feature[] = [
     ],
   },
   {
-    slug: "galeria",
-    name: "Galería de trabajos",
-    group: "Atrae",
-    icon: "image",
-    summary: "Sus mejores trabajos a la vista",
-    title: "Sus trabajos venden por usted",
-    intro: "Suba fotos de sus cortes, diseños o tratamientos. Aparecen en su página de reservas para que sus clientes elijan viendo lo que hace.",
-    preview: "gallery",
-    steps: [
-      { title: "Suba sus fotos", text: "Desde el celular o el computador." },
-      { title: "Se optimizan solas", text: "Se reducen para cargar rápido, sin perder calidad." },
-      { title: "Aparecen en su página", text: "Justo debajo de la reserva." },
-    ],
-    points: [
-      "También puede poner foto a cada profesional.",
-      "Cada profesional puede subir fotos de sus propios trabajos.",
-      "Las fotos grandes del celular se reducen antes de subirse, así no gasta datos.",
-    ],
-  },
-  {
-    slug: "agenda",
-    name: "Agenda del día",
-    group: "Organiza",
-    icon: "calendar",
-    summary: "Todo su día en una pantalla",
-    title: "Su día completo en una pantalla",
-    intro: "Vea las citas del día de todo el equipo o de cada profesional, con el cliente, el servicio y lo que va a cobrar.",
-    preview: "agenda",
-    steps: [
-      { title: "Abra su agenda", text: "Desde el celular o el computador." },
-      { title: "Marque cada cita", text: "Atendida, no vino o cancelada, con un toque." },
-      { title: "Agende a mano", text: "Para quien llama o llega sin cita." },
-    ],
-    points: [
-      "Escriba al cliente por WhatsApp directamente desde su cita.",
-      "Las citas manuales bloquean la hora para que nadie más la reserve.",
-      "Vea de un vistazo cuántas citas tiene y cuánto ha previsto cobrar en el día.",
-    ],
-  },
-  {
-    slug: "equipo-y-horarios",
-    name: "Equipo y horarios",
-    group: "Organiza",
-    icon: "users",
-    summary: "Horarios, pausas y ausencias",
-    title: "Cada profesional con su horario",
-    intro: "Defina el horario de cada persona con sus pausas, marque sus días libres y dele acceso propio para que vea sus citas.",
-    preview: "team",
-    steps: [
-      { title: "Añada a su equipo", text: "Con su nombre, foto y WhatsApp." },
-      { title: "Ponga su horario", text: "Varias franjas por día, por ejemplo con hora de almuerzo." },
-      { title: "Dele su acceso", text: "Ve solo sus citas y gestiona su horario." },
-    ],
-    points: [
-      "Ausencias por días o por horas: vacaciones, citas médicas, días libres.",
-      "El profesional con acceso propio no ve los ajustes ni los datos del negocio.",
-      "Puede desactivar a alguien sin borrar su historial.",
-    ],
-  },
-  {
-    slug: "clientes",
-    name: "Clientes",
-    group: "Organiza",
-    icon: "id-card",
-    summary: "Historial y notas de cada cliente",
-    title: "Conozca a cada cliente",
-    intro: "Cada reserva crea o actualiza la ficha del cliente. Consulte su historial de citas y deje notas para la próxima visita.",
-    preview: "customers",
-    steps: [
-      { title: "Reserva y queda guardado", text: "Sin tener que escribir nada." },
-      { title: "Búsquelo como quiera", text: "Por nombre, sin importar tildes, o por teléfono en cualquier formato." },
-      { title: "Deje notas", text: "Preferencias, el tono de tinte, lo que pidió." },
-    ],
-    points: [
-      "Vea cuántas veces ha venido, cuándo fue su última cita y cuántas veces no llegó.",
-      "Escríbale por WhatsApp desde su ficha.",
-      "Sus clientes aceptan el aviso de privacidad al reservar.",
-    ],
-  },
-  {
     slug: "recordatorios",
     name: "Recordatorios por WhatsApp",
-    group: "Fideliza",
+    group: "Reciba reservas",
     icon: "chat",
     summary: "Menos clientes que no llegan",
     title: "Recordatorios que sí se leen",
@@ -170,7 +85,7 @@ export const FEATURES: Feature[] = [
   {
     slug: "cambios-y-cancelaciones",
     name: "Cambios y cancelaciones",
-    group: "Fideliza",
+    group: "Reciba reservas",
     icon: "refresh",
     summary: "El cliente reprograma solo",
     title: "Su cliente cambia su cita solo",
@@ -188,9 +103,89 @@ export const FEATURES: Feature[] = [
     ],
   },
   {
+    slug: "agenda",
+    name: "Agenda del día",
+    group: "Organice su negocio",
+    icon: "calendar",
+    summary: "Todo su día en una pantalla",
+    title: "Su día completo en una pantalla",
+    intro: "Vea las citas del día de todo el equipo o de cada profesional, con el cliente, el servicio y lo que va a cobrar.",
+    preview: "agenda",
+    steps: [
+      { title: "Abra su agenda", text: "Desde el celular o el computador." },
+      { title: "Marque cada cita", text: "Atendida, no vino o cancelada, con un toque." },
+      { title: "Agende a mano", text: "Para quien llama o llega sin cita." },
+    ],
+    points: [
+      "Escriba al cliente por WhatsApp directamente desde su cita.",
+      "Las citas manuales bloquean la hora para que nadie más la reserve.",
+      "Vea de un vistazo cuántas citas tiene y cuánto ha previsto cobrar en el día.",
+    ],
+  },
+  {
+    slug: "equipo-y-horarios",
+    name: "Equipo y horarios",
+    group: "Organice su negocio",
+    icon: "users",
+    summary: "Horarios, pausas y ausencias",
+    title: "Cada profesional con su horario",
+    intro: "Defina el horario de cada persona con sus pausas, marque sus días libres y dele acceso propio para que vea sus citas.",
+    preview: "team",
+    steps: [
+      { title: "Añada a su equipo", text: "Con su nombre, foto y WhatsApp." },
+      { title: "Ponga su horario", text: "Varias franjas por día, por ejemplo con hora de almuerzo." },
+      { title: "Dele su acceso", text: "Ve solo sus citas y gestiona su horario." },
+    ],
+    points: [
+      "Ausencias por días o por horas: vacaciones, citas médicas, días libres.",
+      "El profesional con acceso propio no ve los ajustes ni los datos del negocio.",
+      "Puede desactivar a alguien sin borrar su historial.",
+    ],
+  },
+  {
+    slug: "clientes",
+    name: "Clientes",
+    group: "Organice su negocio",
+    icon: "id-card",
+    summary: "Historial y notas de cada cliente",
+    title: "Conozca a cada cliente",
+    intro: "Cada reserva crea o actualiza la ficha del cliente. Consulte su historial de citas y deje notas para la próxima visita.",
+    preview: "customers",
+    steps: [
+      { title: "Reserva y queda guardado", text: "Sin tener que escribir nada." },
+      { title: "Búsquelo como quiera", text: "Por nombre, sin importar tildes, o por teléfono en cualquier formato." },
+      { title: "Deje notas", text: "Preferencias, el tono de tinte, lo que pidió." },
+    ],
+    points: [
+      "Vea cuántas veces ha venido, cuándo fue su última cita y cuántas veces no llegó.",
+      "Escríbale por WhatsApp desde su ficha.",
+      "Sus clientes aceptan el aviso de privacidad al reservar.",
+    ],
+  },
+  {
+    slug: "avisos-al-equipo",
+    name: "Avisos al equipo",
+    group: "Organice su negocio",
+    icon: "bell",
+    summary: "Cada reserva llega a su WhatsApp",
+    title: "Se entera de cada cambio",
+    intro: "Cuando entra una reserva, se cancela o se reprograma, al profesional le llega un WhatsApp y un aviso en el panel. Nadie se entera tarde.",
+    preview: "notice",
+    steps: [
+      { title: "El cliente reserva o cambia", text: "Desde la página del negocio o el enlace de su cita." },
+      { title: "Llega el aviso", text: "Al WhatsApp del profesional y a la campana del panel." },
+      { title: "Lo ve en su agenda", text: "Un toque y va al día de la cita." },
+    ],
+    points: [
+      "Avisos de reserva nueva, cancelación y cambio de hora.",
+      "En el cambio de hora se ve la hora anterior y la nueva.",
+      "Cada profesional recibe solo los avisos de sus citas.",
+    ],
+  },
+  {
     slug: "metricas",
     name: "Métricas",
-    group: "Fideliza",
+    group: "Haga crecer su negocio",
     icon: "chart",
     summary: "Ingresos, ocupación y más",
     title: "Los números de su negocio",
@@ -208,26 +203,70 @@ export const FEATURES: Feature[] = [
     ],
   },
   {
-    slug: "avisos-al-equipo",
-    name: "Avisos al equipo",
-    group: "Fideliza",
-    icon: "bell",
-    summary: "Cada reserva llega a su WhatsApp",
-    title: "Se entera de cada cambio",
-    intro: "Cuando entra una reserva, se cancela o se reprograma, al profesional le llega un WhatsApp y un aviso en el panel. Nadie se entera tarde.",
-    preview: "notice",
+    slug: "galeria",
+    name: "Galería de trabajos",
+    group: "Haga crecer su negocio",
+    icon: "image",
+    summary: "Sus mejores trabajos a la vista",
+    title: "Sus trabajos venden por usted",
+    intro: "Suba fotos de sus cortes, diseños o tratamientos. Aparecen en su página de reservas para que sus clientes elijan viendo lo que hace.",
+    preview: "gallery",
     steps: [
-      { title: "El cliente reserva o cambia", text: "Desde la página del negocio o el enlace de su cita." },
-      { title: "Llega el aviso", text: "Al WhatsApp del profesional y a la campana del panel." },
-      { title: "Lo ve en su agenda", text: "Un toque y va al día de la cita." },
+      { title: "Suba sus fotos", text: "Desde el celular o el computador." },
+      { title: "Se optimizan solas", text: "Se reducen para cargar rápido, sin perder calidad." },
+      { title: "Aparecen en su página", text: "Justo debajo de la reserva." },
     ],
     points: [
-      "Avisos de reserva nueva, cancelación y cambio de hora.",
-      "En el cambio de hora se ve la hora anterior y la nueva.",
-      "Cada profesional recibe solo los avisos de sus citas.",
+      "También puede poner foto a cada profesional.",
+      "Cada profesional puede subir fotos de sus propios trabajos.",
+      "Las fotos grandes del celular se reducen antes de subirse, así no gasta datos.",
+    ],
+  },
+  {
+    slug: "recordatorio-para-volver",
+    name: "Recordatorio para volver",
+    group: "Haga crecer su negocio",
+    icon: "clock",
+    summary: "Una invitación para repetir el servicio",
+    title: "Invite a su cliente a volver",
+    intro: "Elija cuántos días después de la visita conviene repetir cada servicio. Si su cliente sigue sin cita, recibe una sola invitación por WhatsApp y correo.",
+    preview: "return",
+    steps: [
+      { title: "Defina el plazo", text: "Por ejemplo, elija 28 días para un corte de cabello." },
+      { title: "El cliente recibe la invitación", text: "Se envía al cumplirse el plazo desde su última visita, si no tiene ninguna cita reservada." },
+      { title: "Puede reservar el mismo servicio", text: "Un enlace le lleva a reservar. Otro le permite dejar de recibir estas invitaciones." },
+    ],
+    points: [
+      "La ficha del cliente indica si decidió dejar de recibir invitaciones.",
+      "Disponible en Equipo, Pro y durante la prueba gratis.",
+    ],
+  },
+  {
+    slug: "datos-seguros",
+    name: "Sus datos seguros",
+    group: "Haga crecer su negocio",
+    icon: "gear",
+    summary: "Descargue sus datos o borre su cuenta",
+    title: "Sus datos seguros",
+    intro: "Desde Ajustes puede descargar toda la información de su negocio o eliminar su cuenta cuando lo decida.",
+    preview: "privacy",
+    steps: [
+      { title: "Abra Ajustes", text: "Allí encontrará las opciones para descargar sus datos y borrar su cuenta." },
+      { title: "Descargue sus archivos", text: "Abra en Excel los archivos de clientes, citas, servicios, equipo y pagos." },
+      { title: "Confirme si desea borrar su cuenta", text: "Al confirmar con su contraseña, se eliminan la cuenta y todos los datos del negocio." },
+    ],
+    points: [
+      "La conexión es segura (HTTPS) y las contraseñas se guardan cifradas: nadie puede leerlas.",
+      "Usamos los datos de sus clientes solo para gestionar sus citas. No los vendemos.",
+      "Seguimos la Ley 1581 de 2012 sobre protección de datos personales en Colombia.",
     ],
   },
 ];
+
+export const FEATURE_GROUPS = GROUP_TITLES.map(title => ({
+  title,
+  items: FEATURES.filter(feature => feature.group === title),
+}));
 
 export function featureBySlug(slug: string) {
   return FEATURES.find((f) => f.slug === slug);

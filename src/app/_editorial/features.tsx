@@ -1,12 +1,10 @@
-import type { CSSProperties, ReactNode } from "react";
+import Link from "next/link";
+import { FEATURE_GROUPS } from "../_marketing/features";
+import type { CSSProperties } from "react";
 import { FxReveal } from "./fx-reveal";
 import "./features.css";
 
-// Funciones de la app en cuatro grupos (sección «Beneficios»). Cada tarjeta
-// lleva la lista de lo que la app hace hoy y una mini pantalla de ejemplo.
-// Las mini pantallas son decorativas: la información está en las listas.
-
-type Group = { n: string; title: string; items: string[]; screen: ReactNode };
+// Las mini pantallas ilustran cada grupo y son decorativas.
 
 function BookingScreen() {
   return (
@@ -47,28 +45,6 @@ function TeamScreen() {
   );
 }
 
-function ClientScreen() {
-  return (
-    <div className="ed-fx-stack">
-      <div className="ed-fx-screen ed-fx-client">
-        <div className="ed-fx-client-head">
-          <span className="ed-fx-avatar">LR</span>
-          <p><strong>Laura Ramírez</strong><span>8 visitas · última hoy</span></p>
-        </div>
-        <p className="ed-fx-note">Nota: prefiere degradado bajo y barba corta.</p>
-        <ul className="ed-fx-history">
-          <li><span>12 nov</span>Corte + barba</li>
-          <li><span>15 oct</span>Corte clásico</li>
-        </ul>
-      </div>
-      <div className="ed-fx-toast">
-        <span className="ed-fx-wa" />
-        <p><strong>Recordatorio</strong>Hola Laura, te recordamos tu cita el jueves a las 10:30.</p>
-      </div>
-    </div>
-  );
-}
-
 function MetricsScreen() {
   const bars = [40, 62, 48, 74, 86, 100, 30];
   return (
@@ -84,49 +60,32 @@ function MetricsScreen() {
   );
 }
 
-const GROUPS: Group[] = [
-  {
-    n: "01",
-    title: "Reservas en línea",
-    items: ["Abierta 24/7", "Enlace para redes", "Galería de trabajos", "Cambios sin llamar"],
-    screen: <BookingScreen />,
-  },
-  {
-    n: "02",
-    title: "Agenda y equipo",
-    items: ["Agenda por profesional", "Horarios y ausencias", "Citas manuales", "Aviso por WhatsApp de cada reserva"],
-    screen: <TeamScreen />,
-  },
-  {
-    n: "03",
-    title: "Clientes y recordatorios",
-    items: ["Historial", "Notas", "Recordatorios por WhatsApp y correo", "Confirmar o cambiar la cita"],
-    screen: <ClientScreen />,
-  },
-  {
-    n: "04",
-    title: "Métricas del negocio",
-    items: ["Ingresos", "Ocupación", "Clientes nuevos", "Por profesional"],
-    screen: <MetricsScreen />,
-  },
-];
+const SCREENS = {
+  "Reciba reservas": <BookingScreen />,
+  "Organice su negocio": <TeamScreen />,
+  "Haga crecer su negocio": <MetricsScreen />,
+};
 
 export function FeatureGroups() {
   return (
     <>
-    <FxReveal />
-    <ul className="ed-fx-grid">
-      {GROUPS.map((group) => (
-        <li className="ed-fx-card" key={group.n}>
-          <div className="ed-fx-text">
-            <span className="ed-fx-number" aria-hidden="true">{group.n}</span>
-            <h3 className="ed-fx-title">{group.title}</h3>
-            <ul className="ed-fx-list">{group.items.map((item) => <li key={item}>{item}</li>)}</ul>
-          </div>
-          <div className="ed-fx-tray" aria-hidden="true">{group.screen}</div>
-        </li>
-      ))}
-    </ul>
+      <FxReveal />
+      <ul className="ed-fx-grid">
+        {FEATURE_GROUPS.map((group, index) => (
+          <li className="ed-fx-card" key={group.title}>
+            <div className="ed-fx-text">
+              <span className="ed-fx-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+              <h3 className="ed-fx-title">{group.title}</h3>
+              <ul className="ed-fx-list">
+                {group.items.map(feature => (
+                  <li key={feature.slug}><Link href={`/funciones/${feature.slug}`}>{feature.name}</Link></li>
+                ))}
+              </ul>
+            </div>
+            <div className="ed-fx-tray" aria-hidden="true">{SCREENS[group.title]}</div>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }
