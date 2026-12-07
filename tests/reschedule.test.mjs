@@ -16,8 +16,8 @@ const start = new Date("2099-11-10T15:15:00Z");
 const oldStart = new Date("2099-11-10T15:00:00Z");
 const shop = { id: "shop", timezone: "America/Bogota", leadTimeMinutes: 60, bookingWindowDays: 15, slotMinutes: 15, plan: "PRO", trialEndsAt: null, paidUntil: new Date("2999-01-01") };
 const appointment = { id: "a", shopId: "shop", shop, customer: {}, barberId: "old", status: "BOOKED", rescheduleCount: 0, startsAt: oldStart, endsAt: new Date("2099-11-10T15:30:00Z"), priceCents: 100, manageToken: "a".repeat(24) };
-function harness({ update, ids = ["old", "new"], slots = true, notice } = {}) {
-  const writes = [], notices = [], options = [];
+function harness({ update, ids = ["old", "new"], slots = true, notice, failClient } = {}) {
+  const writes = [], notices = [], clientNotices = [], options = [];
   const db = { appointment: { findUnique: async () => appointment, updateMany: async args => { writes.push(args); return update ? update(args) : { count: 1 }; } }, barber: { findMany: async () => ids.map(id => ({ id })) } };
   const api = load("src/lib/reschedule.ts", {
     "@/lib/db": { db, isOverlapError: e => e.message === "overlap" },
@@ -25,8 +25,12 @@ function harness({ update, ids = ["old", "new"], slots = true, notice } = {}) {
     "@/lib/booking": { byLoad: async ids => [...ids].reverse() },
     "@/lib/availability": { getDaySlots: async (_shop, _day, duration, _ids, _now, opts) => { assert.equal(duration, 30); options.push(opts); return slots ? [{ start: start.toISOString(), barberIds: ids }, { start: oldStart.toISOString(), barberIds: ids }] : []; } },
     "@/lib/barber-notifications": { notifyBarber: async (...args) => { notices.push(args); if (notice) throw new Error("avisos caídos"); } },
+    "@/lib/client-notifications": { notifyClientRescheduled: async (...args) => {
+      clientNotices.push(args);
+      if (failClient) throw new Error("falló el aviso al cliente");
+    } },
   });
-  return { api, writes, notices, options };
+  return { api, writes, notices, clientNotices, options };
 }
 test("Solo citas activas, con antelación y menos de dos cambios", () => {
   const { canReschedule } = harness().api;
@@ -58,12 +62,14 @@ test("Primero libre prefiere al actual, conserva duración y reinicia recordator
   assert.equal(h.notices[0][1], "CLIENT_RESCHEDULED");
   assert.equal(+h.notices[0][2].previousStartsAt, +oldStart);
   assert.equal(+h.notices[0][0].startsAt, +start);
+  assert.deepEqual(h.clientNotices, [["a", oldStart, 1]]);
 });
 test("Bloqueo optimista evita sobrescribir una cita modificada", async () => {
   const h = harness({ update: () => ({ count: 0 }) });
   assert.equal((await h.api.rescheduleAppointment(appointment.manageToken, null, start)).error, "Tu cita cambió mientras elegías. Recarga la página.");
   assert.equal(h.writes.length, 1);
   assert.equal(h.notices.length, 0);
+  assert.equal(h.clientNotices.length, 0);
 });
 test("Solapamiento intenta otro profesional y avisa al anterior con la hora anterior", async () => {
   const h = harness({ update: ({ data }) => { if (data.barberId === "old") throw new Error("overlap"); return { count: 1 }; } });
@@ -74,6 +80,12 @@ test("Solapamiento intenta otro profesional y avisa al anterior con la hora ante
   assert.equal(+h.notices[0][2].previousStartsAt, +oldStart);
   assert.equal(h.notices[1][1], "NEW_BOOKING");
   assert.equal(h.notices[1][0].barberId, "new");
+  assert.deepEqual(h.clientNotices, [["a", oldStart, 1]]);
+});
+test("Un fallo del aviso al cliente conserva el cambio confirmado", async () => {
+  const h = harness({ failClient: true });
+  assert.equal((await h.api.rescheduleAppointment(appointment.manageToken, null, start)).ok, true);
+  assert.deepEqual(h.clientNotices, [["a", oldStart, 1]]);
 });
 test("Todos los candidatos ocupados devuelve SLOT_TAKEN", async () => {
   const h = harness({ update: () => { throw new Error("overlap"); } });

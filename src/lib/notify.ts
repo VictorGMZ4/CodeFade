@@ -71,36 +71,89 @@ export async function sendBarberNotice(data: BarberNoticeData): Promise<void> {
   if (!res.ok) throw new Error(`WhatsApp rechazó el aviso (${res.status}): ${await res.text()}`);
 }
 
+type ClientMessage = {
+  label: "recordatorio" | "cambio";
+  template: string;
+  parameters: string[];
+  text: string;
+  subject: string;
+  html: string;
+};
+
 export async function sendReminder(data: ReminderData): Promise<ChannelResult[]> {
-  const results: ChannelResult[] = data.customerPhone ? [await sendWhatsApp({ ...data, customerPhone: data.customerPhone })] : [];
-  if (data.customerEmail) results.push(await sendEmail(data));
+  return sendClientMessage(data, () => {
+    const day = formatDayLong(data.startsAt, data.timezone);
+    const time = formatTime(data.startsAt, data.timezone);
+    return {
+      label: "recordatorio",
+      template: process.env.WHATSAPP_TEMPLATE ?? "recordatorio_cita",
+      // Parámetros esperados: {{1}} nombre, {{2}} barbería, {{3}} día, {{4}} hora, {{5}} enlace.
+      parameters: [data.customerName, data.shopName, day, time, data.manageUrl],
+      text: `Hola ${data.customerName}, te recordamos tu cita en ${data.shopName} el ${day} a las ${time}. Gestiónala aquí: ${data.manageUrl}`,
+      subject: `Recordatorio: tu cita en ${data.shopName} el ${day} a las ${time}`,
+      html: `
+    <div style="font-family:system-ui,sans-serif;max-width:480px;margin:auto;color:#18181b">
+      <p>Hola ${escapeHtml(data.customerName)},</p>
+      <p>Te recordamos tu cita en <strong>${escapeHtml(data.shopName)}</strong>:</p>
+      <p style="font-size:18px;margin:16px 0"><strong>${day}, ${time}</strong><br>
+      ${escapeHtml(data.serviceName)} con ${escapeHtml(data.barberName)}</p>
+      ${data.shopAddress ? `<p>${escapeHtml(data.shopAddress)}</p>` : ""}
+      <p><a href="${data.manageUrl}">Ver o cancelar la cita</a></p>
+    </div>`,
+    };
+  });
+}
+
+export async function sendRescheduleNotice(data: ReminderData & { previousStartsAt: Date }): Promise<ChannelResult[]> {
+  return sendClientMessage(data, () => {
+    const previousDay = formatDayLong(data.previousStartsAt, data.timezone);
+    const previousTime = formatTime(data.previousStartsAt, data.timezone);
+    const day = formatDayLong(data.startsAt, data.timezone);
+    const time = formatTime(data.startsAt, data.timezone);
+    return {
+      label: "cambio",
+      template: process.env.WHATSAPP_TEMPLATE_CLIENT_RESCHEDULE ?? "cambio_cita_cliente",
+      // {{1}} cliente, {{2}} negocio, {{3}} día anterior, {{4}} hora anterior,
+      // {{5}} día nuevo, {{6}} hora nueva, {{7}} profesional, {{8}} enlace.
+      parameters: [data.customerName, data.shopName, previousDay, previousTime, day, time, data.barberName, data.manageUrl],
+      text: `Hola ${data.customerName}, tu cita en ${data.shopName} cambió. Antes: ${previousDay} a las ${previousTime}. Ahora: ${day} a las ${time}, con ${data.barberName}. Gestiónala aquí: ${data.manageUrl}`,
+      subject: `Tu cita en ${data.shopName} cambió: ${day} a las ${time}`,
+      html: `
+    <div style="font-family:system-ui,sans-serif;max-width:480px;margin:auto;color:#18181b">
+      <p>Hola ${escapeHtml(data.customerName)},</p>
+      <p>Tu cita en <strong>${escapeHtml(data.shopName)}</strong> cambió.</p>
+      <p>Antes: <s>${previousDay}, ${previousTime}</s></p>
+      <p style="font-size:18px;margin:16px 0">Ahora: <strong>${day}, ${time}</strong><br>
+      ${escapeHtml(data.serviceName)} con ${escapeHtml(data.barberName)}</p>
+      ${data.shopAddress ? `<p>${escapeHtml(data.shopAddress)}</p>` : ""}
+      <p><a href="${escapeHtml(data.manageUrl)}">Ver o cancelar la cita</a></p>
+    </div>`,
+    };
+  });
+}
+
+async function sendClientMessage(data: ReminderData, build: () => ClientMessage): Promise<ChannelResult[]> {
+  const results: ChannelResult[] = [];
+  if (!data.customerPhone && !data.customerEmail) return results;
+  const message = build();
+  if (data.customerPhone) results.push(await sendWhatsApp(data.customerPhone, message));
+  if (data.customerEmail) results.push(await sendEmail(data.customerEmail, message));
   return results;
 }
 
-function describe(data: ReminderData) {
-  const day = formatDayLong(data.startsAt, data.timezone);
-  const time = formatTime(data.startsAt, data.timezone);
-  return { day, time };
-}
-
-async function sendWhatsApp(data: ReminderData & { customerPhone: string }): Promise<ChannelResult> {
+async function sendWhatsApp(phone: string, message: ClientMessage): Promise<ChannelResult> {
   const token = process.env.WHATSAPP_TOKEN;
   const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID;
-  const { day, time } = describe(data);
 
   if (!token || !phoneId) {
     if (!simulate) {
-      missing("recordatorio:whatsapp");
+      missing(`${message.label}:whatsapp`);
       return { channel: "whatsapp", ok: false, detail: "WhatsApp sin configurar" };
     }
-    console.info(
-      `[recordatorio:whatsapp] ${data.customerPhone}: Hola ${data.customerName}, te recordamos tu cita en ${data.shopName} el ${day} a las ${time}. Gestiónala aquí: ${data.manageUrl}`,
-    );
+    console.info(`[${message.label}:whatsapp] ${phone}: ${message.text}`);
     return { channel: "whatsapp", ok: true, detail: "consola" };
   }
 
-  // Los mensajes iniciados por el negocio requieren una plantilla aprobada en Meta.
-  // Parámetros esperados: {{1}} nombre, {{2}} barbería, {{3}} día, {{4}} hora, {{5}} enlace.
   try {
     const res = await fetch(`https://graph.facebook.com/v21.0/${phoneId}/messages`, {
       method: "POST",
@@ -108,15 +161,15 @@ async function sendWhatsApp(data: ReminderData & { customerPhone: string }): Pro
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         messaging_product: "whatsapp",
-        to: data.customerPhone.replace("+", ""),
+        to: phone.replace("+", ""),
         type: "template",
         template: {
-          name: process.env.WHATSAPP_TEMPLATE ?? "recordatorio_cita",
+          name: message.template,
           language: { code: process.env.WHATSAPP_TEMPLATE_LANG ?? "es" },
           components: [
             {
               type: "body",
-              parameters: [data.customerName, data.shopName, day, time, data.manageUrl].map((text) => ({
+              parameters: message.parameters.map((text) => ({
                 type: "text",
                 text,
               })),
@@ -131,29 +184,17 @@ async function sendWhatsApp(data: ReminderData & { customerPhone: string }): Pro
   }
 }
 
-async function sendEmail(data: ReminderData): Promise<ChannelResult> {
+async function sendEmail(email: string, message: ClientMessage): Promise<ChannelResult> {
   const key = process.env.RESEND_API_KEY;
-  const { day, time } = describe(data);
-  const subject = `Recordatorio: tu cita en ${data.shopName} el ${day} a las ${time}`;
 
   if (!key) {
     if (!simulate) {
-      missing("recordatorio:email");
+      missing(`${message.label}:email`);
       return { channel: "email", ok: false, detail: "Correo sin configurar" };
     }
-    console.info(`[recordatorio:email] ${data.customerEmail}: ${subject}`);
+    console.info(`[${message.label}:email] ${email}: ${message.subject}`);
     return { channel: "email", ok: true, detail: "consola" };
   }
-
-  const html = `
-    <div style="font-family:system-ui,sans-serif;max-width:480px;margin:auto;color:#18181b">
-      <p>Hola ${escapeHtml(data.customerName)},</p>
-      <p>Te recordamos tu cita en <strong>${escapeHtml(data.shopName)}</strong>:</p>
-      <p style="font-size:18px;margin:16px 0"><strong>${day}, ${time}</strong><br>
-      ${escapeHtml(data.serviceName)} con ${escapeHtml(data.barberName)}</p>
-      ${data.shopAddress ? `<p>${escapeHtml(data.shopAddress)}</p>` : ""}
-      <p><a href="${data.manageUrl}">Ver o cancelar la cita</a></p>
-    </div>`;
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -162,9 +203,9 @@ async function sendEmail(data: ReminderData): Promise<ChannelResult> {
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         from: process.env.EMAIL_FROM,
-        to: data.customerEmail,
-        subject,
-        html,
+        to: email,
+        subject: message.subject,
+        html: message.html,
       }),
     });
     return { channel: "email", ok: res.ok, detail: res.ok ? undefined : await res.text() };

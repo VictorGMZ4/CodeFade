@@ -3,6 +3,7 @@ import { db, isOverlapError } from "@/lib/db";
 import { getDaySlots } from "@/lib/availability";
 import { byLoad } from "@/lib/booking";
 import { notifyBarber } from "@/lib/barber-notifications";
+import { notifyClientRescheduled } from "@/lib/client-notifications";
 import { localDay } from "@/lib/time";
 import type { Appointment } from "@/generated/prisma/client";
 
@@ -71,6 +72,7 @@ async function notifyReschedule(before: Appointment, after: Appointment) {
     ? [() => notifyBarber(after, "CLIENT_RESCHEDULED", { previousStartsAt: before.startsAt })]
     : [() => notifyBarber(after, "CLIENT_CANCELLED", { barberId: before.barberId, previousStartsAt: before.startsAt }),
       () => notifyBarber(after, "NEW_BOOKING")];
+  notices.push(() => notifyClientRescheduled(after.id, before.startsAt, before.rescheduleCount + 1));
   for (const send of notices) {
     try { await send(); }
     catch (error) { console.error("[avisos] No se pudo notificar la reprogramación", error); }

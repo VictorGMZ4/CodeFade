@@ -14,6 +14,86 @@ function load(file, mocks = {}, globals = {}) {
 }
 const time = load("src/lib/time.ts");
 const searchText = load("src/lib/search-text.ts");
+const rescheduled = {
+  customerName: "<Ana>", shopName: "A&B", barberName: '"Luis"', serviceName: "<Corte>", shopAddress: "A>B",
+  customerPhone: "+573001234567", customerEmail: "ana@example.test", timezone: "America/Bogota",
+  startsAt: new Date("2026-11-11T16:00:00Z"), previousStartsAt: new Date("2026-11-10T15:00:00Z"),
+  manageUrl: 'https://app.test/cita/token?a=1&b="2"',
+};
+const cambioSubject = "Tu cita en A&B cambió: miércoles 11 de noviembre a las 11:00";
+
+test("El cambio usa ocho parámetros de WhatsApp y escapa los datos del correo", async () => {
+  for (const template of [undefined, "cambio_personalizado"]) {
+    const bodies = [];
+    const api = load("src/lib/notify.ts", { "server-only": {}, "@/lib/time": time }, {
+      process: { env: { WHATSAPP_TOKEN: "test", WHATSAPP_PHONE_NUMBER_ID: "id", WHATSAPP_TEMPLATE_CLIENT_RESCHEDULE: template, RESEND_API_KEY: "test" } },
+      fetch: async (_url, request) => { bodies.push(JSON.parse(request.body)); return { ok: true }; },
+    });
+    const results = await api.sendRescheduleNotice(rescheduled);
+    assert.deepEqual(Array.from(results, r => [r.channel, r.ok]), [["whatsapp", true], ["email", true]]);
+    const [whatsapp, email] = bodies;
+    assert.equal(whatsapp.template.name, template ?? "cambio_cita_cliente");
+    assert.deepEqual(whatsapp.template.components[0].parameters.map(p => p.text), [
+      "<Ana>", "A&B", "martes 10 de noviembre", "10:00", "miércoles 11 de noviembre", "11:00", '"Luis"', rescheduled.manageUrl,
+    ]);
+    assert.equal(email.subject, cambioSubject);
+    for (const fragment of [
+      "Hola &#60;Ana&#62;,", "Tu cita en <strong>A&#38;B</strong> cambió.", "Antes: <s>martes 10 de noviembre, 10:00</s>",
+      "Ahora: <strong>miércoles 11 de noviembre, 11:00</strong>", "&#60;Corte&#62; con &#34;Luis&#34;", "<p>A&#62;B</p>",
+      'href="https://app.test/cita/token?a=1&#38;b=&#34;2&#34;">Ver o cancelar la cita',
+    ]) assert.ok(email.html.includes(fragment), fragment);
+  }
+});
+
+test("El cambio simula ambos canales en desarrollo y falla sin claves en producción", async () => {
+  for (const production of [false, true]) {
+    const logs = [], warnings = [];
+    const api = load("src/lib/notify.ts", { "server-only": {}, "@/lib/time": time }, {
+      process: { env: { NODE_ENV: production ? "production" : "development" } },
+      console: { info: msg => logs.push(msg), warn: msg => warnings.push(msg) },
+    });
+    const results = await api.sendRescheduleNotice(rescheduled);
+    assert.deepEqual(Array.from(results, r => r.ok), [!production, !production]);
+    assert.equal(warnings.length, production ? 2 : 0);
+    assert.deepEqual(logs, production ? [] : [
+      `[cambio:whatsapp] +573001234567: Hola <Ana>, tu cita en A&B cambió. Antes: martes 10 de noviembre a las 10:00. Ahora: miércoles 11 de noviembre a las 11:00, con "Luis". Gestiónala aquí: ${rescheduled.manageUrl}`,
+      `[cambio:email] ana@example.test: ${cambioSubject}`,
+    ]);
+  }
+});
+
+test("El aviso diferido filtra citas y prioriza el correo de la reserva", async () => {
+  const appointment = {
+    status: "BOOKED", rescheduleCount: 1, startsAt: rescheduled.startsAt, manageToken: "token", contactEmail: "reserva@example.test",
+    customer: { email: "cliente@example.test", name: "Ana", phone: null },
+    shop: { name: "Negocio", timezone: "America/Bogota" }, service: { name: "Corte" }, barber: { name: "Luis" },
+  };
+  for (const [row, email] of [
+    [null], [{ ...appointment, shop: { ...appointment.shop, isDemo: true } }], [{ ...appointment, status: "CANCELLED" }], [{ ...appointment, rescheduleCount: 2 }],
+    [{ ...appointment, contactEmail: null, customer: { phone: null, email: null } }],
+    [appointment, appointment.contactEmail], [{ ...appointment, contactEmail: null }, appointment.customer.email],
+  ]) {
+    let callback, reads = 0;
+    const sent = [];
+    const api = load("src/lib/client-notifications.ts", {
+      "server-only": {}, "next/server": { after: fn => { callback = fn; } },
+      "@/lib/db": { db: { appointment: { findUnique: async () => { reads++; return row; } } } },
+      "@/lib/site-url": { siteUrl: () => new URL("https://app.test/base") },
+      "@/lib/notify": { sendRescheduleNotice: async data => { sent.push(data); return [{ channel: "email", ok: true }]; } },
+    });
+    await api.notifyClientRescheduled("a", rescheduled.previousStartsAt, 1);
+    assert.equal(reads, 0);
+    await callback();
+    assert.equal(reads, 1);
+    assert.equal(sent.length, email ? 1 : 0);
+    if (email) {
+      assert.equal(sent[0].customerEmail, email);
+      assert.equal(sent[0].manageUrl, "https://app.test/cita/token");
+      assert.equal(sent[0].previousStartsAt, rescheduled.previousStartsAt);
+      assert.equal(sent[0].startsAt, rescheduled.startsAt);
+    }
+  }
+});
 const shop = { id: "shop", timezone: "America/Bogota", plan: "PRO", trialEndsAt: null, paidUntil: new Date("2999-01-01") };
 for (const role of ["STAFF", "OWNER"]) {
   test(`${role}: consulta y lectura solo afectan a su barbero y barbería`, async () => {
