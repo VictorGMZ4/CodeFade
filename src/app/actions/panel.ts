@@ -10,6 +10,7 @@ import { BUSINESS_TYPES } from "@/lib/business-types";
 import { BOOKING_RULES, type BookingRule } from "@/lib/booking-rules";
 import { parsePrice, parseWhatsApp, slugify } from "@/lib/format";
 import { hhmmToMinutes, isValidDay, localToUtc } from "@/lib/time";
+import { featureError, featureShop } from "@/lib/plan-features";
 import { RESERVED_SLUGS } from "@/lib/reserved-slugs";
 
 // Deben coincidir con MAX_SERVICE_MINUTES y MAX_TIME_OFF_DAYS de lib/availability.ts,
@@ -41,11 +42,19 @@ const ServiceSchema = z.object({
   name: z.string().trim().min(2, { error: "Escriba un nombre." }).max(60),
   durationMin: z.coerce.number().int().min(5, { error: "Mínimo 5 minutos." }).max(MAX_SERVICE_MINUTES),
   price: z.string().trim(),
+  returnAfterDays: z.union([
+    z.literal("").transform(() => null),
+    z.coerce.number().int().min(7).max(180),
+  ], { error: "Escriba un número entero entre 7 y 180." }).optional(),
 });
 
 export async function saveService(_s: FormResult, formData: FormData): Promise<FormResult> {
   const { shop, isOwner } = await requireShop();
   if (!isOwner) return { error: "No tiene permiso para esta acción." };
+  if (formData.has("returnAfterDays")) {
+    const blocked = featureError(featureShop(shop), "returnReminders");
+    if (blocked) return { error: blocked };
+  }
   const parsed = ServiceSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors };
   const priceCents = parsePrice(parsed.data.price);
@@ -53,7 +62,8 @@ export async function saveService(_s: FormResult, formData: FormData): Promise<F
   if (typeof priceCents === "object") return { errors: { price: [priceCents.error] } };
 
   const id = formData.get("id");
-  const data = { name: parsed.data.name, durationMin: parsed.data.durationMin, priceCents };
+  const { name, durationMin, returnAfterDays } = parsed.data;
+  const data = { name, durationMin, priceCents, ...(returnAfterDays !== undefined && { returnAfterDays }) };
   if (typeof id === "string" && id) {
     const { count } = await db.service.updateMany({ where: { id, shopId: shop.id }, data });
     if (!count) return { error: "Servicio no encontrado." };

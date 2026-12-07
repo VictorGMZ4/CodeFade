@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { db } from "@/lib/db";
+import { sendReturnReminders } from "@/lib/return-reminders";
 import { sendReminder } from "@/lib/notify";
 import { Prisma } from "@/generated/prisma/client";
 
@@ -28,7 +29,7 @@ export async function GET(request: Request) {
     WHERE a.status = 'BOOKED' AND a.source = 'ONLINE'
       AND a."reminderSentAt" IS NULL AND s."isDemo" = false
       AND a."startsAt" > ${now}
-      AND a."startsAt" <= ${now} + s."reminderHours" * interval '1 hour'
+      AND a."startsAt" <= ${now}::timestamp + s."reminderHours" * interval '1 hour'
     ORDER BY a."startsAt" LIMIT 200
   `);
   const candidates = await db.appointment.findMany({
@@ -79,6 +80,15 @@ export async function GET(request: Request) {
     }
   }
 
+  // Aparte: si falla la búsqueda, los recordatorios de cita ya salieron.
+  let returnReminders: Awaited<ReturnType<typeof sendReturnReminders>> | { error: string };
+  try {
+    returnReminders = await sendReturnReminders(now, appUrl);
+  } catch (error) {
+    console.error("[volver] No se pudieron enviar los recordatorios para volver.", error);
+    returnReminders = { error: "No se pudieron enviar los recordatorios para volver" };
+  }
+
   // La limpieza va aparte: si falla, los recordatorios ya se enviaron.
   let cleaned: Record<string, number> | { error: string };
   try {
@@ -88,7 +98,7 @@ export async function GET(request: Request) {
     cleaned = { error: "No se pudo limpiar" };
   }
 
-  return Response.json({ checked: candidates.length, due: candidates.length, sent, failures, cleaned });
+  return Response.json({ checked: candidates.length, due: candidates.length, sent, failures, returnReminders, cleaned });
 }
 
 const CLEANUP_BATCH = 5000;

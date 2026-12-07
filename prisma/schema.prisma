@@ -179,6 +179,7 @@ model TimeOff {
 }
 
 model Service {
+  returnAfterDays Int?
   id           String        @id @default(cuid())
   shopId       String
   name         String
@@ -193,6 +194,7 @@ model Service {
 }
 
 model Customer {
+  returnRemindersOffAt DateTime?
   // Fecha de aceptación de privacidad del cliente.
   privacyAcceptedAt DateTime?
   id                String        @id @default(cuid())
@@ -243,6 +245,7 @@ model Appointment {
   // Permite al cliente cancelar desde el enlace del recordatorio
   manageToken     String            @unique
   reminderSentAt  DateTime?
+  returnReminderSentAt DateTime?
   rescheduleCount Int               @default(0)
   notifications   Notification[]
   createdAt       DateTime          @default(now())
@@ -256,6 +259,7 @@ model Appointment {
   @@index([shopId, barberId, customerId])
   @@index([barberId, startsAt])
   @@index([status, reminderSentAt, startsAt])
+  @@index([returnReminderSentAt, startsAt])
   @@index([serviceId])
   @@index([customerId])
 }

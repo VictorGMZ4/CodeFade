@@ -8,6 +8,7 @@ import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { formatDuration } from "@/lib/time";
+import { featureError, featureShop } from "@/lib/plan-features";
 import { ServiceForm } from "./service-form";
 
 export const metadata: Metadata = { title: "Servicios" };
@@ -22,6 +23,7 @@ export default function ServicesPage(props: PageProps<"/panel/servicios">) {
 
 async function ServicesPageContent({ searchParams }: PageProps<"/panel/servicios">) {
   const { shop } = await requireOwner();
+  const blocked = featureError(featureShop(shop), "returnReminders");
   const { bienvenida } = await searchParams;
   const services = await db.service.findMany({
     where: { shopId: shop.id },
@@ -51,7 +53,9 @@ async function ServicesPageContent({ searchParams }: PageProps<"/panel/servicios
                   <p className={s.active ? "font-medium truncate" : "font-medium truncate text-muted line-through"}>
                     {s.name}
                   </p>
-                  <p className="text-sm text-muted">{formatDuration(s.durationMin)}</p>
+                  <p className="text-sm text-muted">{formatDuration(s.durationMin)}
+                    {s.returnAfterDays && ` · Recordar volver a los ${s.returnAfterDays} días`}
+                  </p>
                 </div>
                 <p className="font-medium tabular-nums">{formatPrice(s.priceCents, shop.currency)}</p>
                 <span className="text-muted transition-transform duration-200 group-open:rotate-90" aria-hidden>
@@ -59,7 +63,7 @@ async function ServicesPageContent({ searchParams }: PageProps<"/panel/servicios
                 </span>
               </summary>
               <div className="px-4 pb-4 grid gap-3">
-                <ServiceForm service={s} currency={shop.currency} />
+                <ServiceForm blocked={blocked} service={s} currency={shop.currency} />
                 <form action={async () => { "use server"; await setServiceActive(s.id, !s.active); }}>
                   <button className="press text-sm text-muted underline underline-offset-4">
                     {s.active ? "Ocultar de las reservas" : "Volver a mostrar en las reservas"}
@@ -72,7 +76,7 @@ async function ServicesPageContent({ searchParams }: PageProps<"/panel/servicios
 
         <Card className="p-5">
           <h2 className="font-medium mb-4">Nuevo servicio</h2>
-          <ServiceForm currency={shop.currency} />
+          <ServiceForm blocked={blocked} currency={shop.currency} />
         </Card>
       </div>
     </>

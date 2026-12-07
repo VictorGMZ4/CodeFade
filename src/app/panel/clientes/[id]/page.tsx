@@ -49,6 +49,7 @@ async function CustomerContent({ params }: Props) {
         <a href={whatsappLink(customer.phone, `Hola ${customer.name}, te escribimos de ${shop.name}.`)} target="_blank" rel="noopener noreferrer" className="text-ok font-semibold">WhatsApp</a>
         <a href={`tel:${customer.phone}`} className="text-accent-ink font-semibold">Llamar</a>
       </> : <span className="text-muted">Sin teléfono</span>}
+      {customer.returnRemindersOffAt && <span>No quiere recordatorios para volver</span>}
       {customer.email && <span className="break-all">{customer.email}</span>}
     </div>
     <dl className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-6">{figures.map(([label, value]) => <Card key={label} className="p-4 min-w-0"><dt className="text-sm text-muted">{label}</dt><dd className="font-semibold mt-1 break-words">{value}</dd></Card>)}</dl>

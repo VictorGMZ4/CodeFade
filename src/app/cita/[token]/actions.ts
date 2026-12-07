@@ -9,8 +9,10 @@ import { canReschedule, rescheduleAppointment, type RescheduleResult } from "@/l
 import { clientIp, consume, RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
 import { isValidDay } from "@/lib/time";
 
+import { MANAGE_TOKEN } from "@/lib/manage-token";
+
 const RescheduleSchema = z.object({
-  token: z.string().regex(/^[A-Za-z0-9_-]{16,64}$/),
+  token: z.string().regex(MANAGE_TOKEN),
   barberId: z.string().min(1).max(64).nullable(),
 });
 
@@ -59,7 +61,7 @@ export async function rescheduleByToken(token: string, barberId: string | null, 
 }
 
 export async function cancelByToken(token: string): Promise<{ ok: true } | { error: string }> {
-  if (!z.string().regex(/^[A-Za-z0-9_-]{16,64}$/).safeParse(token).success) return { error: "El enlace de la cita no es válido." };
+  if (typeof token !== "string" || !MANAGE_TOKEN.test(token)) return { error: "El enlace de la cita no es válido." };
   try {
     // Solo citas activas y futuras; el token largo y aleatorio es la autorización.
     const { count } = await db.appointment.updateMany({

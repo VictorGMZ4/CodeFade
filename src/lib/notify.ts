@@ -72,7 +72,7 @@ export async function sendBarberNotice(data: BarberNoticeData): Promise<void> {
 }
 
 type ClientMessage = {
-  label: "recordatorio" | "cambio";
+  label: "recordatorio" | "cambio" | "volver";
   template: string;
   parameters: string[];
   text: string;
@@ -132,7 +132,29 @@ export async function sendRescheduleNotice(data: ReminderData & { previousStarts
   });
 }
 
-async function sendClientMessage(data: ReminderData, build: () => ClientMessage): Promise<ChannelResult[]> {
+type ReturnReminderData = Pick<ReminderData, "customerName" | "customerPhone" | "customerEmail" | "shopName" | "serviceName"> & {
+  bookingUrl: string;
+  optOutUrl: string;
+};
+
+export function sendReturnReminder(data: ReturnReminderData): Promise<ChannelResult[]> {
+  const { customerName, shopName, serviceName, bookingUrl, optOutUrl } = data;
+  const intro = `Hola ${customerName}, ya es buen momento para tu próximo ${serviceName} en ${shopName}.`;
+  return sendClientMessage(data, () => ({
+    label: "volver",
+    template: process.env.WHATSAPP_TEMPLATE_RETURN ?? "recordatorio_volver",
+    parameters: [customerName, shopName, serviceName, bookingUrl, optOutUrl],
+    text: `${intro} Reserva aquí: ${bookingUrl}. Si no quieres más recordatorios: ${optOutUrl}`,
+    subject: `¿Reservamos tu próximo ${serviceName} en ${shopName}?`,
+    html: `<div style="font-family:system-ui,sans-serif;max-width:480px;margin:auto">
+      <p>${escapeHtml(intro)}</p>
+      <p><a style="display:inline-block;padding:12px 20px;background:#18181b;color:white;border-radius:8px" href="${escapeHtml(bookingUrl)}">Reserva aquí</a></p>
+      <small><a href="${escapeHtml(optOutUrl)}">Si no quieres más recordatorios</a></small>
+    </div>`,
+  }));
+}
+
+async function sendClientMessage(data: Pick<ReminderData, "customerPhone" | "customerEmail">, build: () => ClientMessage): Promise<ChannelResult[]> {
   const results: ChannelResult[] = [];
   if (!data.customerPhone && !data.customerEmail) return results;
   const message = build();

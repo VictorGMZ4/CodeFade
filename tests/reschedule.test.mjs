@@ -209,6 +209,7 @@ test("El cron no reclama la versión anterior de una cita reprogramada", async (
     const read = { ...appointment, startsAt: new Date(Date.now() + 3600000), shop: { ...shop, reminderHours: 24 }, service: {}, barber: {} };
     const updated = { ...read, rescheduleCount: 1, startsAt: changedTime ? new Date(Date.now() + 7200000) : read.startsAt };
     const api = load("src/app/api/cron/reminders/route.ts", {
+      "@/lib/return-reminders": { sendReturnReminders: async () => ({ sent: 0, failures: [] }) },
       "@/generated/prisma/client": { Prisma: { sql: require("@prisma/client/runtime/client").sqltag } },
       "@/lib/notify": { sendReminder: async () => { sent++; return [{ ok: true }]; } },
       "@/lib/db": { db: { $queryRaw: async () => [{ id: "a" }], $executeRaw: async () => 0, appointment: {

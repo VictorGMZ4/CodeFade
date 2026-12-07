@@ -5,6 +5,7 @@ import { PLAN_FEATURE_IDS, PLAN_FEATURES, type PlanFeature } from "@/lib/plan-fe
 export const FEATURE_LINES: Record<PlanFeature, string[]> = {
   customerNotes: ["Notas por cliente"],
   gallery: ["Galería de trabajos"],
+  returnReminders: ["Recordatorio para volver a reservar"],
   staffAccess: ["Acceso propio para cada profesional"],
   staffWhatsApp: ["Aviso por WhatsApp de cada reserva al profesional"],
   metrics: ["Métricas de hoy y de la semana"],

@@ -45,6 +45,26 @@ test("El cambio usa ocho parámetros de WhatsApp y escapa los datos del correo",
   }
 });
 
+test("Volver usa los cinco parámetros, el asunto y los enlaces escapados", async () => {
+  const data = { ...rescheduled, bookingUrl: 'https://app.test/b/a?x="1"', optOutUrl: 'https://app.test/baja/a?x=1&y=2' };
+  const bodies = [], logs = [];
+  const globals = { process: { env: { WHATSAPP_TOKEN: "t", WHATSAPP_PHONE_NUMBER_ID: "p", RESEND_API_KEY: "r" } },
+    fetch: async (_, request) => { bodies.push(JSON.parse(request.body)); return { ok: true }; },
+    console: { info: line => logs.push(line) },
+  };
+  const api = load("src/lib/notify.ts", { "server-only": {}, "@/lib/time": time }, globals);
+  await api.sendReturnReminder(data);
+  const [wa, email] = bodies;
+  assert.equal(wa.template.name, "recordatorio_volver");
+  assert.deepEqual(wa.template.components[0].parameters.map(p => p.text), ["<Ana>", "A&B", "<Corte>", data.bookingUrl, data.optOutUrl]);
+  assert.equal(email.subject, "¿Reservamos tu próximo <Corte> en A&B?");
+  for (const fragment of ["Hola &#60;Ana&#62;, ya es buen momento para tu próximo &#60;Corte&#62; en A&#38;B.",
+    'href="https://app.test/b/a?x=&#34;1&#34;"', 'href="https://app.test/baja/a?x=1&#38;y=2"']) assert.ok(email.html.includes(fragment));
+  globals.process.env = {};
+  await api.sendReturnReminder(data);
+  assert.equal(logs[0], `[volver:whatsapp] ${data.customerPhone}: Hola <Ana>, ya es buen momento para tu próximo <Corte> en A&B. Reserva aquí: ${data.bookingUrl}. Si no quieres más recordatorios: ${data.optOutUrl}`);
+});
+
 test("El cambio simula ambos canales en desarrollo y falla sin claves en producción", async () => {
   for (const production of [false, true]) {
     const logs = [], warnings = [];
@@ -266,6 +286,7 @@ test("El cron solo consulta y reclama citas ONLINE", async () => {
   let claim;
   let sent = 0;
   const api = load("src/app/api/cron/reminders/route.ts", {
+    "@/lib/return-reminders": { sendReturnReminders: async () => ({ sent: 0, failures: [] }) },
     "@/generated/prisma/client": { Prisma: { sql: require("@prisma/client/runtime/client").sqltag } },
     "@/lib/db": { db: { $queryRaw: async q => { query = q; return [{ id: "online" }]; }, appointment: {
       findMany: async ({ where }) => {
@@ -278,6 +299,7 @@ test("El cron solo consulta y reclama citas ONLINE", async () => {
   }, { process: { env: { CRON_SECRET: "secreto-de-prueba-largo" } }, Buffer, Response, URL });
   const response = await api.GET(new Request("https://example.test/api/cron/reminders", { headers: { authorization: "Bearer secreto-de-prueba-largo" } }));
   assert.equal(response.status, 200);
+  assert.deepEqual((await response.json()).returnReminders, { sent: 0, failures: [] });
   assert.match(query.text, /a.source = 'ONLINE'/);
   assert.equal(claim.source, "ONLINE");
   assert.equal(sent, 1);

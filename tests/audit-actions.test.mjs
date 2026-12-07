@@ -65,6 +65,23 @@ test("Guardar el horario registra la revisión en la misma transacción solo par
     assert.equal((await api.updateBarber(undefined, form({ id: "barber", name: "Ana", phone: "3001234567", ...(withHours ? { "on-1": "on", "start-1": "09:00", "end-1": "18:00" } : {}) }))).ok, true);
   }
 });
+test("Guardar el intervalo valida los límites y conserva la configuración en Básico", async () => {
+  for (const plan of ["BASICO", "EQUIPO"]) {
+    const writes = [];
+    const api = panel({ service: { updateMany: async ({ data }) => { writes.push(data); return { count: 1 }; } } }, {
+      "@/lib/auth": { requireShop: async () => ({ ...owner, shop: { ...owner.shop, plan } }) },
+    });
+    for (const value of ["7", "180", "", "6", "181", "7.5", "abc"]) {
+      const result = await api.saveService(undefined, form({ id: "svc", name: "Corte", durationMin: "30", price: "100", returnAfterDays: value }));
+      if (plan === "BASICO") {
+        assert.ok(result.error || (result.ok && !("returnAfterDays" in writes.at(-1))));
+      } else if (["7", "180", ""].includes(value)) {
+        assert.equal(writes.at(-1).returnAfterDays, value === "" ? null : Number(value));
+      } else assert.ok(result.errors.returnAfterDays.length);
+    }
+  }
+});
+
 const password = () => form({ password: "personal123", confirmation: "personal123", current: "actual123" });
 test("Cambiar y restablecer liberan intentos solo al guardar", async () => {
   for (const operation of ["changePassword", "resetPassword"]) {

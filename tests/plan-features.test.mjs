@@ -41,6 +41,12 @@ test("Vencido sin pago usa las funciones de su plan", () => {
   assert.equal(hasFeature(expired("EQUIPO"), "gallery"), true);
 });
 
+test("Solo Equipo y Pro incluyen el recordatorio para volver en los planes pagados", () => {
+  for (const plan of ["BASICO", "EQUIPO", "PRO"]) {
+    assert.equal(hasFeature(active(plan), "returnReminders"), plan !== "BASICO");
+  }
+});
+
 test("minPlanFor da el plan más barato que incluye la función", () => {
   assert.equal(minPlanFor("customerNotes"), "EQUIPO");
   assert.equal(minPlanFor("metricsFull"), "PRO");

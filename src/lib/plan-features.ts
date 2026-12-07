@@ -6,7 +6,7 @@
 
 import { billingStatus, PLANS, type BillingShop, type BillingStatus, type PlanId } from "@/lib/billing";
 
-export const PLAN_FEATURE_IDS = ["customerNotes", "gallery", "staffAccess", "staffWhatsApp", "metrics", "metricsFull"] as const;
+export const PLAN_FEATURE_IDS = ["customerNotes", "gallery", "staffAccess", "staffWhatsApp", "returnReminders", "metrics", "metricsFull"] as const;
 export type PlanFeature = (typeof PLAN_FEATURE_IDS)[number];
 
 /** Cada función con su verbo (singular o plural), para el mensaje de bloqueo. */
@@ -15,6 +15,7 @@ export const FEATURE_LABELS: Record<PlanFeature, string> = {
   gallery: "La galería de trabajos está",
   staffAccess: "El acceso propio para cada profesional está",
   staffWhatsApp: "El aviso por WhatsApp de cada reserva al profesional está",
+  returnReminders: "El recordatorio para volver está",
   metrics: "Las métricas están",
   metricsFull: "Las métricas completas están",
 };
@@ -22,7 +23,7 @@ export const FEATURE_LABELS: Record<PlanFeature, string> = {
 /** Qué funciones extra incluye cada plan. Cámbialo aquí. */
 export const PLAN_FEATURES: Record<PlanId, readonly PlanFeature[]> = {
   BASICO: [],
-  EQUIPO: ["customerNotes", "gallery", "staffAccess", "staffWhatsApp", "metrics"],
+  EQUIPO: ["customerNotes", "gallery", "staffAccess", "staffWhatsApp", "returnReminders", "metrics"],
   PRO: PLAN_FEATURE_IDS,
 };
 
