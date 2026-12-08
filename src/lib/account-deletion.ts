@@ -66,3 +66,20 @@ export async function deleteAccount(userId: string, confirmedShopId: string | nu
   }, { isolationLevel: "Serializable", maxWait: 10_000, timeout: 30_000 });
   for (const url of removed) await deletePublicImage(url);
 }
+
+/**
+ * Borra un negocio entero desde el panel de administración (no el de demostración).
+ * Las cuentas de sus usuarios se conservan; las imágenes se borran al confirmar.
+ */
+export async function deleteShopAsAdmin(shopId: string): Promise<void> {
+  const removed = await db.$transaction(async tx => {
+    const shop = await tx.shop.findUnique({ where: { id: shopId }, select: { ...imageSelection, isDemo: true } });
+    if (!shop) return [];
+    if (shop.isDemo) throw new Error("El negocio de demostración no se puede borrar.");
+    // Las citas van antes: el servicio no se puede borrar mientras tenga citas.
+    await tx.appointment.deleteMany({ where: { shopId } });
+    await tx.shop.delete({ where: { id: shopId } });
+    return urls(shop);
+  }, { isolationLevel: "Serializable", maxWait: 10_000, timeout: 30_000 });
+  for (const url of removed) await deletePublicImage(url);
+}

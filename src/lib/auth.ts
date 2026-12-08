@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { readSession } from "@/lib/session";
 import { isAdminEmail } from "@/lib/admin";
+import { hasAdminSession } from "@/lib/admin-session";
 import { featureShop, hasFeature } from "@/lib/plan-features";
 
 /** Usuario autenticado o null. Se memoiza por petición. */
@@ -12,10 +13,11 @@ export const getUser = cache(async () => {
   if (!session) return null;
   const user = await db.user.findUnique({
     where: { id: session.userId },
-    select: { id: true, name: true, email: true, mustChangePassword: true, sessionVersion: true },
+    select: { id: true, name: true, email: true, mustChangePassword: true, sessionVersion: true, blockedAt: true },
   });
   // Cambiar o recuperar la contraseña sube la versión y cierra las demás sesiones.
-  return user && user.sessionVersion === session.version ? user : null;
+  // Un usuario bloqueado por el administrador queda sin sesión.
+  return user && !user.blockedAt && user.sessionVersion === session.version ? user : null;
 });
 
 /**
@@ -52,10 +54,17 @@ export const requireShop = cache(async () => {
 });
 
 /** Solo administradores. A los demás se les responde 404 para no revelar la página. */
-export const requireAdmin = cache(async () => {
+export const requireAdminIdentity = cache(async () => {
   const user = await getUser();
   if (!user) redirect("/ingresar");
   if (!isAdminEmail(user.email)) notFound();
+  return user;
+});
+
+/** Administrador que además confirmó el código enviado a su correo (sesión de 12 horas). */
+export const requireAdmin = cache(async () => {
+  const user = await requireAdminIdentity();
+  if (!(await hasAdminSession(user.id, user.sessionVersion))) redirect("/admin/verificar");
   return user;
 });
 

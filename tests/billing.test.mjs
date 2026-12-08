@@ -84,12 +84,17 @@ function adminActions(shop, writes) {
     findUnique: async () => ({ ...shop }),
     // Simula la condición: solo escribe si el estado sigue igual al leído.
     updateMany: async ({ where, data }) => {
-      const same = where.plan === shop.plan && +(where.paidUntil ?? 0) === +(shop.paidUntil ?? 0) && +(where.trialEndsAt ?? 0) === +(shop.trialEndsAt ?? 0);
+      const same = +(where.billingExemptAt ?? 0) === +(shop.billingExemptAt ?? 0) && where.plan === shop.plan && +(where.paidUntil ?? 0) === +(shop.paidUntil ?? 0) && +(where.trialEndsAt ?? 0) === +(shop.trialEndsAt ?? 0);
       if (!same) return { count: 0 };
       Object.assign(shop, data); writes.push(data); return { count: 1 };
     },
   } };
-  const mocks = { "@/lib/auth": { requireAdmin: async () => ({ id: "admin" }) }, "@/lib/db": { db }, "next/cache": { revalidatePath() {} } };
+  const mocks = {
+    "@/lib/auth": { requireAdmin: async () => ({ id: "admin", email: "admin@test.com" }) }, "@/lib/db": { db }, "next/cache": { revalidatePath() {} },
+    "next/navigation": { redirect: (path) => { throw new Error(`REDIRECT:${path}`); } },
+    "@/lib/account-deletion": { deleteShopAsAdmin: async () => {} },
+    "@/lib/admin-audit": { logAdminAction: async (entry) => { (shop.audit ??= []).push(entry); } },
+  };
   vm.runInNewContext(output, { exports, Date, require: (id) => mocks[id] ?? require(id) });
   return exports;
 }
@@ -110,4 +115,53 @@ test("Un doble clic en Registrar pago suma un solo mes y el demo no se toca", as
   const demoWrites = [];
   await adminActions(demo, demoWrites).updateShopBilling(adminForm({ op: "pause", shopId: "d", version: billingVersion(demo) }));
   assert.equal(demoWrites.length, 0);
+});
+
+test("El plan cortesía no vence, acepta reservas y usa el límite de su plan", () => {
+  const s = billingStatus({ plan: "EQUIPO", trialEndsAt: at(-30), paidUntil: at(-10), billingExemptAt: at(-5) }, now);
+  assert.equal(s.state, "EXEMPT");
+  assert.equal(s.canAcceptBookings, true);
+  assert.equal(s.endsAt, null);
+  assert.equal(s.maxBarbers, 5);
+  // El demo manda sobre la exención.
+  assert.equal(billingStatus({ plan: "BASICO", trialEndsAt: null, paidUntil: null, billingExemptAt: at(-1), isDemo: true }, now).state, "DEMO");
+});
+
+test("La cortesía da solo las funciones de su plan", () => {
+  const { featureShop, hasFeature } = require("@/lib/plan-features");
+  const basic = featureShop({ plan: "BASICO", trialEndsAt: null, paidUntil: null, billingExemptAt: at(-1) }, now);
+  assert.equal(hasFeature(basic, "gallery"), false);
+  const team = featureShop({ plan: "EQUIPO", trialEndsAt: null, paidUntil: null, billingExemptAt: at(-1) }, now);
+  assert.equal(hasFeature(team, "gallery"), true);
+  assert.equal(hasFeature(team, "metricsFull"), false);
+});
+
+test("Dar y quitar cortesía se aplica una vez, guarda el motivo y queda en el historial", async () => {
+  const { billingVersion } = require("@/lib/billing");
+  const shop = { name: "Negocio", plan: "BASICO", paidUntil: null, trialEndsAt: at(-3), isDemo: false, billingExemptAt: null };
+  const writes = [];
+  const api = adminActions(shop, writes);
+  const give = { op: "exempt", shopId: "s", plan: "PRO", note: "Aliado", version: billingVersion(shop) };
+  await api.updateShopBilling(adminForm(give));
+  assert.equal(shop.plan, "PRO");
+  assert.ok(shop.billingExemptAt instanceof Date);
+  assert.equal(shop.billingExemptNote, "Aliado");
+  // Un doble clic con la versión vieja no repite el cambio.
+  await api.updateShopBilling(adminForm(give));
+  assert.equal(writes.length, 1);
+  assert.equal(billingStatus(shop, new Date()).state, "EXEMPT");
+
+  await api.updateShopBilling(adminForm({ op: "unexempt", shopId: "s", version: billingVersion(shop) }));
+  assert.equal(shop.billingExemptAt, null);
+  assert.equal(billingStatus(shop, new Date()).state, "EXPIRED");
+  assert.deepEqual(shop.audit.map((e) => e.action), ["shop.exempt", "shop.unexempt"]);
+  assert.equal(shop.audit[0].adminEmail, "admin@test.com");
+});
+
+test("Dar cortesía exige un motivo", async () => {
+  const { billingVersion } = require("@/lib/billing");
+  const shop = { name: "N", plan: "BASICO", paidUntil: null, trialEndsAt: null, isDemo: false, billingExemptAt: null };
+  const writes = [];
+  await adminActions(shop, writes).updateShopBilling(adminForm({ op: "exempt", shopId: "s", plan: "PRO", note: "", version: billingVersion(shop) }));
+  assert.equal(writes.length, 0);
 });

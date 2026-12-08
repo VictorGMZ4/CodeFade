@@ -9,6 +9,7 @@ const PURE = { "@/lib/billing": "src/lib/billing.ts", "@/lib/admin": "src/lib/ad
 PURE["@/lib/manage-token"] = "src/lib/manage-token.ts";
 const loaded = new Map();
 PURE["@/lib/onboarding"] = "src/lib/onboarding.ts";
+PURE["@/lib/cron-summary"] = "src/lib/cron-summary.ts";
 
 function loadPure(file, base) {
   if (!loaded.has(file)) {

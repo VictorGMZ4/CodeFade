@@ -77,10 +77,14 @@ export function discountCodeError(code: DiscountCodeRow | null, now: Date = new 
   return null;
 }
 
-export type BillingShop = { plan: PlanId; trialEndsAt: Date | null; paidUntil: Date | null; isDemo?: boolean };
+export type BillingShop = {
+  plan: PlanId; trialEndsAt: Date | null; paidUntil: Date | null; isDemo?: boolean;
+  /** Plan cortesía: exento de pagar desde esta fecha hasta que el administrador lo quite. */
+  billingExemptAt: Date | null;
+};
 
 export type BillingStatus = {
-  state: "DEMO" | "TRIAL" | "ACTIVE" | "EXPIRED";
+  state: "DEMO" | "EXEMPT" | "TRIAL" | "ACTIVE" | "EXPIRED";
   /** Fin de la prueba o del periodo pagado; null si no aplica. */
   endsAt: Date | null;
   /** Días completos que quedan (0 si vence hoy o ya venció). */
@@ -96,10 +100,14 @@ const daysUntil = (end: Date, now: Date) => Math.max(0, Math.ceil((end.getTime()
 /**
  * Estado del negocio: el pago manda sobre la prueba. Durante la prueba no hay
  * límite de profesionales; al vencer sin pago se pausan las reservas nuevas
- * (las citas ya hechas se respetan y no se borra nada).
+ * (las citas ya hechas se respetan y no se borra nada). La exención (plan
+ * cortesía) no vence: usa el límite y las funciones de su plan, sin cobro.
  */
 export function billingStatus(shop: BillingShop, now: Date = new Date()): BillingStatus {
   if (shop.isDemo) return { state: "DEMO", endsAt: null, daysLeft: 0, canAcceptBookings: true, maxBarbers: null };
+  if (shop.billingExemptAt) {
+    return { state: "EXEMPT", endsAt: null, daysLeft: 0, canAcceptBookings: true, maxBarbers: PLANS[shop.plan].maxBarbers };
+  }
   if (shop.paidUntil && shop.paidUntil > now) {
     return { state: "ACTIVE", endsAt: shop.paidUntil, daysLeft: daysUntil(shop.paidUntil, now), canAcceptBookings: true, maxBarbers: PLANS[shop.plan].maxBarbers };
   }
@@ -153,8 +161,8 @@ export function barberLimitError(status: BillingStatus, plan: PlanId, activeBarb
 }
 
 /** Huella del estado de cobro: cambia con cada pago, prórroga o pausa. */
-export function billingVersion(shop: { plan: string; paidUntil: Date | null; trialEndsAt: Date | null }) {
-  return `${shop.plan}|${shop.paidUntil?.getTime() ?? 0}|${shop.trialEndsAt?.getTime() ?? 0}`;
+export function billingVersion(shop: { plan: string; paidUntil: Date | null; trialEndsAt: Date | null; billingExemptAt: Date | null }) {
+  return `${shop.plan}|${shop.paidUntil?.getTime() ?? 0}|${shop.trialEndsAt?.getTime() ?? 0}|${shop.billingExemptAt?.getTime() ?? 0}`;
 }
 
 export const BOOKINGS_PAUSED = "Este negocio no está recibiendo reservas en línea por ahora.";

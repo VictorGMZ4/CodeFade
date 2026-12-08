@@ -19,15 +19,15 @@ function candidates(now: Date) {
   const plans = PLAN_IDS.filter(plan => PLAN_FEATURES[plan].includes("returnReminders"));
   return db.$queryRaw<Candidate[]>(Prisma.sql`
     SELECT a.id, a."startsAt", a."manageToken", a."serviceId", v."returnAfterDays",
-      v.name AS "serviceName", s.name AS "shopName", s.slug, s.plan, s."trialEndsAt", s."paidUntil",
+      v.name AS "serviceName", s.name AS "shopName", s.slug, s.plan, s."trialEndsAt", s."paidUntil", s."billingExemptAt",
       c.name AS "customerName", c.phone AS "customerPhone", c.email AS "customerEmail"
     FROM "Appointment" a JOIN "Shop" s ON s.id = a."shopId"
     JOIN "Service" v ON v.id = a."serviceId"
     JOIN "Customer" c ON c.id = a."customerId" AND c."shopId" = s.id
     WHERE a."returnReminderSentAt" IS NULL AND c."returnRemindersOffAt" IS NULL
       AND (NULLIF(c.phone, '') IS NOT NULL OR NULLIF(c.email, '') IS NOT NULL)
-      AND NOT s."isDemo" AND ((s.plan::text IN (${Prisma.join(plans)}) AND s."paidUntil" > ${now})
-        OR (s."trialEndsAt" > ${now} AND (s."paidUntil" IS NULL OR s."paidUntil" <= ${now})))
+      AND NOT s."isDemo" AND ((s.plan::text IN (${Prisma.join(plans)}) AND (s."paidUntil" > ${now} OR s."billingExemptAt" IS NOT NULL))
+        OR (s."billingExemptAt" IS NULL AND s."trialEndsAt" > ${now} AND (s."paidUntil" IS NULL OR s."paidUntil" <= ${now})))
       AND (a.status = 'COMPLETED' OR (a.status = 'BOOKED' AND a."endsAt" < ${now}))
       AND a."startsAt" + v."returnAfterDays" * interval '1 day' <= ${now}
       AND a."startsAt" + v."returnAfterDays" * interval '1 day' > ${now}::timestamp - interval '14 days'

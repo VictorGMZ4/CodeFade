@@ -98,7 +98,15 @@ export async function GET(request: Request) {
     cleaned = { error: "No se pudo limpiar" };
   }
 
-  return Response.json({ checked: candidates.length, due: candidates.length, sent, failures, returnReminders, cleaned });
+  const summary = { checked: candidates.length, due: candidates.length, sent, failures, returnReminders, cleaned };
+  const ok = failures.length === 0 && !("error" in returnReminders) && returnReminders.failures.length === 0 && !("error" in cleaned);
+  try {
+    // Lo ve el administrador en «Estado de los envíos».
+    await db.cronRun.create({ data: { job: "reminders", startedAt: now, ok, summary: JSON.parse(JSON.stringify(summary)) } });
+  } catch (error) {
+    console.error("[cron] No se pudo guardar el resultado de la ejecución.", error);
+  }
+  return Response.json(summary);
 }
 
 const CLEANUP_BATCH = 5000;
@@ -119,7 +127,7 @@ async function deleteInBatches(run: () => Promise<number>) {
 /**
  * Borra, por lotes, filas que ya no sirven y que crecerían sin límite:
  * intentos con más de 24 h, enlaces de recuperación caducados hace más de
- * 7 días y avisos leídos hace más de 90 días.
+ * 7 días, avisos leídos hace más de 90 días y ejecuciones del cron de más de 30.
  */
 async function cleanupOldRows(now: Date) {
   const hours = (n: number) => new Date(now.getTime() - n * 3_600_000);
@@ -135,5 +143,9 @@ async function cleanupOldRows(now: Date) {
     DELETE FROM "Notification" WHERE id IN (
       SELECT id FROM "Notification" WHERE "readAt" < ${hours(24 * 90)} LIMIT ${CLEANUP_BATCH}
     )`));
-  return { rateLimitHits, resetTokens, notifications };
+  const cronRuns = await deleteInBatches(() => db.$executeRaw(Prisma.sql`
+    DELETE FROM "CronRun" WHERE id IN (
+      SELECT id FROM "CronRun" WHERE "startedAt" < ${hours(24 * 30)} LIMIT ${CLEANUP_BATCH}
+    )`));
+  return { rateLimitHits, resetTokens, notifications, cronRuns };
 }

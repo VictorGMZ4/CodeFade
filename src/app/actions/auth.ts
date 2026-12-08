@@ -1,13 +1,14 @@
 "use server";
 
-import { createHash, randomBytes } from "node:crypto";
+import { createHash } from "node:crypto";
 import { clientIp, consume, release, PANEL_RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
-import { sendPasswordReset } from "@/lib/notify";
+import { issuePasswordReset } from "@/lib/password-reset";
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import * as z from "zod";
 import { db } from "@/lib/db";
 import { createSession, deleteSession } from "@/lib/session";
+import { deleteAdminSession } from "@/lib/admin-session";
 import { trialEnd } from "@/lib/billing";
 import { isAdminEmail } from "@/lib/admin";
 import { parseWhatsApp, slugify } from "@/lib/format";
@@ -131,6 +132,7 @@ export async function login(_state: AuthState, formData: FormData): Promise<Auth
   const valid = await bcrypt.compare(parsed.data.password, user?.passwordHash ?? DUMMY_HASH);
   if (!user || !valid) return { message: "Correo o contraseña incorrectos." };
   await release(...attempts.map((a) => a.id));
+  if (user.blockedAt) return { message: "Su acceso está bloqueado. Escríbanos para revisarlo." };
 
   await createSession(user.id, user.sessionVersion);
   redirect(user.mustChangePassword ? "/cambiar-contrasena" : "/panel");
@@ -177,6 +179,8 @@ export async function changePassword(_state: AuthState, formData: FormData): Pro
 
 export async function logout() {
   await deleteSession();
+  // Quien entre después en este navegador debe volver a pedir el código de administrador.
+  await deleteAdminSession();
   redirect("/ingresar");
 }
 
@@ -191,21 +195,10 @@ export async function requestPasswordReset(_state: AuthState, formData: FormData
   // Tampoco se revela el estado del límite de un correo.
   if (limits.some((l) => l.limited)) return { message: RESET_SENT };
   const user = await db.user.findUnique({ where: { email: parsed.data } });
-  if (user) {
-    const token = randomBytes(32).toString("base64url");
-    await db.$transaction(async (tx) => {
-      // Serializa solicitudes simultáneas para invalidar también el enlace recién creado.
-      await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${user.id} FOR UPDATE`;
-      const now = new Date();
-      await tx.passwordResetToken.updateMany({ where: { userId: user.id, usedAt: null }, data: { usedAt: now } });
-      await tx.passwordResetToken.create({ data: {
-        userId: user.id, tokenHash: createHash("sha256").update(token).digest("hex"),
-        expiresAt: new Date(now.getTime() + 60 * 60 * 1000),
-      } });
-    });
+  // A una cuenta bloqueada no se le envía enlace (sin revelarlo).
+  if (user && !user.blockedAt) {
     try {
-      const appUrl = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
-      await sendPasswordReset({ to: user.email, name: user.name, url: `${appUrl}/restablecer/${token}` });
+      await issuePasswordReset(user);
     } catch {
       // Un fallo del proveedor no revela la cuenta ni registra el token.
       console.error("No se pudo enviar el correo de recuperación.");
@@ -230,6 +223,9 @@ export async function resetPassword(token: string, _state: AuthState, formData: 
       where: { id: reset.id, usedAt: null, expiresAt: { gt: new Date() } }, data: { usedAt: new Date() },
     });
     if (claimed.count !== 1) return false;
+    // Una cuenta bloqueada no recupera el acceso con un enlace anterior al bloqueo.
+    const owner = await tx.user.findUnique({ where: { id: reset.userId }, select: { blockedAt: true } });
+    if (!owner || owner.blockedAt) return false;
     await tx.user.update({ where: { id: reset.userId }, data: { passwordHash, mustChangePassword: false, sessionVersion: { increment: 1 } } });
     return true;
   });

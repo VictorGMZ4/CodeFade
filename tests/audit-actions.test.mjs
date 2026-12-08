@@ -107,6 +107,8 @@ function auth(db = {}, extra = {}) {
   return load("src/app/actions/auth.ts", {
     "@/lib/auth": { getUser: async () => ({ id: "user" }) }, "@/lib/db": { db },
     "@/lib/notify": { sendPasswordReset() {} },
+    "@/lib/password-reset": { async issuePasswordReset() {} },
+    "@/lib/admin-session": { async deleteAdminSession() {} },
     "@/lib/session": { createSession() {}, deleteSession() {} },
     "@/lib/rate-limit": { clientIp: async () => "ip", consume: async () => ({ limited: false, id: "hit" }), release() {}, PANEL_RATE_LIMIT_MESSAGE: "limitado" },
     "next/navigation": { redirect }, "bcryptjs": { hash: async () => "hash", compare: async () => false }, ...extra,

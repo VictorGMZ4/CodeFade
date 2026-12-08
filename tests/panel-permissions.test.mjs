@@ -215,6 +215,8 @@ function authActions(user, db = {}) {
     "@/lib/auth": { getUser: async () => user },
     "@/lib/rate-limit": { clientIp: async () => "ip", consume: async () => ({ limited: false, id: "hit" }), release: async () => {} },
     "@/lib/notify": { sendPasswordReset: async () => {} },
+    "@/lib/password-reset": { issuePasswordReset: async () => {} },
+    "@/lib/admin-session": { deleteAdminSession: async () => {} },
     "@/lib/session": { createSession: async () => {}, deleteSession: async () => {} },
     "next/navigation": { redirect: (path) => { throw new Error(`REDIRECT:${path}`); } },
   });

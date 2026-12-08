@@ -44,6 +44,9 @@ function harness({ missing = false, valid = false, blocked = "", trialEndsAt = n
     "bcryptjs": { compare: async (password, hash) => { comparisons.push(hash); return valid; }, hash: require("bcryptjs").hash },
     "@/lib/availability": {}, "@/lib/time": {}, "@/lib/booking": { bookAppointment: async () => ({ ok: false, error: "Sin cupo" }) },
   };
+  // El enlace de recuperación se crea en su propio módulo con la misma base y correo simulados.
+  mocks["@/lib/password-reset"] = loadModule("src/lib/password-reset.ts", mocks);
+  mocks["@/lib/admin-session"] = { deleteAdminSession: async () => {} };
   return { api: loadModule("src/app/actions/auth.ts", mocks), booking: loadModule("src/app/b/[slug]/actions.ts", mocks), mocks, db, hits, checks, tokens, sent, updates, comparisons };
 }
 const loginForm = () => form({ email: "ana@test.com", password: "incorrecta" });

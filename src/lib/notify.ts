@@ -263,3 +263,23 @@ export async function sendPasswordReset({ to, name, url }: { to: string; name: s
   });
   if (!res.ok) throw new Error(`Resend rechazó el correo de recuperación (${res.status}).`);
 }
+
+/** Código de 6 dígitos para entrar al panel de administración. */
+export async function sendAdminCode({ to, code }: { to: string; code: string }): Promise<void> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) {
+    if (!simulate) throw new Error("Correo sin configurar: no se pudo enviar el código de administrador.");
+    console.info(`[admin:email] ${to}: su código es ${code}`);
+    return;
+  }
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    signal: AbortSignal.timeout(10_000),
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: process.env.EMAIL_FROM, to, subject: "Su código de administrador · AppTuServicio",
+      html: `<div style="font-family:system-ui,sans-serif;max-width:480px;margin:auto"><p>Su código para entrar al panel de administración es:</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">${escapeHtml(code)}</p><p>Vence en 10 minutos. Si no fue usted, cambie su contraseña de inmediato.</p></div>`,
+    }),
+  });
+  if (!res.ok) throw new Error(`Resend rechazó el correo del código (${res.status}).`);
+}

@@ -31,6 +31,8 @@ export async function startCheckout(formData: FormData) {
   if (!parsed.success) back({}, "datos");
   const { plan, months, code } = parsed.data;
   const values = { plan, months, code };
+  // Con plan cortesía no se cobra: el administrador cambia el plan si hace falta.
+  if (shop.billingExemptAt) redirect("/panel/plan");
 
   if ((await consume(`checkout:shop:${shop.id}`, 20, 60 * 60 * 1000)).limited) back(values, "intentos");
 

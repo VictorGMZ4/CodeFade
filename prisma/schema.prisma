@@ -19,6 +19,8 @@ model User {
   createdAt           DateTime             @default(now())
   // Fecha de aceptación de privacidad.
   privacyAcceptedAt   DateTime?
+  // Acceso bloqueado por el administrador: no puede iniciar sesión.
+  blockedAt           DateTime?
   passwordResetTokens PasswordResetToken[]
   memberships         Membership[]
   barbers             Barber[]
@@ -80,7 +82,11 @@ model Shop {
   trialEndsAt       DateTime?
   // Hasta cuándo está pagado. Lo registra el administrador al recibir el pago.
   paidUntil         DateTime?
-  payments          Payment[]
+  // Exento de pagar (plan cortesía) desde esta fecha, hasta que el administrador lo quite.
+  billingExemptAt   DateTime?
+  // Motivo de la exención; solo lo ve el administrador.
+  billingExemptNote String?
+  payments         Payment[]
   id                String         @id @default(cuid())
   slug              String         @unique
   name              String
@@ -358,4 +364,44 @@ model DiscountCode {
   active    Boolean   @default(true)
   createdAt DateTime  @default(now())
   payments  Payment[]
+}
+
+// Código de 6 dígitos que se envía al correo del administrador para abrir /admin.
+model AdminLoginCode {
+  id        String    @id @default(cuid())
+  userId    String
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int       @default(0)
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+}
+
+// Historial de lo que hace el administrador. Sin relaciones: se conserva aunque se borre el negocio o la cuenta.
+model AdminAuditLog {
+  id          String   @id @default(cuid())
+  adminEmail  String
+  action      String
+  shopId      String?
+  shopName    String?
+  targetEmail String?
+  details     Json?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([shopId, createdAt])
+}
+
+// Resultado de cada ejecución del envío automático (cron).
+model CronRun {
+  id         String   @id @default(cuid())
+  job        String
+  startedAt  DateTime
+  finishedAt DateTime @default(now())
+  ok         Boolean
+  summary    Json
+
+  @@index([job, startedAt])
 }

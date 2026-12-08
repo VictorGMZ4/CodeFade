@@ -40,7 +40,8 @@ export async function readSession(): Promise<SessionPayload | null> {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, key(), { algorithms: ["HS256"] });
-    if (typeof payload.userId !== "string") return null;
+    // Los tokens con audiencia (p. ej. la sesión de administrador) no son sesiones normales.
+    if (typeof payload.userId !== "string" || payload.aud !== undefined) return null;
     // Las sesiones anteriores a la versión no la llevan: equivalen a la 0.
     return { userId: payload.userId, version: typeof payload.version === "number" ? payload.version : 0 };
   } catch {

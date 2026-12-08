@@ -59,35 +59,40 @@ async function PlanPageContent({ searchParams }: PageProps<"/panel/plan">) {
 
   return (
     <>
-      <PageTitle title="Mi plan" description="Elija el plan según cuántos profesionales atienden en su negocio." />
+      <PageTitle title="Mi plan" description={status.state === "EXEMPT" ? "Su negocio tiene un plan cortesía." : "Elija el plan según cuántos profesionales atienden en su negocio."} />
       <StatusCard status={status} plan={shop.plan} timezone={shop.timezone} activeBarbers={active} />
 
-      <form method="get" className="mt-6 grid gap-6">
-        <fieldset className="grid gap-3 sm:grid-cols-3">
-          <legend className="sr-only">Plan</legend>
-          {PLAN_IDS.map((id) => (
-            <PlanOption key={id} id={id} selected={plan === id} current={status.state === "ACTIVE" && shop.plan === id} />
-          ))}
-        </fieldset>
+      {/* Con plan cortesía no hay nada que pagar. */}
+      {status.state !== "EXEMPT" && (
+        <>
+        <form method="get" className="mt-6 grid gap-6">
+          <fieldset className="grid gap-3 sm:grid-cols-3">
+            <legend className="sr-only">Plan</legend>
+            {PLAN_IDS.map((id) => (
+              <PlanOption key={id} id={id} selected={plan === id} current={status.state === "ACTIVE" && shop.plan === id} />
+            ))}
+          </fieldset>
 
-        <div className="brand-card p-5 sm:p-7 grid gap-5 sm:grid-cols-2 sm:items-end">
-          <label className="grid gap-1.5">
-            <span className="text-[15px] font-semibold">¿Cuántos meses paga?</span>
-            <select name="meses" defaultValue={months} className={inputClass}>
-              {MONTH_OPTIONS.map((m) => (
-                <option key={m} value={m}>{monthsLabel(m)}{VOLUME_DISCOUNT[m] ? ` (−${VOLUME_DISCOUNT[m]} %)` : ""}</option>
-              ))}
-            </select>
-          </label>
-          <label className="grid gap-1.5">
-            <span className="text-[15px] font-semibold">Código de descuento (opcional)</span>
-            <input name="codigo" defaultValue={code} maxLength={30} autoCapitalize="characters" autoComplete="off" className={cx(inputClass, "uppercase")} />
-          </label>
-          <button className={buttonClass("secondary", "sm:col-span-2")}>Calcular total</button>
-        </div>
-      </form>
+          <div className="brand-card p-5 sm:p-7 grid gap-5 sm:grid-cols-2 sm:items-end">
+            <label className="grid gap-1.5">
+              <span className="text-[15px] font-semibold">¿Cuántos meses paga?</span>
+              <select name="meses" defaultValue={months} className={inputClass}>
+                {MONTH_OPTIONS.map((m) => (
+                  <option key={m} value={m}>{monthsLabel(m)}{VOLUME_DISCOUNT[m] ? ` (−${VOLUME_DISCOUNT[m]} %)` : ""}</option>
+                ))}
+              </select>
+            </label>
+            <label className="grid gap-1.5">
+              <span className="text-[15px] font-semibold">Código de descuento (opcional)</span>
+              <input name="codigo" defaultValue={code} maxLength={30} autoCapitalize="characters" autoComplete="off" className={cx(inputClass, "uppercase")} />
+            </label>
+            <button className={buttonClass("secondary", "sm:col-span-2")}>Calcular total</button>
+          </div>
+        </form>
 
-      <Summary plan={plan} months={months} code={code} codeProblem={codeProblem} quoteResult={total} error={error} conversion={conversion} />
+        <Summary plan={plan} months={months} code={code} codeProblem={codeProblem} quoteResult={total} error={error} conversion={conversion} />
+        </>
+      )}
 
       {payments.length > 0 && (
         <section className="mt-8" aria-labelledby="pagos">
@@ -164,6 +169,7 @@ function StatusCard({ status, plan, timezone, activeBarbers }: { status: Billing
   const days = status.daysLeft === 1 ? "1 día" : `${status.daysLeft} días`;
   const text = {
     DEMO: "Negocio de demostración: siempre activo.",
+    EXEMPT: `Plan ${PLANS[plan].name} cortesía: su negocio no paga membresía. Si necesita otro plan, escríbanos.`,
     TRIAL: `Está en la prueba gratis de ${TRIAL_DAYS} días. Le quedan ${days}${until ? `, hasta el ${until}` : ""}.`,
     ACTIVE: `Plan ${PLANS[plan].name} activo${until ? ` hasta el ${until}` : ""}. Si paga más meses, se suman a los que le quedan.`,
     EXPIRED: "Su plan no está activo: su página no recibe reservas nuevas. Las citas ya hechas se mantienen.",
