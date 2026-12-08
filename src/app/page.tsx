@@ -34,9 +34,11 @@ function Hero() {
     <section className="ed-hero" aria-labelledby="ed-inicio">
       <HeroPhone />
       <div className="ed-hero-main ed-wrap">
-        <h1 id="ed-inicio" className="ed-mega ed-hero-title">
-          <span className="ed-mask"><span>Sus clientes</span></span>
-          <span className="ed-mask"><span>reservan solos</span></span>
+        <h1 id="ed-inicio" className="ed-mega ed-hero-title ed-marquee-title">
+          {/* El lector de pantalla oye la frase una vez; las cintas que se mueven son decorativas. */}
+          <span className="sr-only">Sus clientes reservan solos</span>
+          <MarqueeLine text="Sus clientes" />
+          <MarqueeLine text="reservan solos" />
         </h1>
       </div>
       <div className="ed-hero-foot ed-wrap">
@@ -47,6 +49,26 @@ function Hero() {
         </div>
       </div>
     </section>
+  );
+}
+
+// Copias por mitad de la cinta: suficientes para cubrir pantallas muy anchas.
+const MARQUEE_COPIES = 4;
+
+/**
+ * Una línea del titular como cinta infinita hacia la izquierda. La cinta tiene
+ * dos mitades iguales y se desplaza media cinta por vuelta, así el bucle no se nota.
+ */
+function MarqueeLine({ text }: { text: string }) {
+  const half = (key: string) => Array.from({ length: MARQUEE_COPIES }, (_, i) => (
+    <span key={`${key}-${i}`} className="ed-marquee-item">{text}</span>
+  ));
+  return (
+    <span className="ed-mask ed-marquee" aria-hidden="true">
+      <span>
+        <span className="ed-marquee-track">{half("a")}{half("b")}</span>
+      </span>
+    </span>
   );
 }
 
