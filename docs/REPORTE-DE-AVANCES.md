@@ -90,6 +90,7 @@ Una agenda online para **barberías, peluquerías, uñas, estética, spa y cejas
 | **7 dic** | **Titular de la portada en movimiento:** «Sus clientes» y «reservan solos» ahora corren como dos cintas infinitas hacia la izquierda, de borde a borde y sin pausa (unos 30 segundos por vuelta; la segunda línea un poco más lenta). Quien tiene activado «reducir movimiento» en su equipo ve el titular quieto, y los lectores de pantalla leen la frase una sola vez. Probado en computador y celular. Ajuste del mismo día: en pantallas muy anchas o con el zoom reducido la cinta dejaba un lado vacío; ahora tiene el doble de repeticiones (misma velocidad) y cruza de borde a borde en todos los tamaños probados, de celular a 4K. |
 | **9 dic** | **Portada más compacta:** el espacio vacío entre las secciones del inicio se redujo a la mitad, para que la página se lea seguida sin huecos grandes. Probado en computador y celular. |
 | **9 dic** | **«Así funciona» mejor explicado:** los tres pasos de la portada ahora cuentan qué pasa en cada uno: la página de reservas con el nombre del negocio, cómo reserva el cliente sin crear cuenta y solo en horas libres, y el recordatorio por WhatsApp o correo con enlace para cambiar o cancelar. Se añadió una frase de entrada y el texto se lee más grande. |
+| **9 dic** | **Cierre sin burbujas:** se quitaron las esferas de vidrio del cierre «Empiece hoy» en la portada y en las páginas de precios, funciones y negocios. Ahora el título se ve limpio y las páginas ya no descargan la librería 3D, así que cargan más rápido. |
 
 ---
 

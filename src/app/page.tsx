@@ -5,15 +5,13 @@ import { getUser } from "@/lib/auth";
 import { PLAN_IDS, PLANS, TRIAL_DAYS } from "@/lib/billing";
 import { edFont, edTitle } from "./_editorial/fonts";
 import { EditorialFooter } from "./_editorial/footer";
-import { GlassLayer } from "./_editorial/glass-layer";
 import { EditorialHeader } from "./_editorial/header";
 import { HeroPhone } from "./_editorial/hero-phone";
 import { EditorialSections } from "./_editorial/sections";
 import { SmoothScroll } from "./_editorial/smooth-scroll";
 import "./_editorial/editorial.css";
 
-// Portada con estilo editorial claro: titulares gigantes, esferas de vidrio
-// que refractan el texto (WebGL) y scroll suave.
+// Portada con estilo editorial claro: titulares gigantes y scroll suave.
 
 // La portada es estática; solo la comprobación de sesión llega en streaming.
 // Si la base de datos falla, la portada se muestra igual, sin redirección.
@@ -84,16 +82,15 @@ function PriceStrip() {
 
 function Closing() {
   return (
-    <section className="ed-end" data-glass-stage="end" aria-labelledby="ed-empieza">
+    <section className="ed-end" aria-labelledby="ed-empieza">
       <div className="ed-end-main ed-wrap">
         <p className="ed-kicker">Su turno</p>
         <h2 id="ed-empieza" className="ed-mega ed-end-title">
-          <span data-glass-line>Empiece</span>
-          <span data-glass-line>hoy</span>
+          <span>Empiece</span>
+          <span>hoy</span>
         </h2>
         <Link href="/registro" className="ed-pill">Probar {TRIAL_DAYS} días gratis</Link>
       </div>
-      <GlassLayer stage="end" />
     </section>
   );
 }

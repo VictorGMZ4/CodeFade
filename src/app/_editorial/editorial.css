@@ -237,18 +237,6 @@ body:has(.ed) { background: #eef6fc; }
 @media (max-width: 900px) { .ed-footer-grid { grid-template-columns: repeat(3, 1fr); } .ed-footer-intro { grid-column: 1 / -1; } }
 @media (max-width: 560px) { .ed-footer-grid { grid-template-columns: 1fr 1fr; } }
 
-/* ── Capa de vidrio (WebGL) ──
-   El lienzo cubre la sección; dibuja el mismo texto en su sitio con las
-   esferas encima. Cuando está listo, el texto HTML queda transparente (sigue
-   ahí para lectores de pantalla y para seleccionar). */
-.ed-glass { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 600ms var(--ed-ease); }
-.ed-glass[data-ready] { opacity: 1; }
-[data-glass-ready] :is([data-glass-line], [data-glass-text]) { color: transparent; }
-/* Lo que debe quedar encima del vidrio (sin especificidad: las clases de cada
-   sección pueden cambiar la posición). */
-:where([data-glass-stage]) { position: relative; isolation: isolate; }
-:where([data-glass-stage] > :not(.ed-glass)) { position: relative; z-index: 1; }
-
 /* Título que entra deslizándose al bajar (sección «Servicio») */
 @supports (animation-timeline: view()) {
   .ed [data-slide] { animation: ed-slide linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
