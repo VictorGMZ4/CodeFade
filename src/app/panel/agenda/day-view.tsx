@@ -21,18 +21,14 @@ type DayProps = {
 };
 
 export function DayView({ appointments, shop, isOwner, serviceCount }: DayProps) {
-  const active = appointments.filter(a => a.status !== "CANCELLED");
-  const expected = active.reduce((sum, a) => sum + a.priceCents, 0);
   return (
     <>
-      {active.length > 0 && <p className="mb-3 text-sm text-muted">
-        {active.length} {active.length === 1 ? "cita" : "citas"} · {formatPrice(expected, shop.currency)} previstos
-      </p>}
-      {appointments.length === 0 ? <EmptyDay isOwner={isOwner} serviceCount={serviceCount} slug={shop.slug} /> : (
-        <ol className="grid gap-2">
-          {appointments.map(a => <li key={a.id}><AppointmentCard appointment={a} shop={shop} /></li>)}
+      {appointments.length === 0 ? <EmptyDay isOwner={isOwner} serviceCount={serviceCount} slug={shop.slug} /> : <>
+        <h2 className="mb-3 font-display text-xl">Citas del día</h2>
+        <ol id="pnl-lista" className="grid gap-2 scroll-mt-28">
+          {appointments.map(a => <li key={a.id} id={`cita-${a.id}`} className="scroll-mt-28"><AppointmentCard appointment={a} shop={shop} /></li>)}
         </ol>
-      )}
+      </>}
     </>
   );
 }

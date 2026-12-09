@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { barberTone } from "@/lib/day-summary";
 import { Badge, Button, Card, Field, Notice, PageTitle, buttonClass, inputClass } from "@/components/ui";
 import { PageSkeleton } from "@/components/skeleton";
 import { requireShop } from "@/lib/auth";
@@ -30,10 +31,10 @@ async function CustomersContent({ searchParams }: Props) {
       <Button type="submit">Buscar</Button>
     </form>
     {customers.length === 0 ? <Card className="p-6 text-center">{q ? `No hay clientes que coincidan con «${q}».` : "Aún no hay clientes."}</Card> :
-      <ul className="grid gap-2">{customers.slice(0, 50).map(c => <li key={c.id}>
+      <ul className="grid gap-2">{customers.slice(0, 50).map((c, index) => <li key={c.id}>
         <Link href={`/panel/clientes/${c.id}`} className="press block rounded-2xl focus-visible:outline-2 focus-visible:outline-accent-line">
           <Card className="p-4 flex flex-wrap items-center justify-between gap-3 hover:border-accent-line">
-            <div className="min-w-0"><p className="font-semibold break-words">{c.name}</p><p className="text-sm text-muted">{c.phone || "Sin teléfono"}</p></div>
+            <div className="flex min-w-0 items-center gap-3"><span aria-hidden="true" data-tone={barberTone(index)} className="pnl-initial grid size-10 shrink-0 place-items-center rounded-full font-bold">{c.name.trim()[0]?.toUpperCase() ?? "?"}</span><div className="min-w-0"><p className="font-semibold break-words">{c.name}</p><p className="text-sm text-muted">{c.phone || "Sin teléfono"}</p></div></div>
             <div className="flex flex-wrap items-center gap-3 text-sm">
               <div><p>{c.visits} visitas atendidas</p><p className="text-muted">{c.lastVisit ? `Última visita: ${formatDayShort(c.lastVisit, context.shop.timezone)}` : "Sin visitas"}</p></div>
               {c.noShows > 0 && <Badge className="bg-danger-soft! text-danger!">{c.noShows} no vino</Badge>}

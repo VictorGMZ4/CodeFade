@@ -1,0 +1,354 @@
+/* Panel del negocio: base clara con un brillo celeste y tarjetas blancas
+   suaves, sin bordes duros. Todo va dentro de .pnl para no tocar el resto de
+   la app (reserva pública, administrador). */
+
+.pnl {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  background: var(--paper);
+}
+/* Brillo celeste y cobalto detrás del contenido, como un amanecer. */
+.pnl::before {
+  content: "";
+  position: fixed;
+  inset: -10% -10% auto -10%;
+  height: 70vh;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 60% at 58% 10%, rgba(111, 208, 255, 0.42), transparent 70%),
+    radial-gradient(30% 50% at 78% 0%, rgba(31, 91, 216, 0.16), transparent 70%),
+    radial-gradient(40% 50% at 12% 0%, rgba(220, 234, 254, 0.9), transparent 70%);
+}
+
+/* Títulos: frase normal, apretada, como «Su día hoy» en vez de mayúsculas. */
+.pnl .brand-display {
+  text-transform: none;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.pnl .pnl-soft { color: color-mix(in srgb, var(--ink) 38%, transparent); }
+
+/* Tarjetas: blancas, radio grande, sombra difusa y sin borde. */
+.pnl [data-card] {
+  border-color: transparent;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 1px 2px rgba(11, 27, 58, 0.04), 0 12px 32px -12px rgba(11, 27, 58, 0.16);
+  backdrop-filter: blur(14px);
+}
+
+/* ── Barra lateral (computador) ── */
+.pnl-rail {
+  position: fixed;
+  inset-block: 16px;
+  left: 16px;
+  z-index: 30;
+  width: 72px;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding-block: 14px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 12px 40px -16px rgba(11, 27, 58, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(18px);
+}
+.pnl-rail-logo {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #9be0ff, var(--brand) 55%, #3aa8f0);
+  color: var(--brand-ink);
+  box-shadow: 0 8px 18px -8px rgba(31, 91, 216, 0.6);
+}
+.pnl-rail ul { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.pnl-rail-link {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  color: var(--muted);
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+.pnl-rail-link:hover { background: var(--raised); color: var(--ink); }
+.pnl-rail-link[aria-current="page"] {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 6px 16px -6px rgba(11, 27, 58, 0.35), inset 0 0 0 1px var(--line);
+}
+.pnl-rail-link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: -13px;
+  width: 4px;
+  height: 20px;
+  border-radius: 99px;
+  background: var(--accent-line);
+}
+.pnl-rail-link:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 2px; }
+/* Nombre de la sección al pasar el ratón o con el teclado. */
+.pnl-rail-tip {
+  position: absolute;
+  left: calc(100% + 12px);
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-4px);
+  pointer-events: none;
+  transition: opacity 140ms ease, transform 140ms var(--ease-out);
+}
+.pnl-rail-link:hover .pnl-rail-tip,
+.pnl-rail-link:focus-visible .pnl-rail-tip { opacity: 1; transform: none; }
+.pnl-rail-bottom { margin-top: auto; }
+/* Solo en computador (aquí y no con la clase md:flex, que este archivo pisaría). */
+@media (min-width: 768px) { .pnl-rail { display: flex; } }
+
+/* ── Cabecera ── */
+.pnl-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px 10px 8px 20px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 10px 30px -18px rgba(11, 27, 58, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(18px);
+}
+.pnl-top-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 14px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.pnl-top-btn:hover { box-shadow: inset 0 0 0 1px var(--accent-line); }
+.pnl-top-btn:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 2px; }
+/* La campana se diseñó para el fondo oscuro: aquí va sobre blanco. */
+.pnl-top [aria-label^="Avisos"] { background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.pnl-top [aria-label^="Avisos"]:hover { background: var(--raised); }
+.pnl-avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 999px;
+  background: linear-gradient(150deg, var(--accent), #fff);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--accent-ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ── Barra inferior (celular): píldora flotante de vidrio ── */
+.pnl-dock {
+  position: fixed;
+  inset-inline: 12px;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  z-index: 30;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 14px 40px -14px rgba(11, 27, 58, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(18px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pnl-rail-link, .pnl-rail-tip { transition: none; }
+}
+
+/* Primera letra en mayúscula en los títulos con fecha («Miércoles 9 de…»). */
+.pnl .brand-display::first-letter { text-transform: uppercase; }
+
+/* ── Resumen «Hoy» ── */
+.pnl-today {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-block: 4px 20px;
+}
+.pnl-today-hero { align-self: center; padding: 8px 4px; }
+.pnl-today-delta {
+  display: inline-flex;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.pnl-today-number {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 6px;
+  font-family: var(--font-display), var(--font-lp), sans-serif;
+  font-size: clamp(88px, 11vw, 136px);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 0.85;
+}
+.pnl-today-number span { font-family: var(--font-lp), sans-serif; font-size: 18px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+
+.pnl-gauge { margin: 0; width: 168px; text-align: center; }
+.pnl-gauge svg { display: block; width: 100%; overflow: visible; }
+.pnl-gauge-track { fill: none; stroke: var(--raised); stroke-width: 10; stroke-linecap: round; }
+.pnl-gauge-fill { fill: none; stroke: var(--brand); stroke-width: 10; stroke-linecap: round; }
+.pnl-gauge-ticks line { stroke: var(--muted); stroke-opacity: 0.45; stroke-width: 1.2; }
+.pnl-gauge-needle { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+.pnl-gauge-tip { fill: #fff; stroke: var(--ink); stroke-width: 2.4; }
+.pnl-gauge-hub { fill: var(--ink); }
+.pnl-gauge figcaption { margin-top: 2px; font-size: 13px; color: var(--muted); }
+.pnl-gauge figcaption strong { color: var(--ink); font-size: 15px; }
+
+.pnl-today-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
+.pnl-tile {
+  position: relative;
+  display: grid;
+  align-content: end;
+  gap: 2px;
+  min-height: 150px;
+  height: 100%;
+  padding: 16px 18px 16px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 180ms var(--ease-out), box-shadow 180ms ease;
+}
+.pnl-tile:hover { transform: translateY(-2px); }
+.pnl-tile:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 3px; }
+.pnl-tile-icon {
+  position: absolute; top: 14px; left: 16px;
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 99px;
+  background: var(--accent-soft); color: var(--accent-ink);
+}
+.pnl-tile-arrow {
+  position: absolute; top: 12px; right: 12px;
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 99px;
+  background: var(--ink); color: #fff;
+  transition: transform 180ms var(--ease-out);
+}
+.pnl-tile:hover .pnl-tile-arrow { transform: rotate(45deg); }
+.pnl-tile-label { font-size: 13px; font-weight: 600; color: var(--muted); }
+.pnl-tile-value { font-family: var(--font-display), var(--font-lp), sans-serif; font-size: clamp(26px, 2.6vw, 34px); font-weight: 600; letter-spacing: -0.04em; line-height: 1.05; overflow-wrap: anywhere; }
+.pnl-tile-detail { font-size: 12.5px; color: var(--muted); line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Cada tarjeta con su color, en degradado, como las tarjetas de los ejemplos. */
+.pnl-tile[data-tone] {
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.45), transparent 55%),
+    linear-gradient(150deg, var(--tone-a), var(--tone-b));
+  color: var(--tone-ink);
+  box-shadow: 0 16px 30px -18px var(--tone-b), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.pnl-tile[data-tone] .pnl-tile-icon { background: rgba(255, 255, 255, 0.4); color: inherit; }
+.pnl-tile[data-tone] :is(.pnl-tile-label, .pnl-tile-detail) { color: inherit; opacity: 0.82; }
+.pnl-tile[data-tone] .pnl-tile-arrow { background: rgba(11, 27, 58, 0.88); }
+
+/* ── Línea del tiempo por profesional ── */
+.pnl-timeline { margin-bottom: 20px; padding: 18px 18px 14px; }
+.pnl-timeline-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.pnl-timeline-scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.pnl-timeline-grid { position: relative; display: grid; gap: 8px; min-width: max(100%, calc(180px + var(--pnl-cols, 12) * 120px)); }
+.pnl-timeline-row, .pnl-timeline-hours, .pnl-timeline-now { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 12px; align-items: stretch; }
+.pnl-timeline-track { position: relative; }
+.pnl-timeline-hours .pnl-timeline-track { height: 22px; }
+.pnl-timeline-hours .pnl-timeline-track span { position: absolute; top: 0; transform: translateX(-50%); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pnl-timeline-hours .pnl-timeline-track span:first-child { transform: none; }
+.pnl-timeline-hours .pnl-timeline-track span:last-child { transform: translateX(-100%); }
+.pnl-timeline-row .pnl-timeline-track {
+  height: 58px;
+  border-radius: 16px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--pnl-cols, 12) - 1px), rgba(11, 27, 58, 0.06) calc(100% / var(--pnl-cols, 12) - 1px) calc(100% / var(--pnl-cols, 12))),
+    rgba(238, 242, 248, 0.7);
+  overflow: hidden;
+}
+.pnl-timeline-who { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 10px 6px 6px; border-radius: 16px; background: rgba(255, 255, 255, 0.9); box-shadow: inset 0 0 0 1px var(--line); }
+.pnl-timeline-who img, .pnl-timeline-who > span { flex: none; width: 36px; height: 36px; border-radius: 99px; object-fit: cover; }
+.pnl-timeline-who > span { display: grid; place-items: center; background: var(--tone-soft); color: var(--tone-ink); font-weight: 700; }
+.pnl-timeline-who p { display: grid; min-width: 0; margin: 0; line-height: 1.2; }
+.pnl-timeline-who strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.pnl-timeline-who small { font-size: 12px; color: var(--muted); }
+.pnl-timeline-gap {
+  position: absolute; inset-block: 0;
+  background: repeating-linear-gradient(135deg, rgba(11, 27, 58, 0.07) 0 6px, transparent 6px 12px);
+}
+.pnl-timeline-off-label { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; color: var(--muted); }
+.pnl-block {
+  position: absolute; inset-block: 6px;
+  display: grid; align-content: center; min-width: 6px; padding-inline: 10px; overflow: hidden;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--tone-a), var(--tone-b));
+  color: var(--tone-ink);
+  box-shadow: 0 6px 14px -8px var(--tone-b), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pnl-block strong { overflow: hidden; text-overflow: ellipsis; font-size: 13px; line-height: 1.2; }
+.pnl-block span:not(.sr-only) { overflow: hidden; text-overflow: ellipsis; font-size: 11.5px; opacity: 0.85; }
+.pnl-block:hover { filter: brightness(1.04); }
+.pnl-block:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; z-index: 2; }
+.pnl-block[data-status="COMPLETED"] { background: var(--ok-soft); color: var(--ok); box-shadow: inset 0 0 0 1px rgba(31, 107, 69, 0.25); }
+.pnl-block[data-status="NO_SHOW"] { background: repeating-linear-gradient(135deg, var(--danger-soft) 0 8px, #fff 8px 14px); color: var(--danger); box-shadow: inset 0 0 0 1px rgba(163, 38, 42, 0.3); }
+.pnl-timeline-now { position: absolute; inset: 22px 0 0; pointer-events: none; }
+.pnl-timeline-now i { position: absolute; inset-block: 0; width: 0; border-left: 2px dashed var(--accent-line); }
+.pnl-timeline-now i::before { content: ""; position: absolute; top: -5px; left: -6px; width: 10px; height: 10px; border-radius: 99px; background: var(--accent-line); }
+
+/* Colores de cada profesional. */
+[data-tone="sky"] { --tone-a: #9be0ff; --tone-b: #4cb8f5; --tone-ink: #0b1b3a; --tone-soft: #dff3ff; }
+[data-tone="violet"] { --tone-a: #b9a6ff; --tone-b: #7c5cf0; --tone-ink: #fff; --tone-soft: #ece6ff; }
+[data-tone="mint"] { --tone-a: #8be3bd; --tone-b: #2fb57d; --tone-ink: #06301f; --tone-soft: #dcf6ea; }
+[data-tone="amber"] { --tone-a: #ffd36e; --tone-b: #f5a524; --tone-ink: #3a2500; --tone-soft: #fff1cf; }
+[data-tone="rose"] { --tone-a: #ffa8c0; --tone-b: #ec4f7f; --tone-ink: #fff; --tone-soft: #ffe2ea; }
+[data-tone="cobalt"] { --tone-a: #7fa6ff; --tone-b: #1f5bd8; --tone-ink: #fff; --tone-soft: #dfe8ff; }
+
+@media (max-width: 900px) {
+  .pnl-today { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .pnl-tile { min-height: 132px; padding: 14px; }
+  .pnl-today-number { font-size: 96px; }
+  .pnl-gauge { width: 140px; }
+  .pnl-timeline { padding: 14px 12px 10px; }
+  .pnl-timeline-grid { min-width: calc(128px + var(--pnl-cols, 12) * 100px); }
+  .pnl-timeline-row, .pnl-timeline-hours, .pnl-timeline-now { grid-template-columns: 120px minmax(0, 1fr); gap: 8px; }
+  /* El nombre queda fijo a la izquierda al desplazar las horas. */
+  .pnl-timeline-who { position: sticky; left: 0; z-index: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pnl-tile, .pnl-tile-arrow { transition: none; }
+  .pnl-tile:hover { transform: none; }
+  .pnl-tile:hover .pnl-tile-arrow { transform: none; }
+}
+
+/* Iniciales de clientes y profesionales con su color. */
+.pnl .pnl-initial[data-tone] { background: var(--tone-soft); color: color-mix(in srgb, var(--tone-b) 70%, var(--ink)); }
+
+/* Tarjetas de métricas: cada una con su tono suave y un punto de color. */
+.pnl .pnl-kpi[data-tone] {
+  background: linear-gradient(165deg, var(--tone-soft), rgba(255, 255, 255, 0.92) 62%);
+  box-shadow: 0 14px 30px -20px var(--tone-b), inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+}
+.pnl .pnl-kpi-label { display: flex; align-items: center; gap: 8px; }
+.pnl .pnl-kpi-label::before { content: ""; width: 10px; height: 10px; border-radius: 99px; background: linear-gradient(135deg, var(--tone-a), var(--tone-b)); }
+@media (max-width: 639px) { .pnl-top-help { display: none; } }

@@ -17,7 +17,7 @@ const LINKS = [
   { href: "/panel/plan", label: "Mi plan", icon: "card" },
 ] as const;
 
-type Variant = { variant: "top" | "bottom"; role: "OWNER" | "STAFF"; barberId: string | null };
+type Variant = { variant: "rail" | "bottom"; role: "OWNER" | "STAFF"; barberId: string | null };
 
 // La ruta actual solo se conoce en tiempo de petición: mientras llega se
 // muestran los enlaces sin marcar ninguno como activo.
@@ -38,24 +38,24 @@ function NavLinks({ variant, pathname, role, barberId }: Variant & { pathname: s
   const isActive = (href: string) =>
     pathname !== null && (href === "/panel" ? pathname === href : pathname.startsWith(href));
 
-  if (variant === "top") {
+  if (variant === "rail") {
+    // Ajustes queda abajo, separado, como en la barra lateral de los ejemplos.
+    const main = links.filter(link => link.href !== "/panel/ajustes");
+    const settings = links.find(link => link.href === "/panel/ajustes");
+    const item = ({ href, label, icon }: (typeof links)[number]) => (
+      <li key={href}>
+        <Link href={href} aria-current={isActive(href) ? "page" : undefined} className="pnl-rail-link press ai-trigger">
+          <AnimatedIcon name={icon} size={22} mode="hover" />
+          <span className="pnl-rail-tip" aria-hidden="true">{label}</span>
+          <span className="sr-only">{label}</span>
+        </Link>
+      </li>
+    );
     return (
-      <ul className="flex gap-1">
-        {links.map(({ href, label }) => (
-          <li key={href}>
-            <Link
-              href={href}
-              aria-current={isActive(href) ? "page" : undefined}
-              className={cx(
-                "press block rounded-full px-3 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-brand",
-                isActive(href) ? "bg-brand text-brand-ink font-semibold" : "text-field-muted hover:text-field-ink hover:bg-white/10",
-              )}
-            >
-              {label}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <>
+        <ul>{main.map(item)}</ul>
+        {settings && <ul className="pnl-rail-bottom">{item(settings)}</ul>}
+      </>
     );
   }
 

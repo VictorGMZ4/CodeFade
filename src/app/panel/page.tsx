@@ -7,10 +7,12 @@ import { db } from "@/lib/db";
 import { featureShop } from "@/lib/plan-features";
 import { onboarding } from "@/lib/onboarding";
 import { OnboardingGuide } from "./onboarding-guide";
-import { isValidDay, localDay } from "@/lib/time";
+import { addDaysToDay, isValidDay, localDay, localToUtc, weekdayOf } from "@/lib/time";
 import { countByDay, parseView, type CalendarProps } from "./agenda/calendar";
 import { getAgendaData, type AgendaData } from "./agenda/data";
 import { DayView } from "./agenda/day-view";
+import { Timeline } from "./agenda/timeline";
+import { TodaySummary } from "./agenda/today-summary";
 import { MonthView } from "./agenda/month-view";
 import { AgendaHeader, BarberFilters, DayStrip, WhatsAppNotice } from "./agenda/navigation";
 import { WeekView } from "./agenda/week-view";
@@ -32,13 +34,21 @@ async function AgendaPageContent({ searchParams }: PageProps<"/panel">) {
   const view = parseView(params.vista);
   const barberFilter = isOwner ? (typeof params.barbero === "string" ? params.barbero : null) : barberId;
   const checkGuide = isOwner && shop.guideDismissedAt === null;
-  const [barbers, data, serviceCount, onlineBooking] = await Promise.all([
-    isOwner ? db.barber.findMany({ where: { shopId: shop.id, active: true }, orderBy: { createdAt: "asc" } }) : Promise.resolve([]),
+  const isDay = view === "dia";
+  const weekday = weekdayOf(day, tz);
+  // En la vista de día también se cargan los horarios y las citas del mismo día
+  // de la semana pasada, para el resumen y la línea del tiempo.
+  const [barbers, data, serviceCount, onlineBooking, ownBarber, lastWeekCount] = await Promise.all([
+    isOwner ? db.barber.findMany({ where: { shopId: shop.id, active: true }, orderBy: { createdAt: "asc" }, include: { workingHours: { where: { weekday } } } }) : Promise.resolve([]),
     getAgendaData(shop.id, barberFilter, day, view, tz),
     view === "dia" || checkGuide ? db.service.count({ where: { shopId: shop.id, active: true } }) : 0,
     checkGuide && !shop.linkSharedAt
       ? db.appointment.findFirst({ where: { shopId: shop.id, source: "ONLINE" }, select: { id: true } })
       : null,
+    isDay && !isOwner && barberId
+      ? db.barber.findFirst({ where: { id: barberId, shopId: shop.id }, include: { workingHours: { where: { weekday } } } })
+      : null,
+    isDay ? lastWeekAppointments(shop.id, barberFilter, addDaysToDay(day, -7, tz), tz) : 0,
   ]);
   const hoursBarber = barberId ?? barbers[0]?.id;
   const guide = checkGuide && onboarding({
@@ -58,8 +68,11 @@ async function AgendaPageContent({ searchParams }: PageProps<"/panel">) {
       <AgendaHeader {...calendar} view={view} />
       {view === "dia" && <DayStrip {...calendar} />}
       {isOwner && barbers.length > 1 && <BarberFilters {...calendar} view={view} barbers={barbers} />}
-      {data.view === "dia" ? <DayView appointments={data.appointments} shop={shop} isOwner={isOwner} serviceCount={serviceCount} />
-        : <CalendarResults {...calendar} data={data} />}
+      {data.view === "dia" ? <>
+        <DayOverview day={day} today={today} tz={tz} shop={shop} appointments={data.appointments}
+          barbers={isOwner ? barbers : ownBarber ? [ownBarber] : []} barberFilter={barberFilter} lastWeekCount={lastWeekCount} />
+        <DayView appointments={data.appointments} shop={shop} isOwner={isOwner} serviceCount={serviceCount} />
+      </> : <CalendarResults {...calendar} data={data} />}
     </>
   );
 }
@@ -68,4 +81,35 @@ function CalendarResults({ data, ...calendar }: CalendarProps & { data: Exclude<
   if (data.view === "semana") return <WeekView {...calendar} appointments={data.appointments} />;
   const counts = countByDay(data.appointments, calendar.tz);
   return data.view === "mes" ? <MonthView {...calendar} counts={counts} /> : <YearView {...calendar} counts={counts} />;
+}
+
+type OverviewBarber = { id: string; name: string; photoUrl: string | null; workingHours: { startMin: number; endMin: number }[] };
+type OverviewProps = {
+  day: string; today: string; tz: string; shop: { currency: string; timezone: string };
+  appointments: Extract<AgendaData, { view: "dia" }>["appointments"];
+  barbers: readonly OverviewBarber[]; barberFilter: string | null; lastWeekCount: number;
+};
+
+/** Resumen del día y línea del tiempo por profesional, arriba de la lista de citas. */
+function DayOverview({ day, today, tz, shop, appointments, barbers, barberFilter, lastWeekCount }: OverviewProps) {
+  const shown = barberFilter ? barbers.filter(b => b.id === barberFilter) : barbers;
+  const hours = shown.flatMap(b => b.workingHours.map(h => ({ barberId: b.id, startMin: h.startMin, endMin: h.endMin })));
+  const dayStart = localToUtc(day, 0, tz);
+  return (
+    <>
+      <TodaySummary appointments={appointments} hours={hours} lastWeekCount={lastWeekCount} isToday={day === today} shop={shop} />
+      {shown.length > 0 && <Timeline barbers={shown} colorOrder={barbers.map(b => b.id)} appointments={appointments}
+        hours={hours} dayStart={dayStart} isToday={day === today} timezone={tz} />}
+    </>
+  );
+}
+
+/** Citas no canceladas del mismo día de la semana pasada, para comparar. */
+function lastWeekAppointments(shopId: string, barberFilter: string | null, day: string, tz: string) {
+  return db.appointment.count({
+    where: {
+      shopId, status: { not: "CANCELLED" }, ...(barberFilter ? { barberId: barberFilter } : {}),
+      startsAt: { gte: localToUtc(day, 0, tz), lt: localToUtc(addDaysToDay(day, 1, tz), 0, tz) },
+    },
+  });
 }

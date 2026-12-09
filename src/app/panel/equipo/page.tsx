@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { Card, PageTitle } from "@/components/ui";
 import { requireShop } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { barberTone } from "@/lib/day-summary";
 import { WEEKDAYS } from "@/lib/time";
 import { NewBarberForm } from "./new-barber-form";
 
@@ -34,14 +35,16 @@ async function TeamPageContent() {
       <PageTitle title="Equipo" description="Profesionales, horarios y ausencias." />
       <div className="grid gap-6 md:grid-cols-[1fr_340px] md:items-start">
         <Card className="divide-y divide-line">
-          {barbers.map((b) => {
+          {barbers.map((b, index) => {
+            // Mismo color que en la agenda: los activos van primero, por fecha de alta.
+            const tone = b.active ? barberTone(index) : undefined;
             const days = new Set(b.workingHours.map((h) => h.weekday));
             return (
               <Link key={b.id} href={`/panel/equipo/${b.id}`} className="press flex items-center gap-4 p-4 hover:bg-paper/60">
                 {b.photoUrl ? (
                   <Img src={b.photoUrl} alt="" className="size-10 rounded-full shrink-0" />
                 ) : (
-                  <span className="grid place-items-center size-10 rounded-full bg-accent-soft text-accent-ink font-medium shrink-0">
+                  <span data-tone={tone} className="pnl-initial grid place-items-center size-10 rounded-full bg-accent-soft text-accent-ink font-medium shrink-0">
                     {b.name.slice(0, 1).toUpperCase()}
                   </span>
                 )}

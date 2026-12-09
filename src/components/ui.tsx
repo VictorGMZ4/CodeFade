@@ -66,7 +66,7 @@ export function Field({
 }
 
 export function Card({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cx("bg-surface rounded-2xl border border-line shadow-soft", className)} {...props} />;
+  return <div data-card="" className={cx("bg-surface rounded-2xl border border-line shadow-soft", className)} {...props} />;
 }
 
 export function PageTitle({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
