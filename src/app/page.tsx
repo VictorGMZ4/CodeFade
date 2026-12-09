@@ -53,7 +53,7 @@ function Hero() {
 }
 
 // Copias por mitad de la cinta: suficientes para cubrir pantallas muy anchas.
-const MARQUEE_COPIES = 4;
+const MARQUEE_COPIES = 8;
 
 /**
  * Una línea del titular como cinta infinita hacia la izquierda. La cinta tiene
