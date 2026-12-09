@@ -6,9 +6,21 @@ import { LaptopDevice } from "./laptop-device";
 import "./sections.css";
 
 const STEPS = [
-  { n: "001", title: "Comparta su enlace.", text: "En Instagram, WhatsApp o Google." },
-  { n: "002", title: "Su cliente reserva.", text: "Elige servicio, profesional y hora. Queda en su agenda." },
-  { n: "003", title: "Le llega el recordatorio.", text: "Por WhatsApp o correo, con enlace para cambiar o cancelar." },
+  {
+    n: "001",
+    title: "Comparta su enlace.",
+    text: "Al crear su negocio recibe una página de reservas con su nombre, lista al instante. Póngala en la bio de Instagram, en su estado de WhatsApp o en su perfil de Google: cada visita puede convertirse en una cita.",
+  },
+  {
+    n: "002",
+    title: "Su cliente reserva.",
+    text: "Desde el celular, sin crear cuenta ni descargar nada, elige servicio, profesional, día y hora. Solo ve las horas libres de verdad, así no se cruzan citas. La reserva entra sola a su agenda.",
+  },
+  {
+    n: "003",
+    title: "Le llega el recordatorio.",
+    text: "Antes de la cita, con la antelación que usted elija (por ejemplo 24 horas), el cliente recibe un WhatsApp, y un correo si lo dejó, con el día, la hora y el servicio. Desde ahí puede cambiar o cancelar, y la hora queda libre para otra persona.",
+  },
 ];
 
 function Steps() {
@@ -16,6 +28,7 @@ function Steps() {
     <section id="como-funciona" className="ed-steps ed-section" aria-labelledby="ed-steps-title">
       <div className="ed-wrap">
         <h2 id="ed-steps-title" className="ed-kicker">Así funciona</h2>
+        <p className="ed-steps-lead">Tres pasos y su agenda se llena sola. Usted atiende; AppTuServicio se encarga de reservar y recordar.</p>
         <ol className="ed-steps-list">
           {STEPS.map((step) => (
             <li className="ed-step" key={step.n}>

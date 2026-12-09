@@ -85,11 +85,12 @@
 .ed-client-name small { display: block; margin-top: 2px; color: var(--ed-muted); font-size: 9px; }
 .ed-client-date { margin-left: auto; color: var(--ed-muted); font-size: 10px; white-space: nowrap; }
 
+.ed-steps-lead { max-width: 52ch; margin: 0; font-size: clamp(18px, 1.6vw, 24px); line-height: 1.45; }
 .ed-steps-list { list-style: none; padding: 0; margin: 40px 0 0; }
-.ed-step { display: grid; grid-template-columns: .45fr 3fr 1.15fr; align-items: start; gap: 32px; padding-block: 36px 48px; border-top: 1px solid var(--ed-line); }
+.ed-step { display: grid; grid-template-columns: .45fr 2.4fr 1.6fr; align-items: start; gap: 32px; padding-block: 36px 48px; border-top: 1px solid var(--ed-line); }
 .ed-step-number { padding-top: 7px; font-size: 11px; font-variant-numeric: tabular-nums; }
 .ed-step-title { max-width: 20ch; margin: 0; font-size: clamp(28px, 3.4vw, 52px); font-weight: 500; line-height: 1; letter-spacing: -.035em; text-transform: uppercase; }
-.ed-step-copy { max-width: 32ch; margin: 4px 0 0; color: var(--ed-muted); font-size: 13px; line-height: 1.6; }
+.ed-step-copy { max-width: 44ch; margin: 4px 0 0; color: var(--ed-muted); font-size: 15px; line-height: 1.6; }
 /* Beneficios: título centrado y las funciones en tres grupos (features.css). */
 .ed-benefits-head { display: grid; justify-items: center; gap: 24px; margin-bottom: clamp(40px, 6vw, 80px); text-align: center; }
 .ed-benefits-title { font-size: clamp(36px, 5vw, 84px); }
@@ -100,7 +101,7 @@
 .ed-price-strip p { margin: 0; font-size: clamp(17px, 2vw, 24px); }
 
 @media (max-width: 900px) {
-  .ed-step { grid-template-columns: 36px 2fr 1fr; gap: 20px; }
+  .ed-step { grid-template-columns: 36px 1.5fr 1.3fr; gap: 20px; }
 }
 
 @media (max-width: 720px) {
