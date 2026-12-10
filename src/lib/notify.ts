@@ -283,3 +283,20 @@ export async function sendAdminCode({ to, code }: { to: string; code: string }):
   });
   if (!res.ok) throw new Error(`Resend rechazó el correo del código (${res.status}).`);
 }
+
+/** Diagnóstico diario para los administradores (solo conteos, sin datos personales). */
+export async function sendDiagnosisEmail({ to, subject, html }: { to: string[]; subject: string; html: string }): Promise<void> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) {
+    if (!simulate) throw new Error("Correo sin configurar: no se pudo enviar el diagnóstico diario.");
+    console.info(`[diagnostico:email] ${to.length} destinatario(s): ${subject}`);
+    return;
+  }
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    signal: AbortSignal.timeout(10_000),
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: process.env.EMAIL_FROM, to, subject, html }),
+  });
+  if (!res.ok) throw new Error(`Resend rechazó el correo del diagnóstico (${res.status}).`);
+}

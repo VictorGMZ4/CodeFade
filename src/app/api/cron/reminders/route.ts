@@ -1,5 +1,5 @@
-import { timingSafeEqual } from "node:crypto";
 import { db } from "@/lib/db";
+import { isCronAuthorized } from "@/lib/cron-auth";
 import { sendReturnReminders } from "@/lib/return-reminders";
 import { sendReminder } from "@/lib/notify";
 import { Prisma } from "@/generated/prisma/client";
@@ -7,18 +7,8 @@ import { Prisma } from "@/generated/prisma/client";
 // Llamar cada 10-15 minutos desde un cron (Vercel Cron, GitHub Actions, cron-job.org...)
 // con la cabecera  Authorization: Bearer <CRON_SECRET>.
 
-function authorized(request: Request) {
-  const secret = process.env.CRON_SECRET;
-  const header = request.headers.get("authorization") ?? "";
-  // Sin secreto, o con el de ejemplo, el cron no se puede llamar.
-  if (!secret || secret.length < 16 || secret === "cambia-esto") return false;
-  const expected = Buffer.from(`Bearer ${secret}`);
-  const received = Buffer.from(header);
-  return expected.length === received.length && timingSafeEqual(expected, received);
-}
-
 export async function GET(request: Request) {
-  if (!authorized(request)) return new Response("No autorizado", { status: 401 });
+  if (!isCronAuthorized(request, process.env.CRON_SECRET)) return new Response("No autorizado", { status: 401 });
 
   const now = new Date();
   // Filtrar antes del límite evita que las citas de otros negocios oculten

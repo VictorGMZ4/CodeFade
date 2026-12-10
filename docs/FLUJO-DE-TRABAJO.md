@@ -120,6 +120,7 @@ Están documentadas en `.env.example`. Las principales:
 ### Errores y monitoreo
 - **Sentry** (sentry.io, plan gratis): crear un proyecto «Next.js», copiar la DSN en las dos variables de Vercel y volver a desplegar. Llega un correo con cada error nuevo. No se envían datos personales ni los enlaces privados de las citas.
 - **UptimeRobot** (uptimerobot.com, gratis): crear un monitor HTTP a `<APP_URL>/api/salud` cada 5 minutos. Responde `{"ok":true}` si la app y la base de datos funcionan y avisa por correo si se cae.
+- **Diagnóstico diario** (`/api/cron/diagnostico`): Vercel Cron lo llama todos los días a las **6:00 a. m. de Colombia** (`vercel.json`, 11:00 UTC) con el `CRON_SECRET`. Revisa si la base responde, si el envío de recordatorios está corriendo y si falló, los intentos bloqueados por tipo (ingreso, registro, recuperar contraseña, código de administrador, reservas…) y los códigos de administrador fallidos. Manda el informe por correo a `ADMIN_EMAILS` (necesita `RESEND_API_KEY` y `EMAIL_FROM`) y lo guarda en el historial de ejecuciones. Solo lleva conteos, sin correos, teléfonos ni IP. Para consultarlo sin enviar correo: `curl -H "Authorization: Bearer $CRON_SECRET" "<APP_URL>/api/cron/diagnostico?enviar=0"`. Si Vercel repite la llamada, no se envía dos veces en 20 horas; para reenviarlo a propósito, `?forzar=1`.
 - **Política de seguridad de contenido (CSP):** está en `next.config.ts`. Si se añade un servicio externo (scripts, imágenes, conexiones), hay que permitir su dominio ahí; si algo deja de cargar, la consola del navegador lo muestra como «Content Security Policy».
 
 ### Lista antes de publicar
@@ -127,6 +128,7 @@ Están documentadas en `.env.example`. Las principales:
 - [ ] Migraciones aprobadas.
 - [ ] Variables nuevas añadidas en Vercel (Settings → Environment Variables).
 - [ ] Sentry configurado y monitor de UptimeRobot creado.
+- [ ] `CRON_SECRET`, `ADMIN_EMAILS`, `RESEND_API_KEY` y `EMAIL_FROM` en Vercel para el diagnóstico diario; al día siguiente, confirmar que llegó el correo de las 6:00 a. m.
 - [ ] Para el cobro: cuenta en la app creada **antes** de poner el correo en `ADMIN_EMAILS`; llaves de Wompi de producción; URL de eventos en Wompi: `<APP_URL>/api/wompi`; Vercel en plan Pro.
 - [ ] Tras publicar: revisar que el despliegue terminó y abrir la portada, una reserva y el panel en producción.
 

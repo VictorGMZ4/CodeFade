@@ -10,6 +10,9 @@ PURE["@/lib/manage-token"] = "src/lib/manage-token.ts";
 const loaded = new Map();
 PURE["@/lib/onboarding"] = "src/lib/onboarding.ts";
 PURE["@/lib/cron-summary"] = "src/lib/cron-summary.ts";
+PURE["@/lib/diagnosis"] = "src/lib/diagnosis.ts";
+PURE["@/lib/diagnosis-email"] = "src/lib/diagnosis-email.ts";
+PURE["@/lib/cron-auth"] = "src/lib/cron-auth.ts";
 PURE["@/lib/day-summary"] = "src/lib/day-summary.ts";
 PURE["@/lib/colors"] = "src/lib/colors.ts";
 

@@ -109,6 +109,8 @@ En **/admin**:
 | **Códigos de descuento** | Crear (porcentaje, usos máximos, vencimiento) y activar o desactivar. Cada negocio puede usar cada código una vez. |
 | **Pagos** | Últimos 30 pagos en línea con su estado. |
 
+**Diagnóstico diario:** cada día a las 6:00 a. m. (hora de Colombia) llega a los correos de `ADMIN_EMAILS` un informe de las últimas 24 horas: «Todo en orden», «Hay cosas para revisar» o «Requiere atención urgente», con lo encontrado (base de datos sin respuesta, recordatorios detenidos o con fallos, intentos repetidos de ingreso o de adivinar el código de administrador) y las cifras del día.
+
 ---
 
 ## 5. Estados de un negocio
