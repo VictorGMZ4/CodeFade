@@ -66,6 +66,7 @@ async function SettingsPageContent() {
             reminderHours: shop.reminderHours,
           }}
           base={base}
+          brandColor={shop.brandColor ?? null}
         />
       </Card>
       <Card className="p-5 mt-6 grid justify-items-start gap-4">

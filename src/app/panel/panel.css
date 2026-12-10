@@ -314,13 +314,17 @@
 .pnl-timeline-now i { position: absolute; inset-block: 0; width: 0; border-left: 2px dashed var(--accent-line); }
 .pnl-timeline-now i::before { content: ""; position: absolute; top: -5px; left: -6px; width: 10px; height: 10px; border-radius: 99px; background: var(--accent-line); }
 
-/* Colores de cada profesional. */
-[data-tone="sky"] { --tone-a: #9be0ff; --tone-b: #4cb8f5; --tone-ink: #0b1b3a; --tone-soft: #dff3ff; }
-[data-tone="violet"] { --tone-a: #b9a6ff; --tone-b: #7c5cf0; --tone-ink: #fff; --tone-soft: #ece6ff; }
-[data-tone="mint"] { --tone-a: #8be3bd; --tone-b: #2fb57d; --tone-ink: #06301f; --tone-soft: #dcf6ea; }
-[data-tone="amber"] { --tone-a: #ffd36e; --tone-b: #f5a524; --tone-ink: #3a2500; --tone-soft: #fff1cf; }
-[data-tone="rose"] { --tone-a: #ffa8c0; --tone-b: #ec4f7f; --tone-ink: #fff; --tone-soft: #ffe2ea; }
-[data-tone="cobalt"] { --tone-a: #7fa6ff; --tone-b: #1f5bd8; --tone-ink: #fff; --tone-soft: #dfe8ff; }
+/* Tonos de la paleta (src/lib/colors.ts): servicios, profesionales y tarjetas. */
+[data-tone="celeste"] { --tone-a: #9be0ff; --tone-b: #6fd0ff; --tone-ink: #0b1b3a; --tone-soft: #dceafe; --tone-deep: #1f5bd8; }
+[data-tone="azul"] { --tone-a: #b5cbff; --tone-b: #8fb0ff; --tone-ink: #0b1b3a; --tone-soft: #dfe8ff; --tone-deep: #1f4fc4; }
+[data-tone="violeta"] { --tone-a: #d2c6ff; --tone-b: #b9a6ff; --tone-ink: #0b1b3a; --tone-soft: #ece6ff; --tone-deep: #5b3fd1; }
+[data-tone="rosa"] { --tone-a: #ffc0d4; --tone-b: #ff9cbc; --tone-ink: #0b1b3a; --tone-soft: #ffe2ea; --tone-deep: #b3245a; }
+[data-tone="coral"] { --tone-a: #ffc1b1; --tone-b: #ff9f87; --tone-ink: #0b1b3a; --tone-soft: #ffe4dc; --tone-deep: #b23a1e; }
+[data-tone="ambar"] { --tone-a: #ffdd8f; --tone-b: #ffcc5c; --tone-ink: #0b1b3a; --tone-soft: #fff1cf; --tone-deep: #8a5300; }
+[data-tone="lima"] { --tone-a: #d1ee9c; --tone-b: #b8e46a; --tone-ink: #0b1b3a; --tone-soft: #edf8d8; --tone-deep: #4d7300; }
+[data-tone="menta"] { --tone-a: #a9e9cc; --tone-b: #7fdcb2; --tone-ink: #0b1b3a; --tone-soft: #dcf6ea; --tone-deep: #12704a; }
+[data-tone="turquesa"] { --tone-a: #9ce6e6; --tone-b: #6fd6d6; --tone-ink: #0b1b3a; --tone-soft: #d9f5f5; --tone-deep: #0d6b6f; }
+[data-tone="grafito"] { --tone-a: #cfd7e4; --tone-b: #b4bfd1; --tone-ink: #0b1b3a; --tone-soft: #e6ebf3; --tone-deep: #3b4a63; }
 
 @media (max-width: 900px) {
   .pnl-today { grid-template-columns: 1fr; }
@@ -342,7 +346,7 @@
 }
 
 /* Iniciales de clientes y profesionales con su color. */
-.pnl .pnl-initial[data-tone] { background: var(--tone-soft); color: color-mix(in srgb, var(--tone-b) 70%, var(--ink)); }
+.pnl .pnl-initial[data-tone] { background: var(--tone-soft); color: var(--tone-deep); }
 
 /* Tarjetas de métricas: cada una con su tono suave y un punto de color. */
 .pnl .pnl-kpi[data-tone] {

@@ -194,3 +194,12 @@ label:has(input[type="radio"]) {
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
+
+/* Selector de color (components/color-picker.tsx). */
+.color-swatch { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 99px; cursor: pointer; }
+.color-swatch-dot { width: 30px; height: 30px; border-radius: 99px; box-shadow: inset 0 0 0 1px rgba(11, 27, 58, 0.12); transition: transform 150ms var(--ease-out); }
+.color-swatch:hover .color-swatch-dot { transform: scale(1.08); }
+.color-swatch:has(input:checked) { box-shadow: 0 0 0 2px var(--ink); }
+.color-swatch:has(input:focus-visible) { outline: 2px solid var(--accent-line); outline-offset: 3px; }
+.color-swatch-auto { background: conic-gradient(#6fd0ff, #b9a6ff, #ff9cbc, #ffcc5c, #7fdcb2, #6fd0ff); }
+@media (prefers-reduced-motion: reduce) { .color-swatch-dot { transition: none; } }

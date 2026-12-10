@@ -64,8 +64,3 @@ export function timelineSpan(start: number, end: number, range: { startMin: numb
   return { left: (from - range.startMin) / total * 100, width: (to - from) / total * 100 };
 }
 
-/** Color de cada profesional en la agenda, siempre el mismo según su orden. */
-export const BARBER_TONES = ["sky", "violet", "mint", "amber", "rose", "cobalt"] as const;
-export function barberTone(index: number) {
-  return BARBER_TONES[((index % BARBER_TONES.length) + BARBER_TONES.length) % BARBER_TONES.length];
-}

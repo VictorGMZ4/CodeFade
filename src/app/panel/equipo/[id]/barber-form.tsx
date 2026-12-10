@@ -3,12 +3,13 @@
 import { startTransition, useActionState, useState } from "react";
 import { updateBarber } from "@/app/actions/panel";
 import { Button, Field, Notice, inputClass } from "@/components/ui";
+import { ColorPicker } from "@/components/color-picker";
 import { WEEKDAYS, minutesToHHMM } from "@/lib/time";
 
 type Range = { start: string; end: string };
 type Props = {
   isOwner: boolean;
-  barber: { phone: string | null; id: string; name: string; active: boolean; hours: { weekday: number; startMin: number; endMin: number }[] };
+  barber: { phone: string | null; id: string; name: string; active: boolean; color: string | null; hours: { weekday: number; startMin: number; endMin: number }[] };
 };
 
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
@@ -46,7 +47,9 @@ export function BarberForm({ barber, isOwner }: Props) {
           <input type="checkbox" name="active" defaultChecked={barber.active} className="size-5 accent-[var(--accent-ink)]" />
           Acepta reservas
         </label>
-      </div></>}
+      </div>
+      <ColorPicker name="color" legend="Color" allowAuto value={barber.color}
+        hint="Su color en la agenda, en Equipo y en su inicial." error={state?.errors?.color} /></>}
       <Field label="WhatsApp" hint="Aquí se reciben los avisos de reservas nuevas y cancelaciones." error={state?.errors?.phone}>
         <input name="phone" type="tel" required autoComplete="tel" defaultValue={barber.phone ?? ""} className={inputClass} aria-invalid={!!state?.errors?.phone} />
       </Field>

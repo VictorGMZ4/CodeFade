@@ -42,22 +42,22 @@ export function TodaySummary({ appointments, hours, lastWeekCount, isToday, shop
       </div>
 
       <ul className="pnl-today-tiles">
-        <Tile icon="card" label="Ingresos del día" href="/panel/metricas?periodo=hoy" tone="sky"
+        <Tile icon="card" label="Ingresos del día" href="/panel/metricas?periodo=hoy" tone="celeste"
           value={price(summary.expected)}
           detail={summary.collected > 0 ? `${price(summary.collected)} ya atendidos` : "Previstos con las citas"} />
-        <Tile icon="clock" label="Próxima cita" tone="violet" href={next ? `#cita-${next.id}` : "/panel/citas/nueva"}
+        <Tile icon="clock" label="Próxima cita" tone="violeta" href={next ? `#cita-${next.id}` : "/panel/citas/nueva"}
           value={next ? formatTime(next.startsAt, shop.timezone) : "—"}
           detail={next ? `${next.customer.name} · ${next.service.name}` : isToday ? "No quedan citas por atender" : "Solo se muestra hoy"} />
         <Tile icon="check" label="Atendidas" href="#pnl-lista" value={String(summary.completed)}
-          detail={summary.count > 0 ? `de ${summary.count} del día` : "Aún sin citas"} tone="mint" />
+          detail={summary.count > 0 ? `de ${summary.count} del día` : "Aún sin citas"} tone="menta" />
         <Tile icon="refresh" label="No vinieron" href="/panel/metricas?periodo=hoy" value={String(summary.noShow)}
-          detail={summary.cancelled > 0 ? `${summary.cancelled} cancelada${summary.cancelled === 1 ? "" : "s"}` : "Ninguna cancelada"} tone={summary.noShow > 0 ? "rose" : "amber"} />
+          detail={summary.cancelled > 0 ? `${summary.cancelled} cancelada${summary.cancelled === 1 ? "" : "s"}` : "Ninguna cancelada"} tone={summary.noShow > 0 ? "rosa" : "ambar"} />
       </ul>
     </section>
   );
 }
 
-function Tile({ icon, label, value, detail, href, tone }: { icon: AnimatedIconName; label: string; value: ReactNode; detail: string; href: string; tone: "sky" | "violet" | "mint" | "amber" | "rose" }) {
+function Tile({ icon, label, value, detail, href, tone }: { icon: AnimatedIconName; label: string; value: ReactNode; detail: string; href: string; tone: string }) {
   return (
     <li>
       <Link href={href} data-card="" className="pnl-tile press ai-trigger" data-tone={tone}>

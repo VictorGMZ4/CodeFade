@@ -83,7 +83,7 @@ function CalendarResults({ data, ...calendar }: CalendarProps & { data: Exclude<
   return data.view === "mes" ? <MonthView {...calendar} counts={counts} /> : <YearView {...calendar} counts={counts} />;
 }
 
-type OverviewBarber = { id: string; name: string; photoUrl: string | null; workingHours: { startMin: number; endMin: number }[] };
+type OverviewBarber = { id: string; name: string; photoUrl: string | null; color: string | null; workingHours: { startMin: number; endMin: number }[] };
 type OverviewProps = {
   day: string; today: string; tz: string; shop: { currency: string; timezone: string };
   appointments: Extract<AgendaData, { view: "dia" }>["appointments"];

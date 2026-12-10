@@ -71,6 +71,7 @@ async function BarberPageContent({ params }: PageProps<"/panel/equipo/[id]">) {
               name: barber.name,
               phone: barber.phone,
               active: barber.active,
+              color: barber.color,
               hours: barber.workingHours.map(({ weekday, startMin, endMin }) => ({ weekday, startMin, endMin })),
             }}
           />

@@ -1,8 +1,9 @@
-import { barberTone, minuteOfDay, timelineRange, timelineSpan, type DayHours } from "@/lib/day-summary";
+import { colorFor } from "@/lib/colors";
+import { minuteOfDay, timelineRange, timelineSpan, type DayHours } from "@/lib/day-summary";
 import { formatTime, minutesToHHMM } from "@/lib/time";
 import type { DayAppointment } from "./data";
 
-type Barber = { id: string; name: string; photoUrl: string | null };
+type Barber = { id: string; name: string; photoUrl: string | null; color: string | null };
 type Props = {
   barbers: readonly Barber[];
   /** Orden de todos los profesionales activos, para que cada uno conserve su color al filtrar. */
@@ -43,7 +44,7 @@ export function Timeline({ barbers, colorOrder, appointments, hours, dayStart, i
             </div>
           </div>
           {barbers.map(barber => {
-            const tone = barberTone(Math.max(0, colorOrder.indexOf(barber.id)));
+            const tone = colorFor(barber.color, Math.max(0, colorOrder.indexOf(barber.id)));
             const own = visible.filter(a => a.barberId === barber.id);
             const shifts = hours.filter(h => h.barberId === barber.id);
             return (
@@ -64,7 +65,7 @@ export function Timeline({ barbers, colorOrder, appointments, hours, dayStart, i
                   {own.map(a => {
                     const span = timelineSpan(minuteOfDay(a.startsAt, dayStart), minuteOfDay(a.endsAt, dayStart), range);
                     return (
-                      <a key={a.id} href={`#cita-${a.id}`} className="pnl-block press" data-status={a.status}
+                      <a key={a.id} href={`#cita-${a.id}`} className="pnl-block press" data-status={a.status} data-tone={a.service.color ?? tone}
                         style={{ left: `${span.left}%`, width: `${span.width}%` }}
                         title={`${formatTime(a.startsAt, timezone)} · ${a.customer.name} · ${a.service.name}`}>
                         <strong>{a.customer.name}</strong>

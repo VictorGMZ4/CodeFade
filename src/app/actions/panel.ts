@@ -8,6 +8,7 @@ import { db, isOverlapError } from "@/lib/db";
 import { barberLimitError, billingStatus } from "@/lib/billing";
 import { BUSINESS_TYPES } from "@/lib/business-types";
 import { BOOKING_RULES, type BookingRule } from "@/lib/booking-rules";
+import { isColorId } from "@/lib/colors";
 import { parsePrice, parseWhatsApp, slugify } from "@/lib/format";
 import { hhmmToMinutes, isValidDay, localToUtc } from "@/lib/time";
 import { featureError, featureShop } from "@/lib/plan-features";
@@ -38,7 +39,14 @@ export async function dismissGuide() {
 
 // ── Servicios ──────────────────────────────────────────────────────────────
 
+const colorError = "Elija un color de la lista.";
+const ColorSchema = z.string({ error: colorError })
+  .refine(value => value === "" || isColorId(value), { error: colorError })
+  .transform(value => value === "" ? null : value)
+  .optional();
+
 const ServiceSchema = z.object({
+  color: ColorSchema,
   name: z.string().trim().min(2, { error: "Escriba un nombre." }).max(60),
   durationMin: z.coerce.number().int().min(5, { error: "Mínimo 5 minutos." }).max(MAX_SERVICE_MINUTES),
   price: z.string().trim(),
@@ -62,13 +70,13 @@ export async function saveService(_s: FormResult, formData: FormData): Promise<F
   if (typeof priceCents === "object") return { errors: { price: [priceCents.error] } };
 
   const id = formData.get("id");
-  const { name, durationMin, returnAfterDays } = parsed.data;
+  const { name, durationMin, returnAfterDays, color } = parsed.data;
   const data = { name, durationMin, priceCents, ...(returnAfterDays !== undefined && { returnAfterDays }) };
   if (typeof id === "string" && id) {
-    const { count } = await db.service.updateMany({ where: { id, shopId: shop.id }, data });
+    const { count } = await db.service.updateMany({ where: { id, shopId: shop.id }, data: { ...data, ...(color !== undefined && { color }) } });
     if (!count) return { error: "Servicio no encontrado." };
   } else {
-    await db.service.create({ data: { ...data, shopId: shop.id } });
+    await db.service.create({ data: { ...data, color: color ?? null, shopId: shop.id } });
   }
   revalidatePath("/panel/servicios");
   return { ok: true };
@@ -95,6 +103,8 @@ export async function createBarber(_s: FormResult, formData: FormData): Promise<
   const whatsapp = parseWhatsApp(formData.get("phone"), shop.countryCode);
   if ("error" in whatsapp) return { errors: { phone: [whatsapp.error] } };
   const phone = whatsapp.phone;
+  const color = ColorSchema.safeParse(formData.get("color") ?? undefined);
+  if (!color.success) return { errors: { color: [colorError] } };
 
   const limit = barberLimitError(billingStatus(shop), shop.plan, await activeBarbers(shop.id));
   if (limit) return { error: limit };
@@ -109,6 +119,7 @@ export async function createBarber(_s: FormResult, formData: FormData): Promise<
     data: {
       shopId: shop.id,
       name: name.data,
+      color: color.data ?? null,
       phone,
       workingHours: {
         create: (template?.workingHours ?? []).map(({ weekday, startMin, endMin }) => ({ weekday, startMin, endMin })),
@@ -130,11 +141,16 @@ export async function updateBarber(_s: FormResult, formData: FormData): Promise<
   // STAFF solo puede modificar eso y su horario; ignoramos los demás campos.
   const whatsapp = parseWhatsApp(formData.get("phone"), shop.countryCode);
   if ("error" in whatsapp) return { errors: { phone: [whatsapp.error] } };
-  let profile: { phone: string; name?: string; active?: boolean } = { phone: whatsapp.phone };
+  let profile: { phone: string; name?: string; active?: boolean; color?: string | null } = { phone: whatsapp.phone };
   if (isOwner) {
     const name = z.string().trim().min(2).max(60).safeParse(formData.get("name"));
     if (!name.success) return { errors: { name: ["Escriba un nombre."] } };
     profile = { ...profile, name: name.data, active: formData.get("active") === "on" };
+    if (formData.has("color")) {
+      const color = ColorSchema.safeParse(formData.get("color"));
+      if (!color.success) return { errors: { color: [colorError] } };
+      profile.color = color.data;
+    }
     // Reactivar a alguien cuenta para el límite del plan.
     if (profile.active && !barber.active) {
       const limit = barberLimitError(billingStatus(shop), shop.plan, await activeBarbers(shop.id));
@@ -257,6 +273,7 @@ export async function setAppointmentStatus(id: string, status: (typeof STATUSES)
 // ── Ajustes ────────────────────────────────────────────────────────────────
 
 const SettingsSchema = z.object({
+  brandColor: ColorSchema,
   businessType: z.enum(BUSINESS_TYPES.map((type) => type.value), { error: "Elija el tipo de negocio." }),
   name: z.string().trim().min(2, { error: "Escriba un nombre." }).max(60),
   slug: z

@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { Card, PageTitle } from "@/components/ui";
 import { requireShop } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { barberTone } from "@/lib/day-summary";
+import { colorFor } from "@/lib/colors";
 import { WEEKDAYS } from "@/lib/time";
 import { NewBarberForm } from "./new-barber-form";
 
@@ -37,7 +37,7 @@ async function TeamPageContent() {
         <Card className="divide-y divide-line">
           {barbers.map((b, index) => {
             // Mismo color que en la agenda: los activos van primero, por fecha de alta.
-            const tone = b.active ? barberTone(index) : undefined;
+            const tone = b.active ? colorFor(b.color, index) : undefined;
             const days = new Set(b.workingHours.map((h) => h.weekday));
             return (
               <Link key={b.id} href={`/panel/equipo/${b.id}`} className="press flex items-center gap-4 p-4 hover:bg-paper/60">

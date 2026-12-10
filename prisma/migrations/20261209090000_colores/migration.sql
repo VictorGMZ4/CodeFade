@@ -1,0 +1,3 @@
+ALTER TABLE "Service" ADD COLUMN "color" TEXT;
+ALTER TABLE "Barber" ADD COLUMN "color" TEXT;
+ALTER TABLE "Shop" ADD COLUMN "brandColor" TEXT;

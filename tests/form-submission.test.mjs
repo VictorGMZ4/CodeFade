@@ -48,6 +48,7 @@ function render(file, name, props, state = { error: "Revise los datos.", message
       if (id === "@/lib/time") return { WEEKDAYS: ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"], minutesToHHMM: () => "09:00" };
       if (id === "next/link") return "a";
       if (id === "@/components/plan-upsell") return { PlanUpsell: "aside" };
+      if (id === "@/components/color-picker") return { ColorPicker: "fieldset" };
       return require(id);
     },
   });

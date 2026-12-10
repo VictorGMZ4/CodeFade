@@ -11,6 +11,7 @@ const loaded = new Map();
 PURE["@/lib/onboarding"] = "src/lib/onboarding.ts";
 PURE["@/lib/cron-summary"] = "src/lib/cron-summary.ts";
 PURE["@/lib/day-summary"] = "src/lib/day-summary.ts";
+PURE["@/lib/colors"] = "src/lib/colors.ts";
 
 function loadPure(file, base) {
   if (!loaded.has(file)) {

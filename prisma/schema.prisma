@@ -99,6 +99,8 @@ model Shop {
   countryCode       String         @default("57")
   phone             String?
   address           String?
+  // Color de la página de reservas. Si es null, se usa celeste.
+  brandColor        String?
   // Imágenes públicas del negocio, procesadas a WebP.
   logoUrl           String?
   hoursReviewedAt   DateTime?
@@ -128,6 +130,8 @@ model Barber {
   shopId        String
   userId        String?        @unique
   phone         String?
+  // Id de la paleta. Si es null, el color es automático.
+  color         String?
   // Foto pública del profesional.
   photoUrl      String?
   photos        ShopPhoto[]
@@ -189,6 +193,8 @@ model Service {
   id           String        @id @default(cuid())
   shopId       String
   name         String
+  // Id de la paleta. Si es null, el color es automático.
+  color        String?
   durationMin  Int
   priceCents   Int
   active       Boolean       @default(true)

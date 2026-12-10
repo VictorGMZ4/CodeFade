@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useEffect, useRef } from "react";
 import { createBarber } from "@/app/actions/panel";
 import { Button, Field, Notice, inputClass } from "@/components/ui";
+import { ColorPicker } from "@/components/color-picker";
 
 export function NewBarberForm() {
   const [state, action, pending] = useActionState(createBarber, undefined);
@@ -25,6 +26,7 @@ export function NewBarberForm() {
       <Field label="WhatsApp" hint="Aquí recibirá los avisos de reservas." error={state?.errors?.phone}>
         <input name="phone" type="tel" required autoComplete="tel" className={inputClass} aria-invalid={!!state?.errors?.phone} />
       </Field>
+      <ColorPicker name="color" legend="Color" allowAuto value={null} error={state?.errors?.color} />
       <Button type="submit" disabled={pending}>
         {pending ? "Añadiendo…" : "Añadir"}
       </Button>

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { projectRequire } from "./_project-require.mjs";
 
 const require = projectRequire(import.meta.url);
-const { summarizeDay, weekDelta, timelineRange, timelineSpan, barberTone, minuteOfDay } = require("@/lib/day-summary");
+const { summarizeDay, weekDelta, timelineRange, timelineSpan, minuteOfDay } = require("@/lib/day-summary");
 
 const dayStart = new Date("2026-12-09T05:00:00Z"); // medianoche en Bogotá
 const at = (min) => new Date(dayStart.getTime() + min * 60_000);
@@ -58,9 +58,6 @@ test("Los tramos se recortan a los bordes", () => {
   assert.deepEqual({ ...timelineSpan(1300, 1400, range) }, { left: 100, width: 0 });
 });
 
-test("Cada profesional tiene su color fijo y minutos desde medianoche", () => {
-  assert.equal(barberTone(0), "sky");
-  assert.equal(barberTone(6), "sky");
-  assert.equal(barberTone(1), "violet");
+test("Minutos desde medianoche", () => {
   assert.equal(minuteOfDay(at(615), dayStart), 615);
 });

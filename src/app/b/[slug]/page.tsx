@@ -9,6 +9,8 @@ import { formatPrice } from "@/lib/format";
 import { billingStatus } from "@/lib/billing";
 import { formatDuration, minutesToHHMM, WEEKDAYS } from "@/lib/time";
 import { BookingFlow } from "./booking-flow";
+import type { CSSProperties } from "react";
+import { brandVars } from "@/lib/colors";
 
 const getShop = cache((slug: string) =>
   db.shop.findUnique({
@@ -83,7 +85,8 @@ async function BookingPageContent({ params, searchParams }: PageProps<"/b/[slug]
   const hours = openingHours(shop.barbers);
 
   return (
-    <main className="flex-1 w-full max-w-[1100px] mx-auto px-3 sm:px-6 pt-[max(1rem,env(safe-area-inset-top))] lg:pt-10 lg:grid lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-8 lg:items-start">
+    <main className="flex-1 w-full max-w-[1100px] mx-auto px-3 sm:px-6 pt-[max(1rem,env(safe-area-inset-top))] lg:pt-10 lg:grid lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-8 lg:items-start"
+      style={brandVars(shop.brandColor) as CSSProperties}>
       <header className="brand-night overflow-hidden lg:sticky lg:top-6 mb-4 lg:mb-0">
         {shop.coverUrl && <Img src={shop.coverUrl} alt="" loading="eager" className="w-full aspect-[8/3]" />}
         <div className="p-5 sm:p-7">

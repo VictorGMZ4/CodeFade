@@ -4,6 +4,7 @@ import { startTransition, useActionState, useState, type ChangeEvent } from "rea
 import { saveSettings } from "@/app/actions/panel";
 import { Button, Field, Notice, inputClass } from "@/components/ui";
 import { RuleField } from "./rule-field";
+import { ColorPicker } from "@/components/color-picker";
 import type { BusinessType } from "@/generated/prisma/client";
 import { BUSINESS_TYPES, businessTypeLabel } from "@/lib/business-types";
 
@@ -21,7 +22,7 @@ type Shop = {
 
 type Values = { [K in keyof Shop]: string };
 
-export function SettingsForm({ shop, base }: { shop: Shop; base: string }) {
+export function SettingsForm({ shop, base, brandColor }: { shop: Shop; base: string; brandColor: string | null }) {
   const [state, action, pending] = useActionState(saveSettings, undefined);
   // React 19 reinicia los formularios enviados con `action={...}` y los <select>
   // vuelven a la opción con la que se cargó la página, aunque ya se haya
@@ -81,6 +82,8 @@ export function SettingsForm({ shop, base }: { shop: Shop; base: string }) {
           <input {...bind("address")} autoComplete="street-address" className={inputClass} />
         </Field>
       </div>
+      <ColorPicker name="brandColor" legend="Color de su página de reservas" value={brandColor}
+        hint="Botones y lo elegido en la página donde reservan sus clientes." error={e.brandColor} />
 
       <h2 className="font-medium mt-4">Reglas de reserva</h2>
       <div className="grid sm:grid-cols-2 gap-4">

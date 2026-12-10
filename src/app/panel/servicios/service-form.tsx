@@ -3,8 +3,9 @@
 import { startTransition, useActionState, useEffect, useRef } from "react";
 import { saveService } from "@/app/actions/panel";
 import { Button, Field, Notice, inputClass } from "@/components/ui";
+import { ColorPicker } from "@/components/color-picker";
 
-type Service = { id: string; name: string; durationMin: number; priceCents: number; returnAfterDays: number | null };
+type Service = { id: string; name: string; durationMin: number; priceCents: number; returnAfterDays: number | null; color: string | null };
 
 export function ServiceForm({ service, currency, blocked }: { service?: Service; currency: string; blocked: string | null }) {
   const [state, action, pending] = useActionState(saveService, undefined);
@@ -66,6 +67,8 @@ export function ServiceForm({ service, currency, blocked }: { service?: Service;
         <input name="returnAfterDays" type="number" min={7} max={180} step={1} disabled={!!blocked}
           defaultValue={service?.returnAfterDays ?? ""} aria-invalid={!!e.returnAfterDays} className={inputClass} />
       </Field>
+      <ColorPicker name="color" legend="Color en la agenda" allowAuto value={service?.color}
+        hint="Así se ve este servicio en la agenda del día." error={e.color} />
       <div className="flex items-center gap-3">
         <Button type="submit" disabled={pending} variant={service ? "secondary" : "primary"}>
           {pending ? "Guardando…" : service ? "Guardar cambios" : "Añadir servicio"}
