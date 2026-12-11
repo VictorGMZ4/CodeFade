@@ -19,6 +19,16 @@ async function shopBySlug(slug: string) {
 }
 
 /**
+ * Fallo esperado de una consulta de disponibilidad. Se devuelve (no se lanza)
+ * para que el cliente distinga «no hay horarios» de «no se pudo consultar».
+ */
+export type AvailabilityFailure = { error: "rate_limited" | "unavailable" | "paused" };
+
+const UNAVAILABLE: AvailabilityFailure = { error: "unavailable" };
+const RATE_LIMITED: AvailabilityFailure = { error: "rate_limited" };
+const PAUSED: AvailabilityFailure = { error: "paused" };
+
+/**
  * Negocio, servicio y profesionales en UNA consulta (antes eran tres en serie,
  * cada una con su viaje a la base de datos).
  */
@@ -31,8 +41,11 @@ async function availabilityContext(slug: string, serviceId: string, barberId: st
     },
   });
   const service = shop?.services[0];
+  if (!shop || !service) return UNAVAILABLE;
   // Sin plan vigente no se ofrecen horarios: la reserva fallaría igual.
-  if (!shop || !service || !billingStatus(shop).canAcceptBookings) return null;
+  if (!billingStatus(shop).canAcceptBookings) return PAUSED;
+  // Profesional dado de baja (o ninguno activo): no es «sin horarios».
+  if (shop.barbers.length === 0) return UNAVAILABLE;
   return { shop, durationMin: service.durationMin, barberIds: shop.barbers.map((b) => b.id) };
 }
 
@@ -41,30 +54,44 @@ async function availabilityLimited() {
   return ip !== "desconocida" && (await consume(`availability:ip:${ip}`, 120, 5 * 60 * 1000)).limited;
 }
 
-export async function fetchSlots(slug: string, serviceId: string, barberId: string | null, day: string) {
-  if (!AvailabilitySchema.extend({ day: z.string().refine(isValidDay) }).safeParse({ slug, serviceId, barberId, day }).success) return [];
-  if (await availabilityLimited()) return [];
+export async function fetchSlots(
+  slug: string,
+  serviceId: string,
+  barberId: string | null,
+  day: string,
+): Promise<string[] | AvailabilityFailure> {
+  if (!AvailabilitySchema.extend({ day: z.string().refine(isValidDay) }).safeParse({ slug, serviceId, barberId, day }).success) return UNAVAILABLE;
+  if (await availabilityLimited()) return RATE_LIMITED;
   const context = await availabilityContext(slug, serviceId, barberId);
-  if (!context) return [];
+  if ("error" in context) return context;
   const slots = await getDaySlots(context.shop, day, context.durationMin, context.barberIds);
   return slots.map((s) => s.start);
 }
 
-export type OpenDays = { days: string[]; firstSlots: string[] };
+export type OpenDays = { days: string[]; firstSlots: string[]; selectedSlots?: string[] };
 
 /**
  * Días del rango reservable con al menos un turno libre, y los turnos del
  * primero: así el cliente ve las primeras horas sin un segundo viaje.
  */
-export async function fetchOpenDays(slug: string, serviceId: string, barberId: string | null): Promise<OpenDays> {
-  const empty: OpenDays = { days: [], firstSlots: [] };
-  if (!AvailabilitySchema.safeParse({ slug, serviceId, barberId }).success) return empty;
-  if (await availabilityLimited()) return empty;
+export async function fetchOpenDays(
+  slug: string,
+  serviceId: string,
+  barberId: string | null,
+  selectedDay?: string,
+): Promise<OpenDays | AvailabilityFailure> {
+  if (!AvailabilitySchema.extend({ selectedDay: z.string().refine(isValidDay).optional() })
+    .safeParse({ slug, serviceId, barberId, selectedDay }).success) return UNAVAILABLE;
+  if (await availabilityLimited()) return RATE_LIMITED;
   const context = await availabilityContext(slug, serviceId, barberId);
-  if (!context) return empty;
+  if ("error" in context) return context;
   const slots = await getSlots(context.shop, bookableDays(context.shop, 60), context.durationMin, context.barberIds);
   const open = [...slots.entries()].filter(([, list]) => list.length > 0);
-  return { days: open.map(([day]) => day), firstSlots: open[0]?.[1].map((s) => s.start) ?? [] };
+  return {
+    days: open.map(([day]) => day),
+    firstSlots: open[0]?.[1].map((s) => s.start) ?? [],
+    ...(selectedDay && { selectedSlots: (slots.get(selectedDay) ?? []).map((s) => s.start) }),
+  };
 }
 
 const BookingSchema = z.object({

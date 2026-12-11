@@ -3,7 +3,7 @@
 import { startTransition, useActionState, useEffect, useId, useRef, useState, useTransition } from "react";
 import { Img } from "@/components/photo";
 import { buttonClass, cx, Field, inputClass, Notice } from "@/components/ui";
-import { book, fetchOpenDays, fetchSlots, type BookingState } from "./actions";
+import { book, fetchOpenDays, fetchSlots, type AvailabilityFailure, type BookingState } from "./actions";
 
 import { MonthCalendar, SkeletonGrid } from "./month-calendar";
 
@@ -11,6 +11,29 @@ type Service = { id: string; name: string; duration: string; price: string };
 type Barber = { id: string; name: string; photoUrl?: string | null };
 
 const ANY = "";
+
+/** Por qué falló una consulta: lo que dice el servidor o un fallo de red. */
+type LookupKind = AvailabilityFailure["error"] | "network";
+/** Qué consulta falló: los días del calendario o los horarios de un día. */
+type LookupError = { kind: LookupKind; scope: "days" | "slots" };
+
+const LOOKUP_MESSAGES: Record<LookupKind, string> = {
+  rate_limited: "Hiciste muchas consultas seguidas. Espera 5 minutos y vuelve a intentarlo.",
+  unavailable: "Este servicio o profesional ya no está disponible. Elige otra opción o inténtalo de nuevo.",
+  paused: "Este negocio no está recibiendo reservas en este momento.",
+  network: "No pudimos cargar los horarios. Revisa tu conexión e inténtalo de nuevo.",
+};
+
+function isFailure(value: unknown): value is AvailabilityFailure {
+  return typeof value === "object" && value !== null && !Array.isArray(value) && "error" in value;
+}
+
+/** Mes visible tras refrescar: el actual si aún tiene días, si no el más cercano. */
+function monthFor(days: string[], current: string | null, day: string): string | null {
+  if (current && days.some((d) => d.startsWith(current))) return current;
+  const next = days.find((d) => d > day) ?? days[days.length - 1];
+  return next ? next.slice(0, 7) : current;
+}
 
 
 export function BookingFlow({
@@ -41,6 +64,7 @@ export function BookingFlow({
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [notes, setNotes] = useState("");
+  const [privacy, setPrivacy] = useState(false);
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [loadingDays, startDays] = useTransition();
   const [loadingSlots, startSlots] = useTransition();
@@ -55,43 +79,44 @@ export function BookingFlow({
   const service = services.find((s) => s.id === serviceId);
   const barberChosen = barberId !== null;
 
-  const [loadError, setLoadError] = useState(false);
+  const [lookupError, setLookupError] = useState<LookupError | null>(null);
 
   const loadSlots = (sId: string, bId: string, d: string) => {
     const request = ++slotsRequest.current;
     setDay(d);
     setSlots(null);
     setStart(null);
-    setLoadError(false);
+    setLookupError(null);
     startSlots(async () => {
       try {
         const next = await fetchSlots(slug, sId, bId || null, d);
-        if (request === slotsRequest.current) setSlots(next);
+        if (request !== slotsRequest.current) return;
+        if (isFailure(next)) setLookupError({ kind: next.error, scope: "slots" });
+        else setSlots(next);
       } catch {
-        if (request === slotsRequest.current) setLoadError(true);
+        if (request === slotsRequest.current) setLookupError({ kind: "network", scope: "slots" });
       }
     });
   };
 
-  const fetchDays = async (sId: string, bId: string) => {
+  const fetchDays = async (sId: string, bId: string, selectedDay?: string) => {
     const request = ++daysRequest.current;
-    const slotsVersion = slotsRequest.current;
+    const selection = ++slotsRequest.current;
+    const isCurrent = () => request === daysRequest.current && selection === slotsRequest.current;
     try {
-      const open = await fetchOpenDays(slug, sId, bId || null);
-      if (request !== daysRequest.current) return;
-      setDays(open.days);
-      const first = open.days[0];
-      // Los turnos del primer día llegan en la misma respuesta. No pisamos un
-      // día que el usuario haya elegido mientras tanto.
-      if (first && slotsVersion === slotsRequest.current) {
-        slotsRequest.current++;
-        setMonth(first.slice(0, 7));
-        setDay(first);
-        setStart(null);
-        setSlots(open.firstSlots);
+      const open = await fetchOpenDays(slug, sId, bId || null, selectedDay);
+      if (!isCurrent()) return;
+      if (isFailure(open)) {
+        setLookupError({ kind: open.error, scope: "days" });
+        return;
       }
+      setDays(open.days);
+      const date = selectedDay ?? open.days[0] ?? null;
+      setDay(date);
+      setMonth(date ? monthFor(open.days, date.slice(0, 7), date) : null);
+      setSlots(selectedDay ? open.selectedSlots ?? [] : open.firstSlots);
     } catch {
-      if (request === daysRequest.current) setLoadError(true);
+      if (isCurrent()) setLookupError({ kind: "network", scope: "days" });
     }
   };
 
@@ -101,13 +126,22 @@ export function BookingFlow({
     // Invalida también horarios pendientes del servicio o profesional anterior.
     daysRequest.current++;
     slotsRequest.current++;
+    setBookingError(null);
     setDays(null);
     setDay(null);
     setSlots(null);
     setStart(null);
-    setLoadError(false);
+    setLookupError(null);
     if (!sId || bId === null) return;
     startDays(() => fetchDays(sId, bId));
+  };
+
+  // Repite la consulta que falló sin perder servicio, profesional ni día.
+  const retryLookup = () => {
+    if (!serviceId || barberId === null || !lookupError) return;
+    if (lookupError.scope === "slots" && day) return loadSlots(serviceId, barberId, day);
+    setLookupError(null);
+    startDays(() => fetchDays(serviceId, barberId, day ?? undefined));
   };
 
   // Caso de un único servicio y barbero: ya está todo elegido al cargar.
@@ -121,12 +155,34 @@ export function BookingFlow({
   }, []);
 
   const [state, action, pending] = useActionState(async (prev: BookingState, formData: FormData) => {
+    const selection = slotsRequest.current;
     const result = await book(slug, prev, formData);
+    if (selection !== slotsRequest.current) return undefined;
     setBookingError(result?.error ?? null);
-    // Si el hueco se acaba de ocupar, refrescamos los horarios de ese día.
-    if (result?.code === "SLOT_TAKEN" && serviceId && barberId !== null && day) loadSlots(serviceId, barberId, day);
+    // Si el hueco se acaba de ocupar, refrescamos ese día y el calendario. Los
+    // datos del cliente se conservan: viven en su propio estado.
+    if (result?.code === "SLOT_TAKEN" && serviceId && barberId !== null && day) {
+      setStart(null);
+      setSlots(null);
+      setDays(null);
+      setLookupError(null);
+      await fetchDays(serviceId, barberId, day);
+    }
     return result;
   }, undefined);
+
+  const nextOpenDay = day ? days?.find((d) => d > day) : undefined;
+  const goToNextDay = () => {
+    if (!nextOpenDay || !serviceId || barberId === null) return;
+    setMonth(nextOpenDay.slice(0, 7));
+    loadSlots(serviceId, barberId, nextOpenDay);
+  };
+  const lookupNotice = lookupError && (
+    <Notice tone="error">
+      <span className="block">{LOOKUP_MESSAGES[lookupError.kind]}</span>
+      <button type="button" onClick={retryLookup} className="mt-2 font-semibold underline underline-offset-4">Reintentar</button>
+    </Notice>
+  );
 
   const scrollTo = (ref: React.RefObject<HTMLElement | null>) =>
     requestAnimationFrame(() => ref.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -218,14 +274,12 @@ export function BookingFlow({
 
       {serviceId && barberChosen && (
         <Step title="Elige día y hora" ref={timeRef}>
-          {loadError ? (
-            <Notice tone="error">No pudimos cargar los horarios. Revisa tu conexión e inténtalo de nuevo.</Notice>
+          {lookupError?.scope === "days" ? (
+            lookupNotice
+          ) : days !== null && days.length === 0 && !loadingDays ? (
+            <p className="text-muted">No quedan horarios libres en las próximas semanas.</p>
           ) : loadingDays || days === null || !month ? (
-            days !== null && days.length === 0 ? (
-              <p className="text-muted">No quedan horarios libres en las próximas semanas.</p>
-            ) : (
-              <SkeletonGrid count={35} />
-            )
+            <SkeletonGrid count={35} />
           ) : (
             <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10">
               <MonthCalendar
@@ -239,10 +293,21 @@ export function BookingFlow({
 
               <div className="min-h-24">
                 {day && <p className="font-semibold mb-4 first-letter:uppercase">{dayLong(day)}</p>}
-                {loadingSlots || slots === null ? (
+                {lookupError?.scope === "slots" ? (
+                  lookupNotice
+                ) : loadingSlots || slots === null ? (
                   <SkeletonGrid count={8} cols="grid-cols-3" />
                 ) : slots.length === 0 ? (
-                  <p className="text-muted">Este día ya no tiene horarios libres.</p>
+                  <div className="grid gap-3 justify-items-start">
+                    <p className="text-muted">Este día ya no tiene horarios libres.</p>
+                    {nextOpenDay ? (
+                      <button type="button" onClick={goToNextDay} className={buttonClass("secondary")}>
+                        Ir al siguiente día disponible
+                      </button>
+                    ) : (
+                      <p className="text-muted">No hay días libres después de este. Elige otro día en el calendario.</p>
+                    )}
+                  </div>
                 ) : (
                   <div className="grid gap-5">
                     {groups.map((g) => (
@@ -255,6 +320,7 @@ export function BookingFlow({
                               type="button"
                               aria-pressed={start === s}
                               onClick={() => {
+                                slotsRequest.current++;
                                 setStart(s);
                                 setBookingError(null);
                                 scrollTo(detailsRef);
@@ -336,7 +402,7 @@ export function BookingFlow({
               <textarea name="notes" value={notes} onChange={(ev) => setNotes(ev.target.value)} rows={2} maxLength={200} className={`${inputClass} h-auto py-2.5 resize-none`} />
             </Field>
             <label className="flex items-start gap-3 text-[15px] cursor-pointer">
-              <input type="checkbox" name="privacy" required className="mt-1 size-5 shrink-0 accent-[var(--brand)]" aria-invalid={!!state?.errors?.privacy} />
+              <input type="checkbox" name="privacy" checked={privacy} onChange={(ev) => setPrivacy(ev.target.checked)} required className="mt-1 size-5 shrink-0 accent-[var(--brand)]" aria-invalid={!!state?.errors?.privacy} />
               <span>
                 Acepto el{" "}
                 <a href="/privacidad" target="_blank" rel="noopener noreferrer" className="font-semibold text-accent-ink underline underline-offset-4">

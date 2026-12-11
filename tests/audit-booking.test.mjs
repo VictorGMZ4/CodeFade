@@ -121,16 +121,52 @@ test("Consultas públicas rechazan objetos y limitan las consultas válidas por 
     "@/lib/rate-limit": { clientIp: async () => "ip", consume: async (...args) => { limits.push(args); return { limited: true }; } },
   });
   for (const args of [[{ not: "" }, "s", null], ["shop", { not: "" }, null], ["shop", "s", { not: "" }]]) {
-    assert.equal((await api.fetchSlots(...args, "2027-01-01")).length, 0);
-    assert.equal((await api.fetchOpenDays(...args)).days.length, 0);
+    assert.equal((await api.fetchSlots(...args, "2027-01-01")).error, "unavailable");
+    assert.equal((await api.fetchOpenDays(...args)).error, "unavailable");
   }
-  assert.equal((await api.fetchSlots("shop", "s", null, { not: "" })).length, 0);
-  await api.fetchSlots("shop", "s", null, "2027-01-01");
-  await api.fetchOpenDays("shop", "s", null);
+  assert.equal((await api.fetchSlots("shop", "s", null, { not: "" })).error, "unavailable");
+  assert.equal((await api.fetchSlots("shop", "s", null, "2027-01-01")).error, "rate_limited");
+  assert.equal((await api.fetchOpenDays("shop", "s", null)).error, "rate_limited");
   assert.equal(reads, 0);
   assert.equal(limits.length, 2);
   for (const [key, limit, window] of limits) { assert.match(key, /ip/); assert.equal(limit, 120); assert.equal(window, 300000); }
 });
+test("Solo una consulta válida sin cupos devuelve disponibilidad vacía", async () => {
+  let accepting = true;
+  const availability = new Map();
+  const shop = { services: [{ durationMin: 30 }], barbers: [{ id: "b" }] };
+  const api = load("src/app/b/[slug]/actions.ts", {
+    "next/navigation": {}, "@/lib/booking": {}, "@/lib/format": {},
+    "@/lib/time": { isValidDay: () => true },
+    "@/lib/rate-limit": { clientIp: async () => "desconocida" },
+    "@/lib/billing": { billingStatus: () => ({ canAcceptBookings: accepting }) },
+    "@/lib/db": { db: { shop: { findUnique: async () => shop } } },
+    "@/lib/availability": { bookableDays: () => [], getSlots: async () => availability, getDaySlots: async () => [] },
+  });
+  const days = () => api.fetchOpenDays("shop", "s", "b");
+  const slots = () => api.fetchSlots("shop", "s", "b", "2027-01-01");
+  assert.equal((await days()).days.length, 0);
+  assert.equal((await slots()).length, 0);
+  const first = "2027-01-01", selected = "2027-01-02";
+  availability.set(first, [{ start: first + "T09:00:00Z" }]);
+  availability.set(selected, [{ start: selected + "T15:00:00Z" }]);
+  const snapshot = await api.fetchOpenDays("shop", "s", "b", selected);
+  assert.deepEqual([...snapshot.days], [first, selected]);
+  assert.deepEqual([...snapshot.firstSlots], [first + "T09:00:00Z"]);
+  assert.deepEqual([...snapshot.selectedSlots], [selected + "T15:00:00Z"]);
+  availability.delete(selected);
+  const refreshed = await api.fetchOpenDays("shop", "s", "b", selected);
+  assert.deepEqual([...refreshed.days], [first]);
+  assert.equal(refreshed.selectedSlots.length, 0);
+  accepting = false;
+  assert.equal((await days()).error, "paused");
+  assert.equal((await slots()).error, "paused");
+  accepting = true;
+  shop.barbers = [];
+  assert.equal((await days()).error, "unavailable");
+  assert.equal((await slots()).error, "unavailable");
+});
+
 test("Cron continúa tras excepción de envío y revierte la marca", async () => {
   const rows = ["a", "b"].map(id => ({ id, reminderSentAt: null, startsAt: new Date(Date.now() + 1000), shop: { name: "Shop", reminderHours: 1 }, customer: { name: "Ana" }, service: {}, barber: {} }));
   let query;
