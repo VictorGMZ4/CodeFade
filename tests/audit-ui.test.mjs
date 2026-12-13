@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 import ts from "typescript";
+import { projectRequire } from "./_project-require.mjs";
+const require = projectRequire(import.meta.url);
 
 // Ejecuta los manejadores del componente con estado persistente entre renders.
 // Las peticiones se controlan para reproducir respuestas fuera de orden.
@@ -29,6 +31,7 @@ function harness(actions, props, file = "src/app/b/[slug]/booking-flow.tsx", com
   const jsx = (type, props) => ({ type, props });
   vm.runInNewContext(source, { exports, Intl, requestAnimationFrame: fn => fn(), FormData: class { constructor(form) { this.values = form.values; } }, require: id => {
     if (id === "react") return react;
+    if (id === "@/lib/search-text") return require(id);
     if (id === "react/jsx-runtime") return { jsx, jsxs: jsx };
     if (id === "./month-calendar") return { MonthCalendar: function MonthCalendar() {}, SkeletonGrid: function SkeletonGrid() {} };
     if (id === "./actions") return actions;
@@ -43,6 +46,34 @@ function nodes(tree) {
   return [tree, ...nodes(tree.props?.children)];
 }
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
+
+test("La reserva combina categoría y búsqueda sin perder el servicio elegido", () => {
+  const services = ["Manicura", "Gel", "Corte", "Tinte", "Mechas", "Masáje"].map((name, i) => ({
+    id: String(i), name, category: ["Uñas", "Uñas", "Cabello", "Cabello", "Cabello", null][i],
+  }));
+  const render = list => harness({}, { ...props, services: list, barbers: [], initialServiceId: "0" });
+  const flow = render(services);
+  const tree = () => nodes(flow.render());
+  const choices = () => tree().filter(n => n.props.name === "service");
+  const chip = name => tree().find(n => n.type === "button" && n.props.children === name);
+  const search = value => tree().find(n => n.props.type === "search").props.onChange({ target: { value } });
+  assert.equal(chip("Todos")?.props["aria-pressed"], true);
+  chip("Cabello").props.onClick();
+  assert.equal(choices().length, 3);
+  search("uNas");
+  assert.ok(tree().some(n => n.props.children === "No encontramos ese servicio."));
+  chip("Limpiar filtro").props.onClick();
+  assert.equal(choices().length, 6);
+  assert.equal(choices()[0].props.checked, true);
+  search("uNas");
+  assert.equal(choices().length, 2);
+  search("MASAJE");
+  assert.equal(choices().length, 1);
+  const small = nodes(render(services.slice(0, 5)).render());
+  assert.ok(!small.some(n => n.props.type === "search"));
+  assert.ok(small.some(n => n.props.children === "Todos"));
+  assert.ok(!nodes(render(services.slice(0, 2)).render()).some(n => "aria-pressed" in n.props));
+});
 const props = { slug: "shop", services: [{ id: "s", name: "Corte", price: "$1", duration: "30 min" }], barbers: [{ id: "b", name: "Luis" }], timezone: "UTC" };
 
 test("Una conexión interrumpida permite reintentar los días del mismo servicio y profesional", async () => {
@@ -173,6 +204,23 @@ test("Regla vacía sigue vacía al inicializar y elegir personalizado", () => {
   tree = h.render();
   assert.equal(nodes(tree).find(n => n.props?.type === "number").props.value, "");
   assert.deepEqual(changes, [""]);
+});
+
+test("Regla muestra y oculta su explicación con un botón accesible", () => {
+  const info = "Cada cuántos minutos se ofrecen horas.";
+  const h = harness({}, { label: "Turnos cada", name: "slot", value: "20", presets: [{ value: 20, label: "20 minutos" }], units: [{ label: "minutos", factor: 1 }], info, onChange() {} }, "src/app/panel/ajustes/rule-field.tsx", "RuleField");
+  let tree = nodes(h.render());
+  const button = tree.find(n => n.type === "button");
+  assert.equal(button.props.type, "button");
+  assert.equal(button.props["aria-expanded"], false);
+  assert.ok(!tree.some(n => n.props?.children === info));
+  button.props.onClick();
+  tree = nodes(h.render());
+  const open = tree.find(n => n.type === "button");
+  const panel = tree.find(n => n.props?.children === info);
+  assert.equal(open.props["aria-expanded"], true);
+  assert.equal(open.props["aria-controls"], panel.props.id);
+  assert.ok(tree.some(n => n.type === "label" && n.props.htmlFor === tree.find(m => m.type === "select").props.id));
 });
 
 test("Ausencia guardada restaura todo el día", async () => {

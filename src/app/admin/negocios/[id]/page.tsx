@@ -7,7 +7,7 @@ import { PageSkeleton } from "@/components/skeleton";
 import { Badge, buttonClass, Card, cx, inputClass, Notice } from "@/components/ui";
 import { ADMIN_ACTION_LABEL, type AdminAction } from "@/lib/admin-audit";
 import { requireAdmin } from "@/lib/auth";
-import { billingStatus, billingVersion, PLANS } from "@/lib/billing";
+import { billingStatus, billingVersion, paidBarbers, PLANS } from "@/lib/billing";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { localDay, localToUtc } from "@/lib/time";
@@ -88,7 +88,8 @@ async function ShopDetail({ params, searchParams }: PageProps<"/admin/negocios/[
           )}
           {shop.isDemo ? <p className="text-muted">El negocio de demostración no tiene cobro.</p> : (
             <>
-              <BillingForms shopId={shop.id} plan={shop.plan} version={version} exempt={Boolean(shop.billingExemptAt)} />
+              <BillingForms shopId={shop.id} plan={shop.plan} version={version} exempt={Boolean(shop.billingExemptAt)}
+                barbers={paidBarbers(shop)} activeBarbers={activeBarbers} />
               <hr className="border-line" />
               <h3 className="font-semibold">Plan cortesía (exento de pagar)</h3>
               <ExemptForm shopId={shop.id} plan={shop.plan} version={version} exemptAt={shop.billingExemptAt} note={shop.billingExemptNote} />

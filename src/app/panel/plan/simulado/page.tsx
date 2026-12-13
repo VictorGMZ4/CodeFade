@@ -5,7 +5,7 @@ import { simulatePayment } from "@/app/actions/payments";
 import { PageSkeleton } from "@/components/skeleton";
 import { Notice, PageTitle, buttonClass } from "@/components/ui";
 import { requireOwner } from "@/lib/auth";
-import { PLANS } from "@/lib/billing";
+import { barbersLabel, PLANS } from "@/lib/billing";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { simulatedPayments } from "@/lib/payments";
@@ -34,7 +34,7 @@ async function SimulatedCheckout({ searchParams }: PageProps<"/panel/plan/simula
       <div className="brand-card p-6 sm:p-8 grid gap-4">
         <Notice>Esto reemplaza al checkout de Wompi mientras no tenga llaves. En producción no existe.</Notice>
         <p className="text-[17px]">
-          Plan {PLANS[payment.plan].name} · {payment.months === 1 ? "1 mes" : `${payment.months} meses`} ·{" "}
+          Plan {PLANS[payment.plan].name}{payment.barbers ? ` (${barbersLabel(payment.barbers)})` : ""} · {payment.months === 1 ? "1 mes" : `${payment.months} meses`} ·{" "}
           <strong className="tabular-nums">{formatPrice(payment.amountCents, "COP")}</strong>
         </p>
         <div className="flex flex-wrap gap-2">

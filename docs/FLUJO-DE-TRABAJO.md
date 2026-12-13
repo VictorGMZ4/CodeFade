@@ -112,7 +112,7 @@ Están documentadas en `.env.example`. Las principales:
 | `APP_URL` | Dirección pública (enlaces de recordatorios y regreso de Wompi). |
 | `BLOB_READ_WRITE_TOKEN` | Fotos en producción. |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Correos. |
-| `WHATSAPP_*` | WhatsApp y nombres de las plantillas aprobadas en Meta. |
+| `WHATSAPP_*` | WhatsApp y nombres de las plantillas aprobadas en Meta. La de pedir reseña es `WHATSAPP_TEMPLATE_REVIEW` (por defecto `pedir_resena`, 3 variables: cliente, negocio, enlace). |
 | `ADMIN_EMAILS` | Correos con acceso a `/admin`. |
 | `WOMPI_PUBLIC_KEY`, `WOMPI_INTEGRITY_SECRET`, `WOMPI_EVENTS_SECRET` | Pagos. En producción la llave debe empezar por `pub_prod_`. |
 | `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN` | Registro de errores (la misma DSN en las dos). Vacías = desactivado. |

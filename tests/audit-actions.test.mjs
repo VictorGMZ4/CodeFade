@@ -27,6 +27,31 @@ function panel(db = {}, extra = {}) {
 }
 function form(values) { const result = new FormData(); for (const [key, value] of Object.entries(values)) result.set(key, value); return result; }
 
+test("La categoría se valida, se limpia y conserva la escritura del negocio", async () => {
+  const saved = [];
+  const db = { service: {
+    findMany: async ({ where }) => {
+      assert.equal(where.shopId, owner.shop.id);
+      return [{ category: "Uñas" }];
+    },
+    create: async ({ data }) => saved.push(data.category),
+    updateMany: async ({ where, data }) => {
+      assert.equal(where.shopId, owner.shop.id);
+      assert.equal(where.id, "svc");
+      saved.push(data.category);
+      return { count: 1 };
+    },
+  }, $queryRaw: async () => [] };
+  db.$transaction = fn => fn(db);
+  const api = panel(db);
+  const save = (category, extra = {}) => api.saveService(undefined, form({ name: "Manicura", durationMin: "30", price: "100", category, ...extra }));
+  for (const value of ["  UNAS ", "  Spa   facial  ", "  ", "a".repeat(30)]) assert.ok((await save(value)).ok);
+  assert.ok((await save("a".repeat(31))).errors.category.length);
+  assert.ok((await save("  uÑas ", { id: "svc" })).ok);
+  assert.ok((await save("", { id: "svc" })).ok);
+  assert.deepEqual(saved, ["Uñas", "Spa facial", null, "a".repeat(30), "Uñas", null]);
+});
+
 test("Solo el dueño puede registrar el enlace u ocultar la guía de su negocio", async () => {
   for (const [action, field] of [["markLinkShared", "linkSharedAt"], ["dismissGuide", "guideDismissedAt"]]) {
     let writes = 0;

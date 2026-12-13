@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache, Suspense } from "react";
 import { Img } from "@/components/photo";
+import { ReviewDetails } from "@/components/review";
+import { recentReviews, reviewSummary } from "@/lib/reviews";
 import { PageSkeleton } from "@/components/skeleton";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
@@ -83,6 +85,10 @@ async function BookingPageContent({ params, searchParams }: PageProps<"/b/[slug]
   // Sin plan vigente (prueba vencida y sin pago) la página no acepta reservas nuevas.
   const ready = shop.services.length > 0 && shop.barbers.length > 0 && billingStatus(shop).canAcceptBookings;
   const hours = openingHours(shop.barbers);
+  const [summary, reviews] = await Promise.all([
+    reviewSummary(shop.id, true),
+    recentReviews(shop.id, { visibleOnly: true, take: 6 }),
+  ]);
 
   return (
     <main className="flex-1 w-full max-w-[1100px] mx-auto px-3 sm:px-6 pt-[max(1rem,env(safe-area-inset-top))] lg:pt-10 lg:grid lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-8 lg:items-start"
@@ -139,6 +145,7 @@ async function BookingPageContent({ params, searchParams }: PageProps<"/b/[slug]
             services={shop.services.map((s) => ({
               id: s.id,
               name: s.name,
+              category: s.category,
               duration: formatDuration(s.durationMin),
               price: formatPrice(s.priceCents, shop.currency),
             }))}
@@ -172,7 +179,16 @@ async function BookingPageContent({ params, searchParams }: PageProps<"/b/[slug]
             </ul>
           </section>
         )}
-        <p className={shop.photos.length > 0 ? "text-[13px] text-muted text-center mt-6 pb-[calc(8rem+env(safe-area-inset-bottom))]" : "text-[13px] text-muted text-center pb-10 -mt-24"}>
+        {reviews.length > 0 && (
+          <section aria-labelledby="resenas" className={`relative brand-card p-5 sm:p-8 ${shop.photos.length || !ready ? "mt-4" : "-mt-28"}`}>
+            <h2 id="resenas" className="brand-display brand-display-md">Reseñas</h2>
+            <p className="mt-2"><strong>{summary.average} de 5</strong> · {summary.count} {summary.count === 1 ? "reseña verificada" : "reseñas verificadas"}</p>
+            <ul className="mt-4 divide-y divide-line">{reviews.map(review => <li key={review.id} className="py-4">
+              <ReviewDetails review={review} timezone={shop.timezone} />
+            </li>)}</ul>
+          </section>
+        )}
+        <p className={shop.photos.length > 0 || reviews.length > 0 ? "text-[13px] text-muted text-center mt-6 pb-[calc(8rem+env(safe-area-inset-bottom))]" : "text-[13px] text-muted text-center pb-10 -mt-24"}>
           Reservas con{" "}
           <Link href="/" className="underline underline-offset-2">
             AppTuServicio

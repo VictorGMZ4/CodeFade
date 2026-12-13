@@ -136,11 +136,12 @@ label:has(input[type="radio"]) {
 
   /* Bloque azul noche (cabecera del negocio, tarjeta de la cita, ingreso). */
   .brand-night {
-    /* Brillo celeste y cobalto sobre el azul noche, como en la portada. */
+    /* Brillo celeste y cobalto sobre el azul noche, como en la portada. En la
+       página de reservas, --night y --brand toman el color del negocio. */
     background:
-      radial-gradient(60% 80% at 0% 0%, rgba(111, 208, 255, 0.16), transparent 60%),
-      radial-gradient(50% 70% at 100% 100%, rgba(31, 91, 216, 0.32), transparent 65%),
-      var(--field);
+      radial-gradient(60% 80% at 0% 0%, color-mix(in srgb, var(--brand, #6fd0ff) 16%, transparent), transparent 60%),
+      radial-gradient(50% 70% at 100% 100%, color-mix(in srgb, var(--accent-ink, #1f5bd8) 32%, transparent), transparent 65%),
+      var(--night, var(--field));
     color: var(--field-ink);
     border-radius: 28px;
   }
@@ -151,6 +152,24 @@ label:has(input[type="radio"]) {
 
   /* Tarjeta clara grande. */
   .brand-card { background: var(--surface); border-radius: 28px; }
+}
+
+/* Tarjetas de planes en «Mi plan»: se elevan al pasar el cursor. */
+.plan-option {
+  transition:
+    transform 220ms var(--ease-out),
+    box-shadow 220ms var(--ease-out),
+    border-color 220ms var(--ease-out);
+}
+@media (hover: hover) {
+  .plan-option:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 22px 44px -26px rgba(11, 27, 58, 0.45);
+  }
+}
+.plan-option:active { transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) {
+  .plan-option, .plan-option:hover, .plan-option:active { transition: none; transform: none; }
 }
 
 /* Entrada de cada paso del formulario de reserva */

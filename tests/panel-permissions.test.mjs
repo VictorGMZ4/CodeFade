@@ -278,7 +278,7 @@ test("Login con contraseña temporal redirige a cambiar contraseña", async () =
 
 test("El plan limita los profesionales activos al crear o reactivar", async () => {
   const paid = new Date(Date.now() + 30 * 86400000);
-  const owner = { shop: { id: "shop", countryCode: "57", plan: "BASICO", trialEndsAt: null, paidUntil: paid }, user: { id: "owner" }, role: "OWNER", isOwner: true, barberId: null };
+  const owner = { shop: { id: "shop", countryCode: "57", plan: "INDIVIDUAL", trialEndsAt: null, paidUntil: paid }, user: { id: "owner" }, role: "OWNER", isOwner: true, barberId: null };
   let created = 0, updated = 0;
   const db = {
     barber: {
@@ -291,7 +291,7 @@ test("El plan limita los profesionales activos al crear o reactivar", async () =
     $transaction: async (ops) => Promise.all(ops),
   };
   const api = actions(owner, db);
-  const limit = "Su plan Básico permite 1 profesional activo. Cambie de plan en «Mi plan» para añadir más.";
+  const limit = "Su plan Individual permite 1 profesional activo. Aumente los profesionales o cambie de plan en «Mi plan» para añadir más.";
   assert.equal((await api.createBarber(undefined, formData({ name: "Luis", phone: "3001234567" }))).error, limit);
   assert.equal(created, 0);
   assert.equal((await api.updateBarber(undefined, formData({ id: "b2", name: "Luis", phone: "3001234567", active: "on" }))).error, limit);

@@ -8,6 +8,7 @@ import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { formatDuration } from "@/lib/time";
+import { searchText } from "@/lib/search-text";
 import { featureError, featureShop } from "@/lib/plan-features";
 import { ServiceForm } from "./service-form";
 
@@ -30,8 +31,16 @@ async function ServicesPageContent({ searchParams }: PageProps<"/panel/servicios
     orderBy: [{ active: "desc" }, { createdAt: "asc" }],
   });
 
+  const suggestions = new Map<string, string>();
+  for (const category of [...services.map(s => s.category), "Cabello", "Barba", "Cejas", "Pestañas", "Uñas", "Maquillaje", "Spa"]) {
+    if (category && !suggestions.has(searchText(category))) suggestions.set(searchText(category), category);
+  }
+
   return (
     <>
+      <datalist id="service-categories">
+        {Array.from(suggestions.values(), category => <option key={category} value={category} />)}
+      </datalist>
       <PageTitle title="Servicios" description="Lo que sus clientes pueden reservar." />
 
       {bienvenida && services.length === 0 && shop.guideDismissedAt === null && (
@@ -54,6 +63,7 @@ async function ServicesPageContent({ searchParams }: PageProps<"/panel/servicios
                     {s.name}
                   </p>
                   <p className="text-sm text-muted">{formatDuration(s.durationMin)}
+                    {s.category && ` · ${s.category}`}
                     {s.returnAfterDays && ` · Recordar volver a los ${s.returnAfterDays} días`}
                   </p>
                 </div>

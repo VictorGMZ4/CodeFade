@@ -27,12 +27,13 @@ Administrador ── /admin: negocios, pagos, códigos
 ### 1.2 Configurar (una sola vez)
 | Paso | Dónde | Qué hacer |
 |---|---|---|
-| Servicios | Panel → **Servicios** | Nombre, duración y precio de cada uno. Se pueden desactivar sin borrarlos. |
+| Servicios | Panel → **Servicios** | Nombre, duración, precio y una **categoría** opcional (Cabello, Barba, Cejas…). Se pueden desactivar sin borrarlos. |
 | Equipo | Panel → **Equipo** | Añadir profesionales con nombre y WhatsApp (obligatorio: ahí llegan los avisos). |
 | Horarios | Equipo → un profesional | Franjas por día (por ejemplo con hora de almuerzo) y **ausencias** por días u horas. |
 | Accesos | Equipo → un profesional | Crear su cuenta para que entre con su correo (ve solo sus citas). |
-| Ajustes | Panel → **Ajustes** | Enlace del negocio, tipo, cada cuántos minutos hay turnos, antelación mínima (vale para reservar y para cambiar una cita), días hacia adelante y horas del recordatorio. |
+| Ajustes | Panel → **Ajustes** | Enlace del negocio, tipo, cada cuántos minutos hay turnos, antelación mínima (vale para reservar y para cambiar una cita), días hacia adelante y horas del recordatorio. Cada regla tiene un botón **«?»** que explica qué hace, con un ejemplo. También el **color** de la página de reservas, que pinta los botones y la tarjeta del nombre y el horario. |
 | Imagen | Ajustes y **Galería** | Logo, portada y fotos de trabajos. |
+| Reseñas | Panel → **Reseñas** | Ver las calificaciones de sus clientes y **ocultar** las que no quiera mostrar (puede volver a mostrarlas). |
 
 ### 1.3 Compartir el enlace
 En **Ajustes** está «Tu enlace de reservas» (`/b/nombre-del-negocio`): se copia (o se comparte desde el celular) y se pone en la bio de Instagram, el estado de WhatsApp o Google.
@@ -49,10 +50,11 @@ En **Ajustes** está «Tu enlace de reservas» (`/b/nombre-del-negocio`): se cop
 
 ### 1.5 Pagar el plan
 1. Durante la prueba, arriba del panel aparece **«Prueba gratis: te quedan N días»**.
-2. En **Mi plan** elige plan (Básico, Equipo o Pro), meses (1, 3, 6 o 12, con descuento) y, si tiene, un **código de descuento**. Pulsa **«Calcular total»** y luego **«Pagar»**.
+2. En **Mi plan** elige el plan: **Individual** (1 profesional), **Básico** (2 a 6), **Equipo** (2 a 15) o **Pro** (2 a 20). En el plan elegido indica **cuántos profesionales** paga: cada plan incluye 2 y cada profesional adicional suma un valor fijo al mes. Luego elige los meses (1, 3, 6 o 12, con descuento) y, si tiene, un **código de descuento**. El total se actualiza al momento; pulse **«Pagar»**.
 3. Paga en **Wompi** (tarjeta, PSE, Nequi o Bancolombia). Al aprobarse, el plan se activa solo y vuelve a «Resultado del pago».
-4. Si cambia de plan teniendo días pagados, esos días se **convierten por valor** al plan nuevo.
-5. Si la prueba o el plan vencen sin pago: el panel lo avisa en rojo y la página de reservas **deja de aceptar citas nuevas**. Las citas ya hechas se mantienen y no se borra nada.
+4. Si cambia de plan o de cantidad de profesionales teniendo días pagados, esos días se **convierten por valor** a lo nuevo.
+5. Solo puede tener activos tantos profesionales como pagó; para añadir más, aumente la cantidad en **Mi plan**. No se puede pagar por menos profesionales de los que tiene activos: los planes que no alcanzan aparecen deshabilitados; para elegir menos, primero desactive profesionales en **Equipo**.
+6. Si la prueba o el plan vencen sin pago: el panel lo avisa en rojo y la página de reservas **deja de aceptar citas nuevas**. Las citas ya hechas se mantienen y no se borra nada.
 
 > Mientras no haya llaves de Wompi, en el computador de desarrollo aparece un **pago simulado** (aprobar o rechazar). En producción no existe.
 
@@ -72,7 +74,7 @@ En **Ajustes** está «Tu enlace de reservas» (`/b/nombre-del-negocio`): se cop
 
 ### 3.1 Reservar
 1. Abre el enlace del negocio (`/b/nombre-del-negocio`).
-2. Elige **servicio** → **profesional** (o «el primero libre») → **día** → **hora**.
+2. Elige **servicio** (puede filtrar por categoría y, con 6 o más servicios, buscar por nombre) → **profesional** (o «el primero libre») → **día** → **hora**.
 3. Escribe nombre, WhatsApp, correo (opcional) y una nota (opcional); acepta el aviso de privacidad y pulsa **«Confirmar»**.
 4. Ve **«¡Listo!»** con su cita y un enlace propio (`/cita/…`) para guardarla.
 
@@ -88,7 +90,10 @@ Si la hora se ocupó mientras reservaba, la app le avisa y le muestra las horas 
 3. Confirma; la hora anterior queda libre y al profesional le llega el aviso.
 4. Puede hacerlo **hasta 2 veces** por cita y con la antelación que defina el negocio.
 
-### 3.4 Cancelar
+### 3.4 Calificar la visita
+Entre 1 hora y 3 días después de una cita atendida, el cliente recibe por correo y WhatsApp un enlace (`/resena/…`) para calificar con 1 a 5 estrellas y un comentario opcional. Puede hacerlo una sola vez, hasta 30 días después de la cita. La reseña aparece en la página de reservas del negocio con su nombre de pila y la inicial del apellido. Si el cliente se dio de baja de los recordatorios, no se le envía el enlace.
+
+### 3.5 Cancelar
 Pulsa **«Cancelar cita»** y confirma. La hora vuelve a estar disponible.
 
 > El enlace de la cita **caduca cuando la cita termina**: desde entonces ya no muestra datos.
@@ -103,7 +108,7 @@ En **/admin**:
 | Acción | Para qué |
 |---|---|
 | Ver negocios | Estado de cada uno (en prueba, activo, vencido), plan, profesionales activos, fechas. Avisa si un negocio tiene más profesionales de los que paga. |
-| **Registrar pago** | Para pagos por fuera de Wompi (Nequi, transferencia): elige plan y meses; se suman al periodo vigente. |
+| **Registrar pago** | Para pagos por fuera de Wompi (Nequi, transferencia): elige plan, **profesionales pagados** (dentro del rango del plan y nunca menos que los activos) y meses; se suman al periodo vigente. |
 | **+7 días de prueba** | Alargar una prueba. |
 | **Pausar** | Detener un negocio (deja de recibir reservas nuevas). |
 | **Códigos de descuento** | Crear (porcentaje, usos máximos, vencimiento) y activar o desactivar. Cada negocio puede usar cada código una vez. |
@@ -118,6 +123,6 @@ En **/admin**:
 | Estado | Cuándo | Página de reservas | Límite de profesionales |
 |---|---|---|---|
 | **En prueba** | 14 días desde el registro | Acepta reservas | Sin límite |
-| **Activo** | Pagado hasta una fecha | Acepta reservas | Según el plan (1 / 5 / sin límite) |
+| **Activo** | Pagado hasta una fecha | Acepta reservas | Los profesionales pagados (Individual 1; Básico, Equipo y Pro según lo elegido) |
 | **Vencido** | Sin prueba ni pago vigente | **No** acepta reservas nuevas | Según el último plan |
 | **Demo** | El negocio de ejemplo `/b/demo` | Siempre acepta | Sin límite |

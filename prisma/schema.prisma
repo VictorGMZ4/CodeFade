@@ -68,6 +68,7 @@ enum BusinessType {
 }
 
 enum Plan {
+  INDIVIDUAL
   BASICO
   EQUIPO
   PRO
@@ -77,7 +78,9 @@ model Shop {
   // Identifica el negocio de demostración.
   isDemo            Boolean        @default(false)
   // Plan contratado (límite de profesionales). Ver src/lib/billing.ts.
-  plan              Plan           @default(BASICO)
+  plan              Plan           @default(INDIVIDUAL)
+  // Profesionales pagados con el plan; null = el máximo del plan (cortesía o pagos anteriores).
+  barberSeats       Int?
   // Fin de la prueba gratis; se fija al registrarse.
   trialEndsAt       DateTime?
   // Hasta cuándo está pagado. Lo registra el administrador al recibir el pago.
@@ -121,6 +124,7 @@ model Shop {
   barbers           Barber[]
   services          Service[]
   customers         Customer[]
+  reviews           Review[]
   appointments      Appointment[]
   notifications     Notification[]
 }
@@ -189,6 +193,8 @@ model TimeOff {
 }
 
 model Service {
+  // Categoría opcional para filtrar los servicios al reservar.
+  category     String?
   returnAfterDays Int?
   id           String        @id @default(cuid())
   shopId       String
@@ -258,6 +264,9 @@ model Appointment {
   manageToken     String            @unique
   reminderSentAt  DateTime?
   returnReminderSentAt DateTime?
+  reviewRequestedAt DateTime?
+  reviewToken       String?          @unique
+  review            Review?
   rescheduleCount Int               @default(0)
   notifications   Notification[]
   createdAt       DateTime          @default(now())
@@ -272,8 +281,24 @@ model Appointment {
   @@index([barberId, startsAt])
   @@index([status, reminderSentAt, startsAt])
   @@index([returnReminderSentAt, startsAt])
+  @@index([reviewRequestedAt, endsAt])
   @@index([serviceId])
   @@index([customerId])
+}
+
+model Review {
+  id            String      @id @default(cuid())
+  shopId        String
+  appointmentId String      @unique
+  customerName  String
+  rating        Int
+  comment       String?     @db.VarChar(500)
+  hiddenAt      DateTime?
+  createdAt     DateTime    @default(now())
+  shop          Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, createdAt])
 }
 
 enum NotificationType {
@@ -343,6 +368,8 @@ model Payment {
   reference      String        @unique
   plan           Plan
   months         Int
+  // Profesionales contratados en este pago; null en los pagos anteriores al cambio.
+  barbers        Int?
   // Total cobrado, en centavos (COP).
   amountCents    Int
   discountCodeId String?

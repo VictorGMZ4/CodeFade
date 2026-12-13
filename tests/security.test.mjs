@@ -19,6 +19,7 @@ const sentry = load("src/lib/sentry-options.ts");
 test("Los enlaces privados nunca salen hacia Sentry", () => {
   assert.equal(sentry.scrubUrl("https://app.test/cita/AbC_123-xyz?nueva=1"), "https://app.test/cita/[token]?nueva=1");
   assert.equal(sentry.scrubUrl("/baja/AbC_123-xyz"), "/baja/[token]");
+  assert.equal(sentry.scrubUrl("/resena/AbC_123-xyz"), "/resena/[token]");
   assert.equal(sentry.scrubUrl("/cita/tok123/reprogramar"), "/cita/[token]/reprogramar");
   assert.equal(sentry.scrubUrl("GET /restablecer/secreto"), "GET /restablecer/[token]");
   assert.equal(sentry.scrubUrl("/panel/clientes"), "/panel/clientes");

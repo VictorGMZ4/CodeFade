@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { renewPaidUntil } from "@/lib/billing";
+import { paidBarbers, renewPaidUntil } from "@/lib/billing";
 import { db } from "@/lib/db";
 import { integritySignature } from "@/lib/wompi-signature";
 
@@ -85,8 +85,13 @@ export async function applyTransaction(tx: WompiTransaction, options: { codeAlre
       if (count === 0) return "ALREADY";
       // Bloquea el negocio hasta terminar: dos pagos a la vez no se pisan los meses.
       await t.$queryRaw`SELECT "id" FROM "Shop" WHERE "id" = ${payment.shopId} FOR UPDATE`;
-      const shop = await t.shop.findUniqueOrThrow({ where: { id: payment.shopId }, select: { paidUntil: true, plan: true } });
-      await t.shop.update({ where: { id: payment.shopId }, data: { plan: payment.plan, paidUntil: renewPaidUntil(shop, payment.plan, payment.months) } });
+      const shop = await t.shop.findUniqueOrThrow({ where: { id: payment.shopId }, select: { paidUntil: true, plan: true, barberSeats: true } });
+      // Los pagos anteriores al cambio no traen cantidad: cuentan como el máximo del plan.
+      const barbers = paidBarbers({ plan: payment.plan, barberSeats: payment.barbers });
+      await t.shop.update({
+        where: { id: payment.shopId },
+        data: { plan: payment.plan, barberSeats: payment.barbers, paidUntil: renewPaidUntil(shop, payment.plan, payment.months, new Date(), barbers) },
+      });
       if (payment.discountCodeId && !options.codeAlreadyCounted) await t.discountCode.update({ where: { id: payment.discountCodeId }, data: { uses: { increment: 1 } } });
       return "APPLIED";
     }

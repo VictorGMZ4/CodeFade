@@ -15,6 +15,7 @@ PURE["@/lib/diagnosis-email"] = "src/lib/diagnosis-email.ts";
 PURE["@/lib/cron-auth"] = "src/lib/cron-auth.ts";
 PURE["@/lib/day-summary"] = "src/lib/day-summary.ts";
 PURE["@/lib/colors"] = "src/lib/colors.ts";
+PURE["@/lib/search-text"] = "src/lib/search-text.ts";
 
 function loadPure(file, base) {
   if (!loaded.has(file)) {

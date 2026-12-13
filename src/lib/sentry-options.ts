@@ -1,9 +1,9 @@
 // Opciones comunes de Sentry (servidor y navegador). Sin dependencias para
 // poder probarlas. Prioridad: no enviar datos personales ni enlaces privados.
 
-// Las direcciones de cita, baja y restablecimiento de contraseña llevan un token que
+// Las direcciones de cita, baja, reseña y restablecimiento de contraseña llevan un token que
 // da acceso: nunca deben salir de la app.
-const PRIVATE_PATHS = [/(\/(?:cita|baja)\/)[^/?#\s"']+/g, /(\/restablecer\/)[^/?#\s"']+/g];
+const PRIVATE_PATHS = [/(\/(?:cita|baja|resena)\/)[^/?#\s"']+/g, /(\/restablecer\/)[^/?#\s"']+/g];
 const EMAIL = /[\w.+-]+@[\w-]+(\.[\w-]+)+/g;
 // Números de 7 o más cifras (teléfonos), con espacios, guiones o prefijo +.
 const PHONE = /\+?\d[\d\s-]{5,}\d/g;

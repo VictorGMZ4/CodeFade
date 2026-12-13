@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { isCronAuthorized } from "@/lib/cron-auth";
 import { sendReturnReminders } from "@/lib/return-reminders";
+import { sendReviewRequests } from "@/lib/review-requests";
 import { sendReminder } from "@/lib/notify";
 import { Prisma } from "@/generated/prisma/client";
 
@@ -79,6 +80,10 @@ export async function GET(request: Request) {
     returnReminders = { error: "No se pudieron enviar los recordatorios para volver" };
   }
 
+  const reviewRequests = await sendReviewRequests(now, appUrl).catch(() => ({
+    sent: 0, failed: 1, error: "No se pudieron procesar las solicitudes de reseña",
+  }));
+
   // La limpieza va aparte: si falla, los recordatorios ya se enviaron.
   let cleaned: Record<string, number> | { error: string };
   try {
@@ -88,8 +93,8 @@ export async function GET(request: Request) {
     cleaned = { error: "No se pudo limpiar" };
   }
 
-  const summary = { checked: candidates.length, due: candidates.length, sent, failures, returnReminders, cleaned };
-  const ok = failures.length === 0 && !("error" in returnReminders) && returnReminders.failures.length === 0 && !("error" in cleaned);
+  const summary = { checked: candidates.length, due: candidates.length, sent, failures, returnReminders, reviewRequests, cleaned };
+  const ok = failures.length === 0 && reviewRequests.failed === 0 && !("error" in returnReminders) && returnReminders.failures.length === 0 && !("error" in cleaned);
   try {
     // Lo ve el administrador en «Estado de los envíos».
     await db.cronRun.create({ data: { job: "reminders", startedAt: now, ok, summary: JSON.parse(JSON.stringify(summary)) } });

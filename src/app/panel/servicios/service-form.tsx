@@ -5,7 +5,7 @@ import { saveService } from "@/app/actions/panel";
 import { Button, Field, Notice, inputClass } from "@/components/ui";
 import { ColorPicker } from "@/components/color-picker";
 
-type Service = { id: string; name: string; durationMin: number; priceCents: number; returnAfterDays: number | null; color: string | null };
+type Service = { id: string; name: string; category: string | null; durationMin: number; priceCents: number; returnAfterDays: number | null; color: string | null };
 
 export function ServiceForm({ service, currency, blocked }: { service?: Service; currency: string; blocked: string | null }) {
   const [state, action, pending] = useActionState(saveService, undefined);
@@ -34,6 +34,10 @@ export function ServiceForm({ service, currency, blocked }: { service?: Service;
           className={inputClass}
           aria-invalid={!!e.name}
         />
+      </Field>
+      <Field label="Categoría" error={e.category}>
+        <input type="text" name="category" list="service-categories" defaultValue={service?.category ?? ""}
+          placeholder="Opcional" className={inputClass} aria-invalid={!!e.category} />
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Duración (min)" error={e.durationMin}>

@@ -6,7 +6,7 @@ import * as z from "zod";
 import { deleteShopAsAdmin } from "@/lib/account-deletion";
 import { logAdminAction, type AdminAction } from "@/lib/admin-audit";
 import { requireAdmin } from "@/lib/auth";
-import { billingVersion, PLAN_IDS, renewPaidUntil } from "@/lib/billing";
+import { barberOptions, billingVersion, checkoutBarberError, PLAN_IDS, renewPaidUntil } from "@/lib/billing";
 import { db } from "@/lib/db";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -17,7 +17,10 @@ const EXTRA_TRIAL_DAYS = 7;
 const Base = { shopId: z.string().min(1).max(64), version: z.string().max(80) };
 const BillingSchema = z.discriminatedUnion("op", [
   // Registrar un pago: fija el plan y suma los meses pagados.
-  z.object({ op: z.literal("activate"), ...Base, plan: z.enum(PLAN_IDS), months: z.coerce.number().int().refine((m) => [1, 3, 6, 12].includes(m)) }),
+  z.object({
+    op: z.literal("activate"), ...Base, plan: z.enum(PLAN_IDS), months: z.coerce.number().int().refine((m) => [1, 3, 6, 12].includes(m)),
+    barbers: z.coerce.number().int(),
+  }).refine((v) => barberOptions(v.plan).includes(v.barbers), { path: ["barbers"] }),
   z.object({ op: z.literal("extendTrial"), ...Base }),
   // Pausar: termina la prueba, el periodo pagado y la exención desde ya.
   z.object({ op: z.literal("pause"), ...Base }),
@@ -38,18 +41,23 @@ export async function updateShopBilling(formData: FormData) {
   const input = parsed.data;
   const shop = await db.shop.findUnique({
     where: { id: input.shopId },
-    select: { name: true, paidUntil: true, trialEndsAt: true, plan: true, isDemo: true, billingExemptAt: true },
+    select: { name: true, paidUntil: true, trialEndsAt: true, plan: true, isDemo: true, billingExemptAt: true, barberSeats: true },
   });
   // El negocio demo no tiene cobro; y si el estado cambió desde que se abrió la página, no se repite.
   if (!shop || shop.isDemo || billingVersion(shop) !== input.version) return;
+  // Igual que en «Mi plan»: no se registra un pago por menos profesionales de los activos.
+  if (input.op === "activate") {
+    const activeBarbers = await db.barber.count({ where: { shopId: input.shopId, active: true } });
+    if (checkoutBarberError(input.plan, input.barbers, activeBarbers)) return;
+  }
   const now = new Date();
 
   // La condición repite el estado leído: dos peticiones simultáneas no suman dos veces.
-  const where = { id: input.shopId, plan: shop.plan, paidUntil: shop.paidUntil, trialEndsAt: shop.trialEndsAt, billingExemptAt: shop.billingExemptAt };
+  const where = { id: input.shopId, plan: shop.plan, paidUntil: shop.paidUntil, trialEndsAt: shop.trialEndsAt, billingExemptAt: shop.billingExemptAt, barberSeats: shop.barberSeats };
   const data = (() => {
     switch (input.op) {
       case "activate":
-        return { plan: input.plan, paidUntil: renewPaidUntil(shop, input.plan, input.months, now) };
+        return { plan: input.plan, barberSeats: input.barbers, paidUntil: renewPaidUntil(shop, input.plan, input.months, now, input.barbers) };
       case "extendTrial": {
         const base = shop.trialEndsAt && shop.trialEndsAt > now ? shop.trialEndsAt : now;
         return { trialEndsAt: new Date(base.getTime() + EXTRA_TRIAL_DAYS * DAY_MS) };
@@ -57,7 +65,7 @@ export async function updateShopBilling(formData: FormData) {
       case "pause":
         return { paidUntil: null, trialEndsAt: now, billingExemptAt: null, billingExemptNote: null };
       case "exempt":
-        return { plan: input.plan, billingExemptAt: shop.billingExemptAt ?? now, billingExemptNote: input.note };
+        return { plan: input.plan, barberSeats: null, billingExemptAt: shop.billingExemptAt ?? now, billingExemptNote: input.note };
       case "unexempt":
         return { billingExemptAt: null, billingExemptNote: null };
     }
@@ -67,6 +75,7 @@ export async function updateShopBilling(formData: FormData) {
     const details = {
       ...("plan" in input ? { plan: input.plan } : {}),
       ...("months" in input ? { months: input.months } : {}),
+      ...("barbers" in input ? { barbers: input.barbers } : {}),
       ...("note" in input ? { note: input.note } : {}),
     };
     await logAdminAction({ adminEmail: admin.email, action: OP_ACTION[input.op], shopId: input.shopId, shopName: shop.name, details });

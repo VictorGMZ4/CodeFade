@@ -14,6 +14,7 @@ const LINKS = [
   { href: "/panel/servicios", label: "Servicios", icon: "scissors" },
   { href: "/panel/ajustes", label: "Ajustes", icon: "gear" },
   { href: "/panel/galeria", label: "Galería", icon: "image" },
+  { href: "/panel/resenas", label: "Reseñas", icon: "chat" },
   { href: "/panel/plan", label: "Mi plan", icon: "card" },
 ] as const;
 
@@ -79,7 +80,7 @@ function NavLinks({ variant, pathname, role, barberId }: Variant & { pathname: s
           </Link>
         </li>
       ))}
-      {role === "OWNER" && <li className="relative"><MoreMenu key={pathname} active={isActive("/panel/servicios") || isActive("/panel/ajustes") || isActive("/panel/galeria") || isActive("/panel/plan")} pathname={pathname} /></li>}
+      {role === "OWNER" && <li className="relative"><MoreMenu key={pathname} active={LINKS.slice(4).some(link => isActive(link.href))} pathname={pathname} /></li>}
     </ul>
   );
 }

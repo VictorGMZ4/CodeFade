@@ -19,7 +19,7 @@ const signature = load("src/lib/wompi-signature.ts");
 const sha = (text) => createHash("sha256").update(text).digest("hex");
 
 test("El total aplica el descuento por meses y luego el del código, en pesos enteros", () => {
-  assert.deepEqual({ ...quote("BASICO", 1) }, { subtotal: 29900, volumePercent: 0, volumeDiscount: 0, codePercent: 0, codeDiscount: 0, total: 29900 });
+  assert.deepEqual({ ...quote("INDIVIDUAL", 1) }, { subtotal: 29900, volumePercent: 0, volumeDiscount: 0, codePercent: 0, codeDiscount: 0, total: 29900 });
   const year = quote("EQUIPO", 12, 20);
   assert.equal(year.subtotal, 718800);
   assert.equal(year.volumeDiscount, 107820); // 15 %
@@ -129,17 +129,17 @@ test("Cambiar de plan con tiempo pagado convierte los días por valor", () => {
   const { renewPaidUntil, convertRemaining } = require("@/lib/billing");
   const now = new Date("2026-11-12T12:00:00Z");
   const day = 86400000;
-  const basic = { plan: "BASICO", paidUntil: new Date(now.getTime() + 300 * day) };
-  // 300 días de Básico (29.900) valen ~89,8 días de Pro (99.900).
+  const basic = { plan: "INDIVIDUAL", paidUntil: new Date(now.getTime() + 300 * day) };
+  // 300 días de Individual (29.900) valen ~99,8 días de Pro con 2 profesionales (89.900).
   const { convertedMs } = convertRemaining(basic, "PRO", now);
-  assert.ok(Math.abs(convertedMs / day - 300 * 29900 / 99900) < 0.01);
+  assert.ok(Math.abs(convertedMs / day - 300 * 29900 / 89900) < 0.01);
   const proUntil = renewPaidUntil(basic, "PRO", 1, now);
   const proDays = (proUntil.getTime() - now.getTime()) / day;
-  // ~89,8 días convertidos + 1 mes (28 a 31 días según el mes).
-  assert.ok(proDays > 117 && proDays < 121, `días de Pro: ${proDays}`);
+  // ~99,8 días convertidos + 1 mes (28 a 31 días según el mes).
+  assert.ok(proDays > 127 && proDays < 131, `días de Pro: ${proDays}`);
   // Mismo plan: se suma tal cual.
-  const same = renewPaidUntil(basic, "BASICO", 1, now);
+  const same = renewPaidUntil(basic, "INDIVIDUAL", 1, now);
   assert.ok((same.getTime() - now.getTime()) / day >= 330);
   // Sin tiempo vigente: desde hoy.
-  assert.equal(renewPaidUntil({ plan: "PRO", paidUntil: null }, "BASICO", 1, now).toISOString(), "2026-12-12T12:00:00.000Z");
+  assert.equal(renewPaidUntil({ plan: "PRO", paidUntil: null }, "INDIVIDUAL", 1, now).toISOString(), "2026-12-12T12:00:00.000Z");
 });

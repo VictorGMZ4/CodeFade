@@ -59,12 +59,22 @@ export function toneVars(id: string): Record<string, string> {
   return { "--tone-a": c.hover, "--tone-b": c.base, "--tone-ink": INK, "--tone-soft": c.soft, "--tone-deep": c.deep };
 }
 
+/** Mezcla dos colores #rrggbb: `weight` es la parte de `a` (0 a 1). */
+function mixHex(a: string, b: string, weight: number): string {
+  const channel = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
+  return "#" + [1, 3, 5]
+    .map((i) => Math.round(channel(a, i) * weight + channel(b, i) * (1 - weight)).toString(16).padStart(2, "0"))
+    .join("");
+}
+
 /** Variables CSS que pintan la página de reservas con el color del negocio. */
 export function brandVars(id: string | null | undefined): Record<string, string> {
   const c = paletteColor(id);
   return {
     "--brand": c.base, "--brand-hover": c.hover, "--brand-ink": INK,
     "--accent": c.soft, "--accent-ink": c.deep, "--accent-soft": c.tint, "--accent-line": c.deep,
+    // Fondo de la tarjeta oscura (nombre y horario): el tono profundo con azul noche.
+    "--night": mixHex(c.deep, INK, 0.5),
   };
 }
 

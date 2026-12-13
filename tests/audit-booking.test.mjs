@@ -177,6 +177,7 @@ test("Cron continúa tras excepción de envío y revierte la marca", async () =>
   } };
   let calls = 0;
   const api = load("src/app/api/cron/reminders/route.ts", {
+    "@/lib/review-requests": { sendReviewRequests: async () => ({ sent: 0, failed: 0 }) },
     "@/lib/return-reminders": { sendReturnReminders: async () => ({ sent: 0, failures: [] }) },
     "@/lib/db": { db }, "@/generated/prisma/client": { Prisma: { sql: runtime.sqltag } },
     "@/lib/notify": { sendReminder: async () => { if (++calls === 1) throw new Error("red caída"); return [{ ok: true }]; } },
@@ -243,6 +244,7 @@ test("El cron contiene también fallos al reclamar o liberar una cita", async ()
     let calls = 0;
     const rows = ["a", "b"].map(id => ({ id, shop: {}, customer: {}, service: {}, barber: {} }));
     const api = load("src/app/api/cron/reminders/route.ts", {
+      "@/lib/review-requests": { sendReviewRequests: async () => ({ sent: 0, failed: 0 }) },
       "@/lib/return-reminders": { sendReturnReminders: async () => ({ sent: 0, failures: [] }) },
       "@/generated/prisma/client": { Prisma: { sql: runtime.sqltag } },
       "@/lib/db": { db: { $queryRaw: async () => rows, appointment: {

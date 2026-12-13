@@ -5,11 +5,11 @@ import { MONTH_OPTIONS, planPrice, type PlanId } from "@/lib/billing";
 
 const cop = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
 
-export function PlanPriceSet({ plan }: { plan: PlanId }) {
+export function PlanPriceSet({ plan, barbers }: { plan: PlanId; barbers?: number }) {
   return (
     <div className="mp-price" aria-live="polite">
       {MONTH_OPTIONS.map((months) => {
-        const price = planPrice(plan, months);
+        const price = planPrice(plan, months, barbers);
         return (
           <div key={months} data-for={months}>
             <p className="mp-price-main">

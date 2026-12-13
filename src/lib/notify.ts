@@ -72,7 +72,7 @@ export async function sendBarberNotice(data: BarberNoticeData): Promise<void> {
 }
 
 type ClientMessage = {
-  label: "recordatorio" | "cambio" | "volver";
+  label: "recordatorio" | "cambio" | "volver" | "reseña";
   template: string;
   parameters: string[];
   text: string;
@@ -154,6 +154,17 @@ export function sendReturnReminder(data: ReturnReminderData): Promise<ChannelRes
   }));
 }
 
+export function sendReviewRequest(data: Pick<ReminderData, "customerName" | "customerPhone" | "customerEmail" | "shopName"> & { reviewUrl: string }) {
+  return sendClientMessage(data, () => ({
+    label: "reseña",
+    template: process.env.WHATSAPP_TEMPLATE_REVIEW ?? "pedir_resena",
+    parameters: [data.customerName, data.shopName, data.reviewUrl],
+    text: `Califica tu visita a ${data.shopName}: ${data.reviewUrl}`,
+    subject: `¿Cómo fue tu visita a ${data.shopName}?`,
+    html: `<p>Hola ${escapeHtml(data.customerName)},</p><p>¿Cómo fue tu visita a ${escapeHtml(data.shopName)}?</p><p><a href="${escapeHtml(data.reviewUrl)}">Califica tu visita</a></p>`,
+  }));
+}
+
 async function sendClientMessage(data: Pick<ReminderData, "customerPhone" | "customerEmail">, build: () => ClientMessage): Promise<ChannelResult[]> {
   const results: ChannelResult[] = [];
   if (!data.customerPhone && !data.customerEmail) return results;
@@ -172,7 +183,7 @@ async function sendWhatsApp(phone: string, message: ClientMessage): Promise<Chan
       missing(`${message.label}:whatsapp`);
       return { channel: "whatsapp", ok: false, detail: "WhatsApp sin configurar" };
     }
-    console.info(`[${message.label}:whatsapp] ${phone}: ${message.text}`);
+    if (message.label !== "reseña") console.info(`[${message.label}:whatsapp] ${phone}: ${message.text}`);
     return { channel: "whatsapp", ok: true, detail: "consola" };
   }
 
@@ -214,7 +225,7 @@ async function sendEmail(email: string, message: ClientMessage): Promise<Channel
       missing(`${message.label}:email`);
       return { channel: "email", ok: false, detail: "Correo sin configurar" };
     }
-    console.info(`[${message.label}:email] ${email}: ${message.subject}`);
+    if (message.label !== "reseña") console.info(`[${message.label}:email] ${email}: ${message.subject}`);
     return { channel: "email", ok: true, detail: "consola" };
   }
 

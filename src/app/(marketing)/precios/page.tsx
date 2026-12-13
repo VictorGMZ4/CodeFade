@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MONTH_OPTIONS, PLAN_IDS, PLANS, TRIAL_DAYS, VOLUME_DISCOUNT } from "@/lib/billing";
+import { MONTH_OPTIONS, PLAN_IDS, PLANS, TRIAL_DAYS, VOLUME_DISCOUNT, type PlanId } from "@/lib/billing";
 import { MarketingIcon } from "../../_marketing/icons";
 import { MonthsScope } from "../../_marketing/month-picker";
 import { COMPARISON_ROWS } from "../../_marketing/plan-comparison";
 import { PLAN_CONTENT } from "../../_marketing/plan-content";
-import { PlanPriceSet } from "../../_marketing/plan-price";
+import { PlanSeatsPrice } from "../../_marketing/plan-seats-price";
 import { PageFaq, Points, StartCta } from "../../_marketing/sections";
 
 export const metadata: Metadata = {
@@ -17,7 +17,7 @@ const FAQ: [string, string][] = [
   ["¿Necesito instalar algo?", "Puede usar AppTuServicio desde el navegador de su celular o computador."],
   ["¿Mis clientes deben crear una cuenta?", "No. Reservan con su nombre y su WhatsApp."],
   ["¿Qué pasa si dos clientes eligen la misma hora?", "Al confirmar se verifica la disponibilidad. Solo uno puede reservar esa hora con el mismo profesional."],
-  ["¿Puedo tener varios profesionales?", "Sí. En Equipo y Pro, cada profesional tiene su horario y su agenda."],
+  ["¿Puedo tener varios profesionales?", "Sí. En Básico (hasta 6), Equipo (hasta 15) y Pro (hasta 20), cada profesional tiene su horario y su agenda. Usted elige cuántos paga: cada plan incluye 2 y cada profesional adicional suma un valor fijo al mes."],
   ["¿Cómo llegan los recordatorios?", "Por WhatsApp y, si el cliente dejó su correo, también por email. Usted elige con cuánta anticipación se envían."],
   ["¿Puedo descargar o borrar mis datos?", "Sí. En Ajustes puede descargar archivos que se abren en Excel. Para eliminar su cuenta y todos los datos del negocio, confirme con su contraseña."],
   [`¿Qué pasa cuando terminan los ${TRIAL_DAYS} días gratis?`, "Su página deja de recibir reservas nuevas hasta que active un plan. Las citas ya hechas se respetan y no se borra nada de su negocio."],
@@ -28,7 +28,10 @@ const FAQ: [string, string][] = [
   ["¿Necesito tarjeta para la prueba gratis?", "No. Cree su negocio con su correo y empiece a recibir reservas al momento."],
 ];
 
-const teamText = (max: number | null) => (max === null ? "Profesionales sin límite" : max === 1 ? "1 profesional" : `Hasta ${max} profesionales`);
+const teamText = (id: PlanId) => {
+  const { minBarbers, maxBarbers } = PLANS[id];
+  return minBarbers === maxBarbers ? (maxBarbers === 1 ? "1 profesional" : `${maxBarbers} profesionales`) : `De ${minBarbers} a ${maxBarbers} profesionales`;
+};
 
 export default function PricingPage() {
   return (
@@ -49,8 +52,7 @@ export default function PricingPage() {
                   {featured && <span className="lp-plan-badge">El más elegido</span>}
                   <h2 className="lp-card-title">{plan.name}</h2>
                   <p className="lp-plan-audience">{content.audience}</p>
-                  <PlanPriceSet plan={id} />
-                  <p className="lp-plan-team">{teamText(plan.maxBarbers)}</p>
+                  <PlanSeatsPrice plan={id} />
                   <Link href="/registro" className={featured ? "lp-pill lp-pill-volt" : "lp-pill lp-pill-outline"}>Empezar gratis</Link>
                   {content.base && <p className="lp-plan-base">{content.base}</p>}
                   <Points items={content.includes} />
@@ -83,7 +85,7 @@ export default function PricingPage() {
             <tbody>
               <tr>
                 <th scope="row">Profesionales</th>
-                {PLAN_IDS.map(id => <td key={id}>{teamText(PLANS[id].maxBarbers)}</td>)}
+                {PLAN_IDS.map(id => <td key={id}>{teamText(id)}</td>)}
               </tr>
               {COMPARISON_ROWS.map(row => (
                 <tr key={`${"feature" in row ? row.feature : "base"}-${row.label}`}>

@@ -45,6 +45,27 @@ test("El cambio usa ocho parámetros de WhatsApp y escapa los datos del correo",
   }
 });
 
+test("La invitación usa cliente, negocio y enlace, escapa el correo y mantiene los datos fuera de la consola", async () => {
+  const data = { ...rescheduled, reviewUrl: "https://app.test/resena/privado" };
+  const bodies = [], logs = [];
+  const globals = {
+    process: { env: { WHATSAPP_TOKEN: "t", WHATSAPP_PHONE_NUMBER_ID: "p", RESEND_API_KEY: "r" } },
+    fetch: async (_, request) => { bodies.push(JSON.parse(request.body)); return { ok: true }; },
+    console: { info: message => logs.push(message) },
+  };
+  const api = load("src/lib/notify.ts", { "server-only": {}, "@/lib/time": time }, globals);
+  await api.sendReviewRequest(data);
+  const [wa, email] = bodies;
+  assert.equal(wa.template.name, "pedir_resena");
+  assert.deepEqual(wa.template.components[0].parameters.map(p => p.text), [data.customerName, data.shopName, data.reviewUrl]);
+  assert.equal(email.to, data.customerEmail);
+  assert.ok(email.html.includes("&#60;Ana&#62;"));
+  assert.ok(email.html.includes(data.reviewUrl));
+  globals.process.env = {};
+  await api.sendReviewRequest(data);
+  assert.deepEqual(logs, []);
+});
+
 test("Volver usa los cinco parámetros, el asunto y los enlaces escapados", async () => {
   const data = { ...rescheduled, bookingUrl: 'https://app.test/b/a?x="1"', optOutUrl: 'https://app.test/baja/a?x=1&y=2' };
   const bodies = [], logs = [];
@@ -286,6 +307,7 @@ test("El cron solo consulta y reclama citas ONLINE", async () => {
   let claim;
   let sent = 0;
   const api = load("src/app/api/cron/reminders/route.ts", {
+    "@/lib/review-requests": { sendReviewRequests: async () => ({ sent: 0, failed: 0 }) },
     "@/lib/return-reminders": { sendReturnReminders: async () => ({ sent: 0, failures: [] }) },
     "@/generated/prisma/client": { Prisma: { sql: require("@prisma/client/runtime/client").sqltag } },
     "@/lib/db": { db: { $queryRaw: async q => { query = q; return [{ id: "online" }]; }, appointment: {

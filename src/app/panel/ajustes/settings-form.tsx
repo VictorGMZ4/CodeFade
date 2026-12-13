@@ -93,6 +93,7 @@ export function SettingsForm({ shop, base, brandColor }: { shop: Shop; base: str
           presets={[5, 10, 15, 20, 30, 60].map((n) => ({ value: n, label: `${n} minutos` }))}
           units={[{ label: "minutos", factor: 1 }]}
           limits="Entre 5 y 120 minutos."
+          info="Cada cuántos minutos se ofrece una hora para reservar. Con 20 minutos, sus clientes ven 9:00, 9:20, 9:40… No cambia la duración de los servicios."
           error={e.slotMinutes}
         />
         <RuleField
@@ -113,6 +114,7 @@ export function SettingsForm({ shop, base, brandColor }: { shop: Shop; base: str
             { label: "días", factor: 1440 },
           ]}
           limits="Entre 0 minutos y 7 días."
+          info="Cuánto tiempo antes de la cita, como mínimo, se puede reservar. Con 1 hora, si son las 10:00, el primer turno disponible es a las 11:00. Así evita reservas de último momento."
           error={e.leadTimeMinutes}
         />
         <RuleField
@@ -121,6 +123,7 @@ export function SettingsForm({ shop, base, brandColor }: { shop: Shop; base: str
           presets={[3, 7, 10, 14, 15].map((n) => ({ value: n, label: `${n} días adelante` }))}
           units={[{ label: "días", factor: 1 }]}
           limits="Entre 1 y 15 días."
+          info="Hasta cuántos días adelante pueden reservar sus clientes. Con 15 días, hoy pueden elegir cualquier fecha de las próximas dos semanas, y cada día se abre uno nuevo."
           error={e.bookingWindowDays}
         />
         <RuleField
@@ -129,6 +132,7 @@ export function SettingsForm({ shop, base, brandColor }: { shop: Shop; base: str
           presets={[2, 3, 6, 12, 24, 48].map((n) => ({ value: n, label: `${n} horas antes` }))}
           units={[{ label: "horas", factor: 1 }]}
           limits="Entre 1 y 72 horas antes."
+          info="Cuánto antes de la cita le llega al cliente el recordatorio por WhatsApp o correo. Con 24 horas, una cita del jueves a las 3:00 p. m. recibe el aviso el miércoles a las 3:00 p. m."
           error={e.reminderHours}
         />
       </div>

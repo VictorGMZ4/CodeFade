@@ -22,13 +22,14 @@ export const FEATURE_LABELS: Record<PlanFeature, string> = {
 
 /** Qué funciones extra incluye cada plan. Cámbialo aquí. */
 export const PLAN_FEATURES: Record<PlanId, readonly PlanFeature[]> = {
+  INDIVIDUAL: [],
   BASICO: [],
   EQUIPO: ["customerNotes", "gallery", "staffAccess", "staffWhatsApp", "returnReminders", "metrics"],
   PRO: PLAN_FEATURE_IDS,
 };
 
 /** Orden de los planes de menor a mayor precio. */
-const PLAN_ORDER: PlanId[] = ["BASICO", "EQUIPO", "PRO"];
+const PLAN_ORDER: PlanId[] = ["INDIVIDUAL", "BASICO", "EQUIPO", "PRO"];
 
 export type FeatureShop = { plan: PlanId; status: BillingStatus };
 

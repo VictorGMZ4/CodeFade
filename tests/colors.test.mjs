@@ -47,3 +47,16 @@ test("brandVars y toneVars entregan las variables CSS del color", () => {
   assert.equal(tone["--tone-b"], "#ffcc5c");
   assert.equal(tone["--tone-ink"], INK);
 });
+
+test("la tarjeta oscura de la página de reservas toma el color del negocio y su texto se lee", () => {
+  const nights = new Set();
+  for (const c of PALETTE) {
+    const night = brandVars(c.id)["--night"];
+    assert.match(night, /^#[0-9a-f]{6}$/);
+    nights.add(night);
+    assert.ok(contrastRatio(night, "#ffffff") >= 7, `${c.id}: blanco sobre ${night}`);
+    assert.ok(contrastRatio(night, "#b9c8e2") >= 4.5, `${c.id}: texto suave sobre ${night}`);
+    assert.ok(contrastRatio(night, c.base) >= 4.5, `${c.id}: título del horario sobre ${night}`);
+  }
+  assert.equal(nights.size, PALETTE.length);
+});

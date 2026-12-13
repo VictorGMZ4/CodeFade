@@ -9,6 +9,7 @@ import { barberLimitError, billingStatus } from "@/lib/billing";
 import { BUSINESS_TYPES } from "@/lib/business-types";
 import { BOOKING_RULES, type BookingRule } from "@/lib/booking-rules";
 import { isColorId } from "@/lib/colors";
+import { searchText } from "@/lib/search-text";
 import { parsePrice, parseWhatsApp, slugify } from "@/lib/format";
 import { hhmmToMinutes, isValidDay, localToUtc } from "@/lib/time";
 import { featureError, featureShop } from "@/lib/plan-features";
@@ -46,6 +47,9 @@ const ColorSchema = z.string({ error: colorError })
   .optional();
 
 const ServiceSchema = z.object({
+  category: z.string().transform(value => value.trim().replace(/\s+/g, " ").normalize("NFC"))
+    .pipe(z.string().max(30, { error: "Escriba una categoría de hasta 30 caracteres." }))
+    .transform(value => value || null).optional(),
   color: ColorSchema,
   name: z.string().trim().min(2, { error: "Escriba un nombre." }).max(60),
   durationMin: z.coerce.number().int().min(5, { error: "Mínimo 5 minutos." }).max(MAX_SERVICE_MINUTES),
@@ -71,13 +75,26 @@ export async function saveService(_s: FormResult, formData: FormData): Promise<F
 
   const id = formData.get("id");
   const { name, durationMin, returnAfterDays, color } = parsed.data;
-  const data = { name, durationMin, priceCents, ...(returnAfterDays !== undefined && { returnAfterDays }) };
-  if (typeof id === "string" && id) {
-    const { count } = await db.service.updateMany({ where: { id, shopId: shop.id }, data: { ...data, ...(color !== undefined && { color }) } });
-    if (!count) return { error: "Servicio no encontrado." };
-  } else {
-    await db.service.create({ data: { ...data, color: color ?? null, shopId: shop.id } });
-  }
+  const write = async (client: Pick<typeof db, "service">, category: string | null | undefined) => {
+    const data = { name, durationMin, priceCents, category, ...(returnAfterDays !== undefined && { returnAfterDays }) };
+    if (typeof id === "string" && id) {
+      const { count } = await client.service.updateMany({ where: { id, shopId: shop.id }, data: { ...data, ...(color !== undefined && { color }) } });
+      return count > 0;
+    }
+    await client.service.create({ data: { ...data, color: color ?? null, shopId: shop.id } });
+    return true;
+  };
+  const { category } = parsed.data;
+  const saved = category ? await db.$transaction(async tx => {
+    // Dos altas simultáneas en el negocio deben reutilizar la misma escritura.
+    await tx.$queryRaw`SELECT id FROM "Shop" WHERE id = ${shop.id} FOR UPDATE`;
+    const existing = await tx.service.findMany({
+      where: { shopId: shop.id, category: { not: null } }, select: { category: true }, distinct: ["category"],
+    });
+    const key = searchText(category);
+    return write(tx, existing.find(row => row.category && searchText(row.category) === key)?.category ?? category);
+  }) : await write(db, category);
+  if (!saved) return { error: "Servicio no encontrado." };
   revalidatePath("/panel/servicios");
   return { ok: true };
 }

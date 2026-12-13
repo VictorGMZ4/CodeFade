@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import * as z from "zod";
 import { requireShop } from "@/lib/auth";
-import { discountCodeError, MONTH_OPTIONS, PLAN_IDS, quote, type MonthOption } from "@/lib/billing";
+import { barberOptions, checkoutBarberError, discountCodeError, MONTH_OPTIONS, PLAN_IDS, quote, type MonthOption } from "@/lib/billing";
 import { db } from "@/lib/db";
 import { applyTransaction, checkoutUrl, newReference, simulatedPayments, wompiConfig } from "@/lib/payments";
 import { consume } from "@/lib/rate-limit";
@@ -12,11 +12,12 @@ const CheckoutSchema = z.object({
   plan: z.enum(PLAN_IDS),
   months: z.coerce.number().int().refine((m): m is MonthOption => (MONTH_OPTIONS as readonly number[]).includes(m)),
   code: z.string().trim().toUpperCase().max(30).optional().default(""),
-});
+  barbers: z.coerce.number().int(),
+}).refine((v) => barberOptions(v.plan).includes(v.barbers), { path: ["barbers"] });
 
 /** Vuelve a «Mi plan» con lo elegido y un código de error para mostrar. */
-function back(values: { plan?: string; months?: number | string; code?: string }, error: string): never {
-  const params = new URLSearchParams({ plan: String(values.plan ?? ""), meses: String(values.months ?? ""), codigo: values.code ?? "", error });
+function back(values: { plan?: string; months?: number | string; code?: string; barbers?: number }, error: string): never {
+  const params = new URLSearchParams({ plan: String(values.plan ?? ""), meses: String(values.months ?? ""), profesionales: String(values.barbers ?? ""), codigo: values.code ?? "", error });
   redirect(`/panel/plan?${params}`);
 }
 
@@ -29,12 +30,15 @@ export async function startCheckout(formData: FormData) {
   if (!isOwner) redirect("/panel");
   const parsed = CheckoutSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) back({}, "datos");
-  const { plan, months, code } = parsed.data;
-  const values = { plan, months, code };
+  const { plan, months, code, barbers } = parsed.data;
+  const values = { plan, months, code, barbers };
   // Con plan cortesía no se cobra: el administrador cambia el plan si hace falta.
   if (shop.billingExemptAt) redirect("/panel/plan");
 
   if ((await consume(`checkout:shop:${shop.id}`, 20, 60 * 60 * 1000)).limited) back(values, "intentos");
+  // No se paga por menos profesionales de los que están activos.
+  const activeBarbers = await db.barber.count({ where: { shopId: shop.id, active: true } });
+  if (checkoutBarberError(plan, barbers, activeBarbers)) back(values, "profesionales");
 
   let discountCode: { id: string; percent: number } | null = null;
   if (code) {
@@ -46,9 +50,9 @@ export async function startCheckout(formData: FormData) {
     discountCode = { id: row!.id, percent: row!.percent };
   }
 
-  const total = quote(plan, months as MonthOption, discountCode?.percent ?? 0).total;
+  const total = quote(plan, months as MonthOption, discountCode?.percent ?? 0, barbers).total;
   const payment = await db.payment.create({
-    data: { shopId: shop.id, reference: newReference(), plan, months, amountCents: total * 100, discountCodeId: discountCode?.id ?? null },
+    data: { shopId: shop.id, reference: newReference(), plan, months, barbers, amountCents: total * 100, discountCodeId: discountCode?.id ?? null },
   });
 
   // Un código del 100 % no pasa por Wompi (no admite cobros de 0). El uso se

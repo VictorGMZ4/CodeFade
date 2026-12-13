@@ -27,7 +27,7 @@ export type PlanContent = {
 };
 
 export const PLAN_CONTENT: Record<PlanId, PlanContent> = {
-  BASICO: {
+  INDIVIDUAL: {
     audience: "Para quien trabaja solo",
     includes: [
       "Reservas en línea 24/7 y enlace para redes",
@@ -36,6 +36,11 @@ export const PLAN_CONTENT: Record<PlanId, PlanContent> = {
       "El cliente cambia o cancela solo",
       "Clientes con historial",
     ],
+  },
+  BASICO: {
+    audience: "Para equipos pequeños",
+    base: "Todo lo de Individual, más:",
+    includes: ["Varios profesionales, cada uno con su horario y su agenda", ...lineasAdicionales("BASICO", "INDIVIDUAL")],
   },
   EQUIPO: {
     audience: "Para negocios con equipo",

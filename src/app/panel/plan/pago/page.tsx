@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { PageSkeleton } from "@/components/skeleton";
 import { Notice, PageTitle, buttonClass } from "@/components/ui";
 import { requireOwner } from "@/lib/auth";
-import { PLANS } from "@/lib/billing";
+import { barbersLabel, PLANS } from "@/lib/billing";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { applyTransaction, fetchTransaction } from "@/lib/payments";
@@ -51,7 +51,7 @@ async function PaymentResult({ searchParams }: PageProps<"/panel/plan/pago">) {
         <div className="brand-night p-6 sm:p-8 grid gap-3">
           <p className="brand-display brand-display-md brand-volt-text">¡Pago aprobado!</p>
           <p className="text-field-muted">
-            Plan {PLANS[payment.plan].name} por {payment.months === 1 ? "1 mes" : `${payment.months} meses`} ·{" "}
+            Plan {PLANS[payment.plan].name}{payment.barbers ? ` (${barbersLabel(payment.barbers)})` : ""} por {payment.months === 1 ? "1 mes" : `${payment.months} meses`} ·{" "}
             {formatPrice(payment.amountCents, "COP")}
           </p>
           {current?.paidUntil && <p className="text-[17px] first-letter:uppercase">Activo hasta el {formatDayLong(current.paidUntil, shop.timezone)}.</p>}

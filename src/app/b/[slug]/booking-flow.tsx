@@ -2,12 +2,13 @@
 
 import { startTransition, useActionState, useEffect, useId, useRef, useState, useTransition } from "react";
 import { Img } from "@/components/photo";
+import { searchText } from "@/lib/search-text";
 import { buttonClass, cx, Field, inputClass, Notice } from "@/components/ui";
 import { book, fetchOpenDays, fetchSlots, type AvailabilityFailure, type BookingState } from "./actions";
 
 import { MonthCalendar, SkeletonGrid } from "./month-calendar";
 
-type Service = { id: string; name: string; duration: string; price: string };
+type Service = { id: string; name: string; category: string | null; duration: string; price: string };
 type Barber = { id: string; name: string; photoUrl?: string | null };
 
 const ANY = "";
@@ -205,6 +206,13 @@ export function BookingFlow({
       ].filter((g) => g.items.length)
     : [];
 
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<string | null>(null);
+  const categories = [...new Set(services.map(s => s.category).filter((c): c is string => !!c))];
+  const term = searchText(query);
+  const filtered = services.filter(s => (category === null || s.category === category)
+    && (!term || searchText(s.name).includes(term) || searchText(s.category ?? "").includes(term)));
+
   const summary =
     service && start
       ? `${service.name} · ${new Intl.DateTimeFormat("es", {
@@ -218,8 +226,38 @@ export function BookingFlow({
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 pb-[calc(8rem+env(safe-area-inset-bottom))]">
       <Step title="Elige un servicio" titleId={serviceTitleId}>
+        {services.length >= 6 && (
+          <label className="relative mb-3 block">
+            <span className="sr-only">Buscar por nombre o categoría</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted">
+              <circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" />
+            </svg>
+            <input type="search" placeholder="¿Qué servicio buscas?" value={query}
+              onChange={ev => setQuery(ev.target.value)} className={cx(inputClass, "pl-10")} />
+          </label>
+        )}
+        {categories.length >= 2 && (
+          <div role="group" aria-label="Categorías de servicios" className="mb-3 flex flex-wrap gap-2">
+            {[null, ...categories].map(item => (
+              <button key={item === null ? "all" : `category-${item}`} type="button" aria-pressed={category === item}
+                onClick={() => setCategory(item)}
+                className={cx("press rounded-full border px-3 py-2 text-xs font-semibold uppercase tracking-wide",
+                  category === item ? "border-transparent bg-brand text-brand-ink" : "border-line text-muted")}>
+                {item ?? "Todos"}
+              </button>
+            ))}
+          </div>
+        )}
+        {filtered.length === 0 && (
+          <div className="grid justify-items-start gap-2 text-sm">
+            <p role="status">No encontramos ese servicio.</p>
+            <button type="button" className="press underline underline-offset-4"
+              onClick={() => { setQuery(""); setCategory(null); }}>Limpiar filtro</button>
+          </div>
+        )}
         <div role="radiogroup" aria-labelledby={serviceTitleId} className="grid gap-2">
-          {services.map((s) => (
+          {filtered.map((s) => (
             <Choice
               key={s.id}
               name="service"

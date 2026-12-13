@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { leaveAdmin } from "@/app/actions/admin-login";
 import { updateShopBilling } from "@/app/actions/admin";
 import { Badge, buttonClass, cx, inputClass } from "@/components/ui";
-import { PLAN_IDS, PLANS, type BillingStatus, type PlanId } from "@/lib/billing";
+import { barbersLabel, PLAN_IDS, PLANS, type BillingStatus, type PlanId } from "@/lib/billing";
 
 // Piezas compartidas del panel de administración. El texto va de tú: lo lee solo el administrador.
 
@@ -87,8 +87,17 @@ function PlanSelect({ plan }: { plan: PlanId }) {
   );
 }
 
+/** Rango de profesionales de cada plan, para orientar al elegir la cantidad. */
+const RANGES = PLAN_IDS.map((id) => {
+  const { name, minBarbers, maxBarbers } = PLANS[id];
+  return minBarbers === maxBarbers ? `${name} ${minBarbers}` : `${name} ${minBarbers}–${maxBarbers}`;
+}).join(" · ");
+const MAX_BARBERS = Math.max(...PLAN_IDS.map((id) => PLANS[id].maxBarbers));
+
 /** Registrar pago, alargar la prueba o pausar. Con cortesía activa solo se puede pausar. */
-export function BillingForms({ shopId, plan, version, exempt }: { shopId: string; plan: PlanId; version: string; exempt: boolean }) {
+export function BillingForms({ shopId, plan, version, exempt, barbers, activeBarbers }: {
+  shopId: string; plan: PlanId; version: string; exempt: boolean; barbers: number; activeBarbers: number;
+}) {
   return (
     <div className="flex flex-wrap items-end gap-2">
       {!exempt && (
@@ -96,12 +105,22 @@ export function BillingForms({ shopId, plan, version, exempt }: { shopId: string
           <form action={updateShopBilling} className="flex flex-wrap items-end gap-2">
             <Hidden op="activate" shopId={shopId} version={version} />
             <PlanSelect plan={plan} />
+            <label className="grid gap-1 text-sm">Profesionales pagados
+              <select name="barbers" defaultValue={Math.max(barbers, activeBarbers)} className={selectClass} aria-describedby={`rangos-${shopId}`}>
+                {Array.from({ length: MAX_BARBERS }, (_, i) => i + 1).map((n) => (
+                  <option key={n} value={n} disabled={n < activeBarbers}>{barbersLabel(n)}</option>
+                ))}
+              </select>
+            </label>
             <label className="grid gap-1 text-sm">Meses pagados
               <select name="months" defaultValue="1" className={selectClass}>
                 {[1, 3, 6, 12].map((m) => <option key={m} value={m}>{m}</option>)}
               </select>
             </label>
             <button className={buttonClass("primary")}>Registrar pago</button>
+            <p id={`rangos-${shopId}`} className="basis-full text-[13px] text-muted">
+              Por plan: {RANGES}. No se puede registrar menos que los {activeBarbers} activos; si la cantidad no cabe en el plan, no se registra.
+            </p>
           </form>
           <form action={updateShopBilling}>
             <Hidden op="extendTrial" shopId={shopId} version={version} />

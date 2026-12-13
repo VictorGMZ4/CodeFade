@@ -19,7 +19,7 @@ test("La prueba acepta reservas, no limita profesionales y cuenta los días", ()
 
 test("Sin prueba ni pago vigente se pausan las reservas y aplica el límite del plan", () => {
   for (const shop of [{ trialEndsAt: at(-1), paidUntil: null }, { trialEndsAt: null, paidUntil: null }, { trialEndsAt: at(-30), paidUntil: at(-1) }]) {
-    const s = billingStatus({ plan: "EQUIPO", ...shop }, now);
+    const s = billingStatus({ plan: "EQUIPO", barberSeats: 5, ...shop }, now);
     assert.equal(s.state, "EXPIRED");
     assert.equal(s.canAcceptBookings, false);
     assert.equal(s.maxBarbers, 5);
@@ -27,10 +27,10 @@ test("Sin prueba ni pago vigente se pausan las reservas y aplica el límite del 
 });
 
 test("El pago manda sobre la prueba y usa el límite del plan", () => {
-  const s = billingStatus({ plan: "BASICO", trialEndsAt: at(10), paidUntil: at(20) }, now);
+  const s = billingStatus({ plan: "INDIVIDUAL", trialEndsAt: at(10), paidUntil: at(20) }, now);
   assert.equal(s.state, "ACTIVE");
   assert.equal(s.maxBarbers, 1);
-  assert.equal(billingStatus({ plan: "PRO", trialEndsAt: null, paidUntil: at(1) }, now).maxBarbers, null);
+  assert.equal(billingStatus({ plan: "PRO", barberSeats: 12, trialEndsAt: null, paidUntil: at(1) }, now).maxBarbers, 12);
 });
 
 test("El negocio demo siempre está activo", () => {
@@ -48,9 +48,9 @@ test("Registrar un pago suma meses al periodo vigente o cuenta desde hoy si venc
 });
 
 test("El límite de profesionales avisa solo al llegar al tope", () => {
-  const basic = billingStatus({ plan: "BASICO", trialEndsAt: null, paidUntil: at(5) }, now);
-  assert.equal(barberLimitError(basic, "BASICO", 0), null);
-  assert.match(barberLimitError(basic, "BASICO", 1), /Básico permite 1 profesional activo\./);
+  const solo = billingStatus({ plan: "INDIVIDUAL", trialEndsAt: null, paidUntil: at(5) }, now);
+  assert.equal(barberLimitError(solo, "INDIVIDUAL", 0), null);
+  assert.match(barberLimitError(solo, "INDIVIDUAL", 1), /Individual permite 1 profesional activo\./);
   const trial = billingStatus({ plan: "BASICO", trialEndsAt: at(5), paidUntil: null }, now);
   assert.equal(barberLimitError(trial, "BASICO", 40), null);
 });
@@ -58,7 +58,7 @@ test("El límite de profesionales avisa solo al llegar al tope", () => {
 test("La prueba dura 14 días y los planes van de menor a mayor", () => {
   assert.equal(TRIAL_DAYS, 14);
   assert.equal(trialEnd(now).getTime() - now.getTime(), 14 * day);
-  assert.ok(PLANS.BASICO.priceCop < PLANS.EQUIPO.priceCop && PLANS.EQUIPO.priceCop < PLANS.PRO.priceCop);
+  assert.ok(PLANS.INDIVIDUAL.priceCop < PLANS.BASICO.priceCop && PLANS.BASICO.priceCop < PLANS.EQUIPO.priceCop && PLANS.EQUIPO.priceCop < PLANS.PRO.priceCop);
 });
 
 import fs from "node:fs";
@@ -80,7 +80,7 @@ test("Solo los correos de ADMIN_EMAILS son administradores", () => {
 function adminActions(shop, writes) {
   const output = ts.transpileModule(fs.readFileSync("src/app/actions/admin.ts", "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
   const exports = {};
-  const db = { shop: {
+  const db = { barber: { count: async () => shop.activeBarbers ?? 1 }, shop: {
     findUnique: async () => ({ ...shop }),
     // Simula la condición: solo escribe si el estado sigue igual al leído.
     updateMany: async ({ where, data }) => {
@@ -105,11 +105,12 @@ test("Un doble clic en Registrar pago suma un solo mes y el demo no se toca", as
   const shop = { plan: "BASICO", paidUntil: null, trialEndsAt: at(2), isDemo: false };
   const writes = [];
   const api = adminActions(shop, writes);
-  const values = { op: "activate", shopId: "s", plan: "EQUIPO", months: "1", version: billingVersion(shop) };
+  const values = { op: "activate", shopId: "s", plan: "EQUIPO", months: "1", barbers: "4", version: billingVersion(shop) };
   await api.updateShopBilling(adminForm(values));
   await api.updateShopBilling(adminForm(values));
   assert.equal(writes.length, 1);
   assert.equal(shop.plan, "EQUIPO");
+  assert.equal(shop.barberSeats, 4);
 
   const demo = { plan: "BASICO", paidUntil: null, trialEndsAt: null, isDemo: true };
   const demoWrites = [];
@@ -117,12 +118,23 @@ test("Un doble clic en Registrar pago suma un solo mes y el demo no se toca", as
   assert.equal(demoWrites.length, 0);
 });
 
+test("El administrador no registra pagos por menos profesionales de los activos ni fuera del plan", async () => {
+  const { billingVersion } = require("@/lib/billing");
+  for (const [plan, barbers] of [["EQUIPO", "3"], ["BASICO", "9"], ["INDIVIDUAL", "1"]]) {
+    const shop = { plan: "INDIVIDUAL", paidUntil: null, trialEndsAt: at(2), isDemo: false, activeBarbers: 5 };
+    const writes = [];
+    await adminActions(shop, writes).updateShopBilling(adminForm({ op: "activate", shopId: "s", plan, months: "1", barbers, version: billingVersion(shop) }));
+    assert.equal(writes.length, 0, `${plan} con ${barbers}`);
+  }
+});
+
 test("El plan cortesía no vence, acepta reservas y usa el límite de su plan", () => {
   const s = billingStatus({ plan: "EQUIPO", trialEndsAt: at(-30), paidUntil: at(-10), billingExemptAt: at(-5) }, now);
   assert.equal(s.state, "EXEMPT");
   assert.equal(s.canAcceptBookings, true);
   assert.equal(s.endsAt, null);
-  assert.equal(s.maxBarbers, 5);
+  // Sin cantidad pagada, la cortesía usa el máximo de su plan.
+  assert.equal(s.maxBarbers, 15);
   // El demo manda sobre la exención.
   assert.equal(billingStatus({ plan: "BASICO", trialEndsAt: null, paidUntil: null, billingExemptAt: at(-1), isDemo: true }, now).state, "DEMO");
 });

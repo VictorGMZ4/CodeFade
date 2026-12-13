@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Field, inputClass } from "@/components/ui";
+import { useId, useState } from "react";
+import { inputClass } from "@/components/ui";
 
 type Unit = { label: string; factor: number };
 
@@ -17,6 +17,7 @@ function splitValue(value: string, units: Unit[]): { amount: string; unit: Unit 
  * Selector de una regla de reserva: valores rápidos y, con "Personalizado",
  * un número libre con su unidad. Envía siempre el valor en la unidad base
  * (minutos, días u horas) en un campo oculto con el nombre de la regla.
+ * Con `info`, un botón «?» junto al nombre muestra u oculta la explicación.
  */
 export function RuleField({
   label,
@@ -26,6 +27,7 @@ export function RuleField({
   presets,
   units,
   limits,
+  info,
   error,
 }: {
   label: string;
@@ -37,8 +39,14 @@ export function RuleField({
   /** Unidades para el valor personalizado; la primera es la base (factor 1) */
   units: Unit[];
   limits: string;
+  /** Explicación de la regla, con un ejemplo */
+  info?: string;
   error?: string | string[];
 }) {
+  const selectId = useId();
+  const infoId = useId();
+  const [showInfo, setShowInfo] = useState(false);
+  const message = Array.isArray(error) ? error[0] : error;
   const isPreset = presets.some((p) => String(p.value) === value);
   const [custom, setCustom] = useState(!isPreset);
   const [unit, setUnit] = useState(() => splitValue(value, units).unit);
@@ -52,9 +60,28 @@ export function RuleField({
   };
 
   return (
-    <Field label={label} hint={custom ? limits : undefined} error={error}>
+    <div className="grid gap-1.5 content-start">
+      <span className="flex items-center gap-2">
+        <label htmlFor={selectId} className="text-[15px] font-semibold">{label}</label>
+        {info && (
+          <button
+            type="button"
+            onClick={() => setShowInfo((open) => !open)}
+            aria-expanded={showInfo}
+            aria-controls={infoId}
+            aria-label={`Qué significa «${label}»`}
+            className="press grid place-items-center size-6 rounded-full border border-line bg-surface text-[13px] font-bold text-muted hover:text-ink hover:border-ink/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-line"
+          >
+            ?
+          </button>
+        )}
+      </span>
+      {info && showInfo && (
+        <p id={infoId} className="rounded-lg bg-accent-soft border border-accent-line px-3.5 py-2.5 text-[14px] leading-relaxed text-ink">{info}</p>
+      )}
       <input type="hidden" name={name} value={value} />
       <select
+        id={selectId}
         value={custom ? "custom" : value}
         onChange={(ev) => {
           if (ev.target.value === "custom") {
@@ -67,7 +94,6 @@ export function RuleField({
           }
         }}
         className={inputClass}
-        aria-label={label}
       >
         {presets.map((p) => (
           <option key={p.value} value={p.value}>
@@ -106,6 +132,11 @@ export function RuleField({
           )}
         </span>
       )}
-    </Field>
+      {message ? (
+        <span className="text-[14px] text-danger">{message}</span>
+      ) : custom ? (
+        <span className="text-[14px] text-muted">{limits}</span>
+      ) : null}
+    </div>
   );
 }
