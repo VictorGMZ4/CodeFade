@@ -48,7 +48,7 @@ function Service() {
     <section className="ed-service ed-section" aria-labelledby="ed-service-title">
       <div className="ed-wrap ed-service-intro">
         <div className="ed-service-copy">
-          <h2 id="ed-service-title" className="ed-mega ed-service-title" data-slide>AL SERVICIO<br />DE SU NEGOCIO</h2>
+          <h2 id="ed-service-title" className="ed-mega ed-section-title ed-service-title" data-slide>Al servicio<br />de su negocio</h2>
           <p className="ed-service-note">Agenda, clientes y cifras en un solo panel.</p>
         </div>
         <div className="ed-service-device"><LaptopDevice /></div>
@@ -63,7 +63,7 @@ function Benefits() {
     <section id="beneficios" className="ed-benefits ed-section" aria-labelledby="ed-benefits-title">
       <div className="ed-wrap">
         <div className="ed-benefits-head">
-          <h2 id="ed-benefits-title" className="ed-mega ed-benefits-title">Una agenda que<br />trabaja por usted</h2>
+          <h2 id="ed-benefits-title" className="ed-mega ed-section-title ed-benefits-title">Una agenda que<br />trabaja por usted</h2>
           <p className="ed-benefits-copy">Puede usar su agenda desde el navegador. Algunas funciones dependen del plan.</p>
         </div>
         <FeatureGroups />

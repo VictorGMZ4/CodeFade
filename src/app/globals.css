@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Bricolage Grotesque con nombre propio: los temas públicos redefinen
+   --font-display, y los títulos de sección la necesitan igual. */
+:root { --font-title: var(--font-display); }
+
 /* AppTuServicio: la marca de la portada en toda la app. Azul noche para el
    texto y los bloques fuertes, celeste eléctrico para la acción principal y lo
    elegido (siempre con texto azul noche encima), cobalto para enlaces y bordes

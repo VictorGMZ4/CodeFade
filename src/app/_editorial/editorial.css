@@ -32,6 +32,11 @@ body:has(.ed) { background: #eef6fc; }
   margin: 0; font-family: var(--font-ed-title), Georgia, serif; font-weight: 400; text-transform: uppercase;
   letter-spacing: -0.01em; line-height: 0.9; font-size: clamp(52px, 11vw, 190px);
 }
+/* Títulos de sección: Bricolage Grotesque, en mayúscula inicial. */
+.ed-mega.ed-section-title {
+  font-family: var(--font-title), var(--font-ed), sans-serif; font-weight: 700; text-transform: none;
+  letter-spacing: -0.035em; line-height: 1;
+}
 /* La cursiva de IBM Plex Sans solo para detalles: notas y pies. */
 .ed-italic, .ed-hero-note, .ed-service-note, .ed-frag-footnote, .ed-hero-place { font-style: italic; }
 

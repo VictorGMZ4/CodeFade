@@ -7,7 +7,8 @@
 /* Título a la izquierda y el portátil sobre la roca a la derecha. */
 .ed-service-intro { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(24px, 4vw, 64px); margin-bottom: clamp(40px, 6vw, 88px); }
 .ed-service-copy { display: grid; gap: 28px; }
-.ed-service .ed-service-title { max-width: 100%; font-size: clamp(36px, 5.4vw, 96px); }
+/* Títulos de sección: Bricolage Grotesque (ver .ed-section-title en editorial.css). */
+.ed-service .ed-service-title { max-width: 100%; font-size: clamp(34px, 4.4vw, 76px); }
 .ed-service-device { position: relative; aspect-ratio: 5 / 4; min-height: 320px; }
 .ed-service-note { max-width: 32ch; margin: 0; font-size: 13px; color: var(--ed-muted); }
 
@@ -89,11 +90,11 @@
 .ed-steps-list { list-style: none; padding: 0; margin: 40px 0 0; }
 .ed-step { display: grid; grid-template-columns: .45fr 2.4fr 1.6fr; align-items: start; gap: 32px; padding-block: 36px 48px; border-top: 1px solid var(--ed-line); }
 .ed-step-number { padding-top: 7px; font-size: 11px; font-variant-numeric: tabular-nums; }
-.ed-step-title { max-width: 20ch; margin: 0; font-size: clamp(28px, 3.4vw, 52px); font-weight: 500; line-height: 1; letter-spacing: -.035em; text-transform: uppercase; }
+.ed-step-title { max-width: 20ch; margin: 0; font-family: var(--font-title), var(--font-ed), sans-serif; font-size: clamp(28px, 3.2vw, 48px); font-weight: 700; line-height: 1.02; letter-spacing: -.035em; }
 .ed-step-copy { max-width: 44ch; margin: 4px 0 0; color: var(--ed-muted); font-size: 15px; line-height: 1.6; }
 /* Beneficios: título centrado y las funciones en tres grupos (features.css). */
 .ed-benefits-head { display: grid; justify-items: center; gap: 24px; margin-bottom: clamp(40px, 6vw, 80px); text-align: center; }
-.ed-benefits-title { font-size: clamp(36px, 5vw, 84px); }
+.ed-mega.ed-benefits-title { font-size: clamp(34px, 4.6vw, 72px); }
 .ed-benefits-copy { max-width: 46ch; margin: 0; color: var(--ed-muted); font-size: 15px; line-height: 1.6; }
 
 .ed-all-features { margin-top: 24px; }
@@ -106,7 +107,7 @@
 
 @media (max-width: 720px) {
   .ed-service-intro { grid-template-columns: 1fr; }
-  .ed-service .ed-service-title { font-size: clamp(40px, 11vw, 80px); }
+  .ed-service .ed-service-title { font-size: clamp(34px, 9vw, 60px); }
   .ed-service-device { aspect-ratio: 1 / 1; min-height: 0; }
 }
 
