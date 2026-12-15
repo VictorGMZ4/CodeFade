@@ -104,10 +104,9 @@ Una agenda online para **barberías, peluquerías, uñas, estética, spa y cejas
 
 | | Estado |
 |---|---|
-| **En producción** (apptuservicio.vercel.app) | Todo hasta el rediseño del 11 de noviembre. |
-| **Guardado sin publicar** | Cobro y planes, nueva tipografía, web pública ampliada, seguridad y errores, íconos animados, el mosaico de la portada y el calendario de la agenda. Se publican juntos cuando el cobro con Wompi esté probado. |
-
-**Por qué se espera:** al publicar el cobro, todos los negocios existentes empiezan su prueba de 14 días; conviene que para entonces ya se pueda pagar en línea.
+| **En producción** (apptuservicio.vercel.app) | Todo hasta el 15 de diciembre: planes por cantidad de profesionales, reseñas, categorías, diagnóstico diario, panel de administrador, app instalable y el resto de lo listado arriba. Publicado el 15 dic; los negocios existentes empezaron su prueba de 14 días. |
+| **Pagos en línea** | Aún desactivados: faltan las llaves de Wompi (esperan los datos del negocio). En «Mi plan» el negocio ve que debe escribir para activar su plan. |
+| **Correo** | Temporal con `onboarding@resend.dev`: solo llegan los correos al administrador (código de `/admin` y diagnóstico). Con dominio propio llegarán también los de negocios y clientes. |
 
 ---
 
