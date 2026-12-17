@@ -16,6 +16,7 @@ PURE["@/lib/cron-auth"] = "src/lib/cron-auth.ts";
 PURE["@/lib/day-summary"] = "src/lib/day-summary.ts";
 PURE["@/lib/colors"] = "src/lib/colors.ts";
 PURE["@/lib/search-text"] = "src/lib/search-text.ts";
+PURE["@/lib/day-gauge"] = "src/lib/day-gauge.ts";
 
 function loadPure(file, base) {
   if (!loaded.has(file)) {

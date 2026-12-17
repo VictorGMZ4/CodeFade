@@ -1,0 +1,171 @@
+/* ── Panel principal: resumen del día, medidor en arco y vista diaria ── */
+
+/* Datos con etiqueta pequeña y cifra grande (medidor y resumen). */
+.pnl-arc-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.pnl-arc-value {
+  display: block;
+  font-family: var(--font-display), var(--font-lp), sans-serif;
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.pnl-arc-detail {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Resumen: atendidas y no vinieron debajo del número de citas. */
+.pnl-today-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 28px;
+  max-width: 380px;
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.pnl-today-stat { display: block; margin-top: 4px; color: inherit; text-decoration: none; border-radius: 10px; }
+.pnl-today-stat:hover .pnl-arc-value { color: var(--accent-ink); }
+.pnl-today-stat:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 3px; }
+
+/* Medidor: tarjeta clara con el arco, el sol y dos datos abajo. */
+.pnl-arc {
+  position: relative;
+  align-self: start;
+  display: grid;
+  gap: 4px;
+  padding: 22px 22px 18px;
+  border-radius: 28px;
+  background:
+    radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, var(--brand) 22%, transparent), transparent 70%),
+    var(--surface);
+  box-shadow: 0 18px 40px -30px rgba(11, 27, 58, 0.45), inset 0 0 0 1px var(--line);
+}
+.pnl-arc-toggle {
+  position: absolute; top: 14px; right: 14px; z-index: 1;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.pnl-arc-toggle:hover { color: var(--ink); border-color: color-mix(in srgb, var(--ink) 30%, transparent); }
+.pnl-arc-toggle:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 2px; }
+.pnl-arc-figure { display: grid; justify-items: center; margin: 0; }
+.pnl-arc-title { margin: 0 0 4px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.pnl-arc-title strong { color: var(--ink); letter-spacing: 0.02em; }
+.pnl-arc svg { display: block; width: 100%; max-width: 380px; overflow: visible; }
+.pnl-arc-track { fill: none; stroke: var(--raised); stroke-width: 16; stroke-linecap: round; }
+.pnl-arc-fill { fill: none; stroke-width: 16; stroke-linecap: round; }
+.pnl-arc-edge { fill: var(--muted); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pnl-arc-sun circle { fill: #ffcc5c; stroke: #fff; stroke-width: 3; }
+.pnl-arc-sun line { stroke: #f5a623; stroke-width: 2.5; stroke-linecap: round; }
+.pnl-arc-rays line { stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+.pnl-arc-phrase { margin: -26px 0 0; font-size: 14px; font-weight: 500; color: var(--ink); text-align: center; }
+.pnl-arc-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.pnl-arc[data-hidden] .pnl-arc-stats { margin-top: 30px; }
+.pnl-arc-stat { display: block; min-width: 0; color: inherit; text-decoration: none; border-radius: 12px; }
+.pnl-arc-stat[data-align="end"] { text-align: right; }
+.pnl-arc-stat:hover .pnl-arc-value { color: var(--accent-ink); }
+.pnl-arc-stat:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .pnl-arc { padding: 18px 16px 14px; border-radius: 24px; }
+}
+
+/* Encabezado del día: «Mar.» grande con punto de color y el número a la derecha. */
+.pnl-dayhead { display: grid; gap: 4px; margin-bottom: 18px; }
+.pnl-dayhead-kicker { margin: 0; font-size: 13px; font-weight: 500; color: var(--muted); }
+.pnl-dayhead-title {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0;
+  font-family: var(--font-display), var(--font-lp), sans-serif; font-weight: 700; letter-spacing: -0.05em; line-height: 0.9;
+}
+.pnl-dayhead-weekday { font-size: clamp(64px, 9vw, 112px); color: var(--ink); text-transform: capitalize; }
+.pnl-dayhead-dot { color: var(--accent-ink); }
+.pnl-dayhead-number { font-size: clamp(56px, 8vw, 100px); font-weight: 400; color: color-mix(in srgb, var(--ink) 45%, transparent); }
+.pnl-dayhead-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+
+/* Franja de días: número arriba, día abajo, el elegido en una cápsula oscura y un punto si tiene citas. */
+.pnl-strip { border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.pnl-strip-day {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  width: 52px; padding: 10px 0 8px; border-radius: 16px; color: var(--ink); text-decoration: none;
+}
+.pnl-strip-day:hover { background: var(--raised); }
+.pnl-strip-num { font-size: 19px; font-weight: 600; }
+.pnl-strip-wd { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.pnl-strip-dot { width: 5px; height: 5px; margin-top: 4px; border-radius: 99px; background: transparent; }
+.pnl-strip-dot[data-on] { background: var(--accent-ink); }
+.pnl-strip-day[aria-current="date"] { background: var(--ink); color: #fff; }
+.pnl-strip-day[aria-current="date"] .pnl-strip-wd { color: var(--brand); }
+.pnl-strip-day[aria-current="date"] .pnl-strip-dot[data-on] { background: var(--brand); }
+
+/* Citas del día en línea de tiempo: hora a la izquierda y tarjeta a la derecha. */
+.pnl-tl { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.pnl-tl > li { display: grid; gap: 12px; }
+.pnl-tl-item { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: start; }
+.pnl-tl-time { margin: 14px 0 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.pnl-tl-card {
+  position: relative; min-width: 0; padding: 16px 18px 14px; border-radius: 24px; overflow: hidden;
+  background: linear-gradient(160deg, var(--tone-soft, var(--accent-soft)), var(--surface) 55%);
+  box-shadow: 0 14px 30px -24px var(--tone-b, rgba(11, 27, 58, 0.5)), inset 0 0 0 1px var(--line);
+}
+.pnl-tl-card::before {
+  content: ""; position: absolute; inset: 14px auto 14px 0; width: 4px; border-radius: 0 4px 4px 0;
+  background: var(--tone-b, var(--brand));
+}
+.pnl-tl-name { display: grid; margin: 0; font-family: var(--font-display), var(--font-lp), sans-serif; font-size: 21px; line-height: 1.1; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.pnl-tl-first { font-weight: 500; color: var(--muted); }
+.pnl-tl-rest { font-weight: 700; color: var(--ink); }
+.pnl-tl-meta { margin: 10px 0 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.pnl-tl-note { margin: 10px 0 0; padding: 8px 12px; border-radius: 14px; background: color-mix(in srgb, var(--surface) 80%, transparent); font-size: 14px; }
+.pnl-tl-call {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 99px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink);
+}
+.pnl-tl-call:hover { background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.pnl-tl-call:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 2px; }
+.pnl-tl-avatar {
+  display: grid; place-items: center; width: 44px; height: 44px; overflow: hidden; border-radius: 99px;
+  background: var(--tone-soft); color: var(--tone-deep); font-weight: 700; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--tone-b);
+}
+.pnl-tl-avatar img { width: 100%; height: 100%; object-fit: cover; }
+/* Línea de «ahora»: una cápsula con la hora y una raya de lado a lado. */
+.pnl-tl-now { display: flex; align-items: center; gap: 0; margin: 2px 0; }
+.pnl-tl-now span {
+  flex: none; padding: 4px 10px; border-radius: 99px; background: var(--accent-ink); color: #fff;
+  font-size: 12px; font-weight: 700;
+}
+.pnl-tl-now::after { content: ""; flex: 1; height: 2px; background: var(--accent-ink); }
+
+@media (max-width: 640px) {
+  .pnl-tl-item { grid-template-columns: 44px minmax(0, 1fr); gap: 8px; }
+  .pnl-tl-card { padding: 14px 14px 12px; border-radius: 20px; }
+  .pnl-tl-name { font-size: 19px; }
+  .pnl-tl-call, .pnl-tl-avatar { width: 40px; height: 40px; }
+}

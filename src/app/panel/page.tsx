@@ -38,7 +38,7 @@ async function AgendaPageContent({ searchParams }: PageProps<"/panel">) {
   const weekday = weekdayOf(day, tz);
   // En la vista de día también se cargan los horarios y las citas del mismo día
   // de la semana pasada, para el resumen y la línea del tiempo.
-  const [barbers, data, serviceCount, onlineBooking, ownBarber, lastWeekCount] = await Promise.all([
+  const [barbers, data, serviceCount, onlineBooking, ownBarber, lastWeekCount, stripCounts] = await Promise.all([
     isOwner ? db.barber.findMany({ where: { shopId: shop.id, active: true }, orderBy: { createdAt: "asc" }, include: { workingHours: { where: { weekday } } } }) : Promise.resolve([]),
     getAgendaData(shop.id, barberFilter, day, view, tz),
     view === "dia" || checkGuide ? db.service.count({ where: { shopId: shop.id, active: true } }) : 0,
@@ -49,6 +49,7 @@ async function AgendaPageContent({ searchParams }: PageProps<"/panel">) {
       ? db.barber.findFirst({ where: { id: barberId, shopId: shop.id }, include: { workingHours: { where: { weekday } } } })
       : null,
     isDay ? lastWeekAppointments(shop.id, barberFilter, addDaysToDay(day, -7, tz), tz) : 0,
+    isDay ? stripAppointments(shop.id, barberFilter, today, tz) : {},
   ]);
   const hoursBarber = barberId ?? barbers[0]?.id;
   const guide = checkGuide && onboarding({
@@ -66,12 +67,13 @@ async function AgendaPageContent({ searchParams }: PageProps<"/panel">) {
       {guide && guide.visible && <OnboardingGuide guide={guide} url={`${process.env.APP_URL ?? ""}/b/${shop.slug}`} />}
       {isOwner && <WhatsAppNotice names={barbers.filter(b => !b.phone).map(b => b.name)} />}
       <AgendaHeader {...calendar} view={view} />
-      {view === "dia" && <DayStrip {...calendar} />}
+      {view === "dia" && <DayStrip {...calendar} counts={stripCounts} />}
       {isOwner && barbers.length > 1 && <BarberFilters {...calendar} view={view} barbers={barbers} />}
       {data.view === "dia" ? <>
         <DayOverview day={day} today={today} tz={tz} shop={shop} appointments={data.appointments}
           barbers={isOwner ? barbers : ownBarber ? [ownBarber] : []} barberFilter={barberFilter} lastWeekCount={lastWeekCount} />
-        <DayView appointments={data.appointments} shop={shop} isOwner={isOwner} serviceCount={serviceCount} />
+        <DayView appointments={data.appointments} shop={shop} isOwner={isOwner} serviceCount={serviceCount}
+          isToday={day === today} colorOrder={barbers.map(b => b.id)} />
       </> : <CalendarResults {...calendar} data={data} />}
     </>
   );
@@ -80,7 +82,8 @@ async function AgendaPageContent({ searchParams }: PageProps<"/panel">) {
 function CalendarResults({ data, ...calendar }: CalendarProps & { data: Exclude<AgendaData, { view: "dia" }> }) {
   if (data.view === "semana") return <WeekView {...calendar} appointments={data.appointments} />;
   const counts = countByDay(data.appointments, calendar.tz);
-  return data.view === "mes" ? <MonthView {...calendar} counts={counts} /> : <YearView {...calendar} counts={counts} />;
+  return data.view === "mes" ? <MonthView {...calendar} counts={counts} occupancy={data.occupancy} />
+    : <YearView {...calendar} counts={counts} occupancy={data.occupancy} />;
 }
 
 type OverviewBarber = { id: string; name: string; photoUrl: string | null; color: string | null; workingHours: { startMin: number; endMin: number }[] };
@@ -97,11 +100,23 @@ function DayOverview({ day, today, tz, shop, appointments, barbers, barberFilter
   const dayStart = localToUtc(day, 0, tz);
   return (
     <>
-      <TodaySummary appointments={appointments} hours={hours} lastWeekCount={lastWeekCount} isToday={day === today} shop={shop} />
+      <TodaySummary appointments={appointments} hours={hours} lastWeekCount={lastWeekCount} isToday={day === today} dayStart={dayStart} shop={shop} />
       {shown.length > 0 && <Timeline barbers={shown} colorOrder={barbers.map(b => b.id)} appointments={appointments}
         hours={hours} dayStart={dayStart} isToday={day === today} timezone={tz} />}
     </>
   );
+}
+
+/** Citas por día de la franja de días (3 antes de hoy y 10 después), para sus puntos. */
+async function stripAppointments(shopId: string, barberFilter: string | null, today: string, tz: string) {
+  const appointments = await db.appointment.findMany({
+    where: {
+      shopId, ...(barberFilter ? { barberId: barberFilter } : {}),
+      startsAt: { gte: localToUtc(addDaysToDay(today, -3, tz), 0, tz), lt: localToUtc(addDaysToDay(today, 11, tz), 0, tz) },
+    },
+    select: { startsAt: true, status: true },
+  });
+  return countByDay(appointments, tz);
 }
 
 /** Citas no canceladas del mismo día de la semana pasada, para comparar. */

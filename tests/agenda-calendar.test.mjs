@@ -9,10 +9,15 @@ const require = projectRequire(import.meta.url);
 function load(file, db) {
   const exports = {};
   const source = ts.transpileModule(fs.readFileSync(file, "utf8"), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+    fileName: file,
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
   }).outputText;
   vm.runInNewContext(source, { exports, Date, URLSearchParams, require: id => {
     if (id === "@/lib/time") return load("src/lib/time.ts");
+    if (id === "@/lib/day-occupancy") return load("src/lib/day-occupancy.ts");
+    if (id === "@/components/ui") return load("src/components/ui.tsx");
+    if (id === "./occupancy-ring") return load("src/app/panel/agenda/occupancy-ring.tsx");
+    if (id === "next/link") return { default: ({ prefetch, ...props }) => require("react").createElement("a", props) };
     if (id === "./calendar") return load("src/app/panel/agenda/calendar.ts");
     if (id === "@/lib/db") return { db };
     return require(id);
@@ -123,7 +128,11 @@ test("La semana posiciona por minutos locales y separa citas que cruzan medianoc
 test("Cada vista consulta una vez y conserva el ámbito y la selección mínima", async () => {
   for (const view of ["dia", "semana", "mes", "ano"]) {
     const queries = [];
-    const db = { appointment: { findMany: async query => { queries.push(query); return []; } } };
+    const professionals = [];
+    const db = {
+      appointment: { findMany: async query => { queries.push(query); return []; } },
+      barber: { findMany: async query => { professionals.push(query); return []; } },
+    };
     const { getAgendaData } = load("src/app/panel/agenda/data.ts", db);
     const result = await getAgendaData("tienda", "profesional", "2026-11-13", view, tz);
     assert.equal(result.view, view);
@@ -131,10 +140,19 @@ test("Cada vista consulta una vez y conserva el ámbito y la selección mínima"
     const query = queries[0];
     assert.equal(query.where.shopId, "tienda");
     assert.equal(query.where.barberId, "profesional");
-    assert.ok(query.where.startsAt.gte < query.where.startsAt.lt);
+    const summary = view === "mes" || view === "ano";
+    assert.equal(professionals.length, summary ? 1 : 0);
+    if (!summary) assert.ok(query.where.startsAt.gte < query.where.startsAt.lt);
     assert.equal(query.where.startsAt.lte, undefined);
     if (view === "mes" || view === "ano") {
-      assert.deepEqual(Object.keys(query.select).sort(), ["startsAt", "status"]);
+      assert.deepEqual(Object.keys(query.select).sort(), ["barberId", "endsAt", "startsAt", "status"]);
+      const { where, select } = professionals[0];
+      assert.deepEqual({ ...where }, { shopId: "tienda", active: true, id: "profesional" });
+      assert.ok(select.workingHours);
+      assert.equal(select.timeOff.where.startsAt.lt, query.where.startsAt.lt);
+      assert.equal(select.timeOff.where.endsAt.gt, query.where.endsAt.gt);
+      assert.ok(query.where.endsAt.gt < query.where.startsAt.lt);
+      assert.equal(Object.keys(result.occupancy).length, view === "mes" ? 42 : 365);
       assert.equal(query.include, undefined);
     } else if (view === "semana") {
       assert.deepEqual(Object.keys(query.select).sort(), ["barber", "barberId", "customer", "endsAt", "service", "startsAt", "status"]);
@@ -144,6 +162,59 @@ test("Cada vista consulta una vez y conserva el ámbito y la selección mínima"
       assert.equal(query.include.service, true);
       assert.equal(query.include.barber, true);
     }
+  }
+});
+
+const day = "2026-01-06";
+const hours = (startMin, endMin, weekday = 2) => ({ weekday, startMin, endMin });
+const interval = (start, end) => ({ startsAt: new Date(start), endsAt: new Date(end) });
+const appointment = (barberId, status, minutes) => ({
+  barberId, status, startsAt: new Date("2026-01-07T03:00Z"), endsAt: new Date(Date.parse("2026-01-07T03:00Z") + minutes * 60000),
+});
+const a = { id: "a", active: true, workingHours: [hours(480, 720), hours(780, 960)], timeOff: [
+  interval("2026-01-06T16:00Z", "2026-01-06T18:30Z"),
+  interval("2026-01-06T18:00Z", "2026-01-06T19:00Z"),
+] };
+
+test("Descuenta ausencias solapadas solo dentro de las franjas y suma citas del día local", () => {
+  const { dayOccupancy } = load("src/lib/day-occupancy.ts");
+  const appointments = ["BOOKED", "COMPLETED", "CANCELLED", "NO_SHOW"].map(s => appointment("a", s, 45));
+  const result = dayOccupancy(appointments, [a], [day, "2026-01-07"], tz, null);
+  assert.deepEqual({ ...result[day] }, { busyMin: 90, availableMin: 300, percent: 30 });
+  assert.deepEqual({ ...result["2026-01-07"] }, { busyMin: 0, availableMin: 0, percent: null });
+});
+
+test("Filtra profesionales activos, limita la ocupación y distingue ausencia completa de cero citas", () => {
+  const { dayOccupancy } = load("src/lib/day-occupancy.ts");
+  const b = { id: "b", active: true, workingHours: [hours(480, 540)], timeOff: [] };
+  const team = [a, b, { ...b, id: "c", active: false }];
+  const bookings = [appointment("b", "BOOKED", 90), appointment("c", "BOOKED", 60)];
+  const calculate = filter => dayOccupancy(bookings, team, [day], tz, filter)[day];
+  assert.deepEqual({ ...calculate(null) }, { busyMin: 90, availableMin: 360, percent: 25 });
+  assert.equal(calculate("a").percent, 0);
+  assert.deepEqual({ ...calculate("b") }, { busyMin: 60, availableMin: 60, percent: 100 });
+  b.timeOff.push(interval("2026-01-05T15:00Z", "2026-01-07T05:00Z"));
+  assert.deepEqual({ ...calculate("b") }, { busyMin: 0, availableMin: 0, percent: null });
+});
+
+test("Una cita que cruza medianoche reparte los minutos entre días locales", () => {
+  const { dayOccupancy } = load("src/lib/day-occupancy.ts");
+  const professional = { ...a, workingHours: [hours(1380, 1440), hours(0, 60, 3)], timeOff: [] };
+  const booking = { barberId: "a", status: "BOOKED", ...interval("2026-01-07T04:30Z", "2026-01-07T05:15Z") };
+  const result = dayOccupancy([booking], [professional], [day, "2026-01-07"], tz, null);
+  assert.equal(result[day].percent, 50);
+  assert.equal(result["2026-01-07"].percent, 25);
+});
+
+test("Mes y Año anuncian citas, porcentaje y días sin horario", () => {
+  const { renderToStaticMarkup } = require("react-dom/server");
+  for (const [file, name] of [["month", "MonthView"], ["year", "YearView"]]) {
+    const View = load("src/app/panel/agenda/" + file + "-view.tsx")[name];
+    const html = renderToStaticMarkup(View({ day, today: "2026-01-08", tz, barberFilter: "a",
+      counts: { [day]: 4 }, occupancy: { [day]: { percent: 70 } } }));
+    assert.match(html, /aria-label="martes 6 de enero: 4 citas, 70 % ocupado"/);
+    assert.match(html, /aria-label="miércoles 7 de enero: 0 citas, sin horario"/);
+    assert.match(html, /aria-current="date"/);
   }
 });
 

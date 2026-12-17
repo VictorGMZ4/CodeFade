@@ -211,59 +211,6 @@
 }
 .pnl-today-number span { font-family: var(--font-lp), sans-serif; font-size: 18px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
 
-.pnl-gauge { margin: 0; width: 168px; text-align: center; }
-.pnl-gauge svg { display: block; width: 100%; overflow: visible; }
-.pnl-gauge-track { fill: none; stroke: var(--raised); stroke-width: 10; stroke-linecap: round; }
-.pnl-gauge-fill { fill: none; stroke: var(--brand); stroke-width: 10; stroke-linecap: round; }
-.pnl-gauge-ticks line { stroke: var(--muted); stroke-opacity: 0.45; stroke-width: 1.2; }
-.pnl-gauge-needle { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
-.pnl-gauge-tip { fill: #fff; stroke: var(--ink); stroke-width: 2.4; }
-.pnl-gauge-hub { fill: var(--ink); }
-.pnl-gauge figcaption { margin-top: 2px; font-size: 13px; color: var(--muted); }
-.pnl-gauge figcaption strong { color: var(--ink); font-size: 15px; }
-
-.pnl-today-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
-.pnl-tile {
-  position: relative;
-  display: grid;
-  align-content: end;
-  gap: 2px;
-  min-height: 150px;
-  height: 100%;
-  padding: 16px 18px 16px;
-  color: var(--ink);
-  text-decoration: none;
-  transition: transform 180ms var(--ease-out), box-shadow 180ms ease;
-}
-.pnl-tile:hover { transform: translateY(-2px); }
-.pnl-tile:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 3px; }
-.pnl-tile-icon {
-  position: absolute; top: 14px; left: 16px;
-  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 99px;
-  background: var(--accent-soft); color: var(--accent-ink);
-}
-.pnl-tile-arrow {
-  position: absolute; top: 12px; right: 12px;
-  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 99px;
-  background: var(--ink); color: #fff;
-  transition: transform 180ms var(--ease-out);
-}
-.pnl-tile:hover .pnl-tile-arrow { transform: rotate(45deg); }
-.pnl-tile-label { font-size: 13px; font-weight: 600; color: var(--muted); }
-.pnl-tile-value { font-family: var(--font-display), var(--font-lp), sans-serif; font-size: clamp(26px, 2.6vw, 34px); font-weight: 600; letter-spacing: -0.04em; line-height: 1.05; overflow-wrap: anywhere; }
-.pnl-tile-detail { font-size: 12.5px; color: var(--muted); line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Cada tarjeta con su color, en degradado, como las tarjetas de los ejemplos. */
-.pnl-tile[data-tone] {
-  background:
-    radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.45), transparent 55%),
-    linear-gradient(150deg, var(--tone-a), var(--tone-b));
-  color: var(--tone-ink);
-  box-shadow: 0 16px 30px -18px var(--tone-b), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
-}
-.pnl-tile[data-tone] .pnl-tile-icon { background: rgba(255, 255, 255, 0.4); color: inherit; }
-.pnl-tile[data-tone] :is(.pnl-tile-label, .pnl-tile-detail) { color: inherit; opacity: 0.82; }
-.pnl-tile[data-tone] .pnl-tile-arrow { background: rgba(11, 27, 58, 0.88); }
-
 /* ── Línea del tiempo por profesional ── */
 .pnl-timeline { margin-bottom: 20px; padding: 18px 18px 14px; }
 .pnl-timeline-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
@@ -330,19 +277,12 @@
   .pnl-today { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
-  .pnl-tile { min-height: 132px; padding: 14px; }
   .pnl-today-number { font-size: 96px; }
-  .pnl-gauge { width: 140px; }
   .pnl-timeline { padding: 14px 12px 10px; }
   .pnl-timeline-grid { min-width: calc(128px + var(--pnl-cols, 12) * 100px); }
   .pnl-timeline-row, .pnl-timeline-hours, .pnl-timeline-now { grid-template-columns: 120px minmax(0, 1fr); gap: 8px; }
   /* El nombre queda fijo a la izquierda al desplazar las horas. */
   .pnl-timeline-who { position: sticky; left: 0; z-index: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pnl-tile, .pnl-tile-arrow { transition: none; }
-  .pnl-tile:hover { transform: none; }
-  .pnl-tile:hover .pnl-tile-arrow { transform: none; }
 }
 
 /* Iniciales de clientes y profesionales con su color. */
