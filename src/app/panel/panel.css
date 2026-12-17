@@ -296,3 +296,16 @@
 .pnl .pnl-kpi-label { display: flex; align-items: center; gap: 8px; }
 .pnl .pnl-kpi-label::before { content: ""; width: 10px; height: 10px; border-radius: 99px; background: linear-gradient(135deg, var(--tone-a), var(--tone-b)); }
 @media (max-width: 639px) { .pnl-top-help { display: none; } }
+
+/* Íconos del menú (Eva Icons): crecen un poco al pasar el cursor y dan un
+   pequeño salto al quedar activos (versión rellena). */
+.pnl-nav-icon .eva-icon { transition: transform 200ms var(--ease-out); }
+@media (hover: hover) {
+  .pnl-nav-icon:hover .eva-icon { transform: translateY(-1px) scale(1.14); }
+}
+.pnl-nav-icon:active .eva-icon { transform: scale(0.92); }
+.pnl-nav-icon .eva-icon[data-filled] { animation: pnl-eva-pop 280ms var(--ease-out); }
+@keyframes pnl-eva-pop { 0% { transform: scale(0.8); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .pnl-nav-icon .eva-icon, .pnl-nav-icon:hover .eva-icon, .pnl-nav-icon:active .eva-icon { transition: none; transform: none; animation: none; }
+}

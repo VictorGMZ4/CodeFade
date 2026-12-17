@@ -3,19 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useId, useRef, useState } from "react";
-import { AnimatedIcon } from "@/components/animated-icon";
+import { EvaIcon } from "@/components/eva-icon";
 import { cx } from "@/components/ui";
 
+// Íconos de Eva Icons: en contorno, y rellenos en la sección activa.
 const LINKS = [
   { href: "/panel", label: "Agenda", icon: "calendar" },
-  { href: "/panel/clientes", label: "Clientes", icon: "id-card" },
-  { href: "/panel/metricas", label: "Métricas", icon: "chart" },
-  { href: "/panel/equipo", label: "Equipo", icon: "users" },
+  { href: "/panel/clientes", label: "Clientes", icon: "person" },
+  { href: "/panel/metricas", label: "Métricas", icon: "bar-chart-2" },
+  { href: "/panel/equipo", label: "Equipo", icon: "people" },
   { href: "/panel/servicios", label: "Servicios", icon: "scissors" },
-  { href: "/panel/ajustes", label: "Ajustes", icon: "gear" },
+  { href: "/panel/ajustes", label: "Ajustes", icon: "settings-2" },
   { href: "/panel/galeria", label: "Galería", icon: "image" },
-  { href: "/panel/resenas", label: "Reseñas", icon: "chat" },
-  { href: "/panel/plan", label: "Mi plan", icon: "card" },
+  { href: "/panel/resenas", label: "Reseñas", icon: "star" },
+  { href: "/panel/plan", label: "Mi plan", icon: "credit-card" },
 ] as const;
 
 type Variant = { variant: "rail" | "bottom"; role: "OWNER" | "STAFF"; barberId: string | null };
@@ -45,8 +46,8 @@ function NavLinks({ variant, pathname, role, barberId }: Variant & { pathname: s
     const settings = links.find(link => link.href === "/panel/ajustes");
     const item = ({ href, label, icon }: (typeof links)[number]) => (
       <li key={href}>
-        <Link href={href} aria-current={isActive(href) ? "page" : undefined} className="pnl-rail-link press ai-trigger">
-          <AnimatedIcon name={icon} size={22} mode="hover" />
+        <Link href={href} aria-current={isActive(href) ? "page" : undefined} className="pnl-rail-link pnl-nav-icon press">
+          <EvaIcon name={icon} filled={isActive(href)} size={22} />
           <span className="pnl-rail-tip" aria-hidden="true">{label}</span>
           <span className="sr-only">{label}</span>
         </Link>
@@ -68,13 +69,12 @@ function NavLinks({ variant, pathname, role, barberId }: Variant & { pathname: s
             href={href}
             aria-current={isActive(href) ? "page" : undefined}
             className={cx(
-              "press ai-trigger flex flex-col items-center gap-0.5 pt-1.5 pb-1.5 text-[11px] font-medium",
+              "press pnl-nav-icon flex flex-col items-center gap-0.5 pt-1.5 pb-1.5 text-[11px] font-medium",
               isActive(href) ? "text-ink font-bold" : "text-muted",
             )}
           >
             <span className={cx("grid place-items-center h-8 w-14 rounded-full", isActive(href) && "bg-brand text-brand-ink")}>
-              {/* Quieto; hace su gesto al tocarlo, al pasar el ratón o al abrir la sección. */}
-              <AnimatedIcon name={icon} size={22} mode="hover" />
+              <EvaIcon name={icon} filled={isActive(href)} size={22} />
             </span>
             {label}
           </Link>
@@ -105,29 +105,24 @@ function MoreMenu({ active, pathname }: { active: boolean; pathname: string | nu
   return <div ref={root} onBlur={event => {
     if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
   }}>
-    <button ref={trigger} type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className={cx("press w-full flex flex-col items-center gap-0.5 pt-1.5 pb-1.5 text-[11px] font-medium", active ? "text-ink font-bold" : "text-muted")}>
+    <button ref={trigger} type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className={cx("press pnl-nav-icon w-full flex flex-col items-center gap-0.5 pt-1.5 pb-1.5 text-[11px] font-medium", active ? "text-ink font-bold" : "text-muted")}>
       <span className={cx("grid place-items-center h-8 w-14 rounded-full", active && "bg-brand text-brand-ink")}>
-        <svg {...iconProps}><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></svg>
+        <EvaIcon name="more-horizontal" filled={active || open} size={22} />
       </span>
       Más
     </button>
     {open && <ul id={id} aria-label="Más opciones" className="absolute bottom-full right-2 mb-2 w-44 rounded-2xl border border-line bg-surface shadow-sheet p-1">
-      {LINKS.slice(4).map(({ href, label }) => <li key={href}><Link href={href} onClick={() => setOpen(false)} aria-current={pathname?.startsWith(href) ? "page" : undefined} className={cx("block rounded-full px-4 py-3 text-sm", pathname?.startsWith(href) ? "bg-brand font-semibold text-brand-ink" : "hover:bg-raised")}>{label}</Link></li>)}
+      {LINKS.slice(4).map(({ href, label, icon }) => {
+        const current = pathname?.startsWith(href) ?? false;
+        return <li key={href}><Link href={href} onClick={() => setOpen(false)} aria-current={current ? "page" : undefined}
+          className={cx("pnl-nav-icon flex items-center gap-3 rounded-full px-4 py-3 text-sm", current ? "bg-brand font-semibold text-brand-ink" : "hover:bg-raised")}>
+          <EvaIcon name={icon} filled={current} size={20} />{label}
+        </Link></li>;
+      })}
     </ul>}
   </div>;
 }
 
-const iconProps = {
-  width: 22,
-  height: 22,
-  viewBox: "0 0 24 24",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 2.2,
-  strokeLinecap: "round",
-  strokeLinejoin: "round",
-  "aria-hidden": true,
-} as const;
 
 
 
